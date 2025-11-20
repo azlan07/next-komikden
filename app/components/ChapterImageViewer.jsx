@@ -4,10 +4,6 @@ import React, { useState, useCallback, useEffect } from 'react';
 import LazyImage from './LazyImage';
 import { preloadImages } from '../utils/imagePreloader';
 
-/**
- * Component untuk menampilkan gambar chapter
- * Sesuai dengan dokumentasi CHAPTER_IMAGE_IMPLEMENTATION.md
- */
 const ChapterImageViewer = ({ chapterImages, loading, error }) => {
   const [loadedImages, setLoadedImages] = useState(new Set());
   const [failedImages, setFailedImages] = useState(new Set());
@@ -29,22 +25,19 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
     });
   }, []);
 
-  // Preload images when component mounts or images change
   useEffect(() => {
     if (chapterImages && chapterImages.length > 0) {
-      // Start preloading from the first few images
       preloadImages(chapterImages, 0, 5);
     }
   }, [chapterImages]);
 
-  // Loading state
   if (loading) {
     return (
       <div className="space-y-4">
         {[...Array(5)].map((_, index) => (
           <div
             key={index}
-            className="w-full h-96 bg-base-800 animate-pulse rounded-lg flex items-center justify-center"
+            className="w-full h-96 bg-base-800 animate-pulse flex items-center justify-center"
           >
             <div className="text-base-content/60">Loading page {index + 1}...</div>
           </div>
@@ -53,7 +46,6 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="text-center py-12">
@@ -68,7 +60,6 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
     );
   }
 
-  // No images
   if (!chapterImages || chapterImages.length === 0) {
     return (
       <div className="text-center py-12">
@@ -80,7 +71,7 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="">
       {chapterImages.map((image, index) => (
         <LazyImage
           key={index}
@@ -92,7 +83,6 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
         />
       ))}
 
-      {/* Chapter completion indicator */}
       <div className="text-center py-8">
         <div className="text-base-content/60 text-sm">
           End of Chapter ({chapterImages.length} pages)

@@ -2,10 +2,6 @@
 
 import { useState } from 'react';
 
-/**
- * Touch gestures untuk mobile reading
- * Sesuai dokumentasi CHAPTER_IMAGE_IMPLEMENTATION.md
- */
 const TouchGestures = ({ onPrevChapter, onNextChapter, children }) => {
   const [startX, setStartX] = useState(0);
   const [startY, setStartY] = useState(0);
@@ -21,12 +17,11 @@ const TouchGestures = ({ onPrevChapter, onNextChapter, children }) => {
     const diffX = startX - endX;
     const diffY = startY - endY;
     
-    // Check if horizontal swipe (not vertical scroll)
     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
       if (diffX > 0) {
-        onNextChapter && onNextChapter(); // Swipe left = next chapter
+        onNextChapter && onNextChapter();
       } else {
-        onPrevChapter && onPrevChapter(); // Swipe right = previous chapter  
+        onPrevChapter && onPrevChapter();
       }
     }
   };

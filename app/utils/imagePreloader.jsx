@@ -1,16 +1,5 @@
 'use client';
 
-/**
- * Image preloading utilities
- * Sesuai dokumentasi CHAPTER_IMAGE_IMPLEMENTATION.md
- */
-
-/**
- * Preload next few images
- * @param {Array} imageUrls - Array of image URLs
- * @param {number} currentIndex - Current viewing index
- * @param {number} preloadCount - Number of images to preload ahead
- */
 export const preloadImages = (imageUrls, currentIndex = 0, preloadCount = 3) => {
   if (!imageUrls || !Array.isArray(imageUrls)) return;
   
@@ -21,18 +10,12 @@ export const preloadImages = (imageUrls, currentIndex = 0, preloadCount = 3) => 
     if (imageUrls[i]) {
       const img = new Image();
       img.src = typeof imageUrls[i] === 'string' ? imageUrls[i] : imageUrls[i].url;
-      // Optional: Add onload/onerror handlers for tracking
       img.onload = () => console.log(`Preloaded image ${i}`);
       img.onerror = () => console.warn(`Failed to preload image ${i}`);
     }
   }
 };
 
-/**
- * Check if image URL is valid/accessible
- * @param {string} url - Image URL to check
- * @returns {Promise<boolean>}
- */
 export const checkImageUrl = (url) => {
   return new Promise((resolve) => {
     const img = new Image();
@@ -42,11 +25,6 @@ export const checkImageUrl = (url) => {
   });
 };
 
-/**
- * Get image dimensions
- * @param {string} url - Image URL
- * @returns {Promise<{width: number, height: number}>}
- */
 export const getImageDimensions = (url) => {
   return new Promise((resolve, reject) => {
     const img = new Image();
