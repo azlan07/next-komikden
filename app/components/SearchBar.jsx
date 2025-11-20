@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, forwardRef } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
-const SearchBar = ({ searchQuery, onSearch, placeholder = "Cari manga & manhwa..." }) => {
+const SearchBar = forwardRef(({ searchQuery, onSearch, placeholder = "Cari manga & manhwa..." }, ref) => {
   const [localValue, setLocalValue] = useState(searchQuery || '');
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef(null);
@@ -19,7 +19,7 @@ const SearchBar = ({ searchQuery, onSearch, placeholder = "Cari manga & manhwa..
   const handleClearSearch = () => {
     setLocalValue('');
     onSearch('');
-    inputRef.current?.focus();
+    (ref || inputRef).current?.focus();
   };
 
   const handleSubmit = (e) => {
@@ -53,7 +53,7 @@ const SearchBar = ({ searchQuery, onSearch, placeholder = "Cari manga & manhwa..
         
         {/* Input Field */}
         <input 
-          ref={inputRef}
+          ref={ref || inputRef}
           type="text"
           value={localValue}
           onChange={handleInputChange}
@@ -107,6 +107,8 @@ const SearchBar = ({ searchQuery, onSearch, placeholder = "Cari manga & manhwa..
       </div>
     </div>
   );
-};
+});
+
+SearchBar.displayName = 'SearchBar';
 
 export default SearchBar;
