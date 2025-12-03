@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "./contexts/AuthContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -36,7 +37,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id" data-theme="dark-purple" className="dark">
       <body className={`${inter.variable} antialiased font-sans bg-dark-purple-950 text-white selection:bg-purple-500/30 selection:text-purple-100`}>
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

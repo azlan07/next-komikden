@@ -6,6 +6,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, ArrowDownIcon, Bars3Icon } 
 import Navbar from '../../components/Navbar.jsx';
 import { useChapterData, useReadChapters } from '../../hooks/useChapterData.jsx';
 import { useComments } from '../../hooks/useComments.jsx';
+import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import ChapterImageViewer from '../../components/ChapterImageViewer.jsx';
@@ -15,6 +16,7 @@ import CommentsSection from '../../components/CommentsSection.jsx';
 export default function Chapters() {
   const router = useRouter();
   const { chapterId } = useParams();
+  const { user } = useAuth();
   
   const [showChapterList, setShowChapterList] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -47,12 +49,14 @@ export default function Chapters() {
     markChapterAsRead,
     isChapterRead
   } = useReadChapters(mangaInfo?.id);
-
+  
+  // Auto mark as read when chapter loads
   useEffect(() => {
-    if (chapterId && mangaInfo?.id) {
-      markChapterAsRead(chapterId);
+    if (user && chapterData && mangaInfo) {
+      // Mark in database
+      markChapterAsRead(chapterId, chapterData.chapter_number);
     }
-  }, [chapterId, mangaInfo?.id, markChapterAsRead]);
+  }, [chapterId, chapterData, mangaInfo, user, markChapterAsRead]);
 
   // Track header visibility on scroll
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function Chapters() {
 
   if (loading && !chapterData) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -106,7 +110,7 @@ export default function Chapters() {
 
   if (error && !chapterData) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
         <ErrorMessage 
           message={error} 
           onRetry={refetch}
@@ -116,18 +120,18 @@ export default function Chapters() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950">
       {/* Navbar */}
       <Navbar />
       
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 text-white">
       <TouchGestures 
         onPrevChapter={() => handleChapterNavigation(previousChapter?.id || previousChapter?.chapter_id || previousChapter?._id)}
         onNextChapter={() => handleChapterNavigation(nextChapter?.id || nextChapter?.chapter_id || nextChapter?._id)}
       >
       {/* Header with manga and chapter info */}
       {mangaInfo && chapterData && (
-        <div className="bg-gradient-to-r from-purple-900/60 to-purple-800/60 backdrop-blur-sm shadow-lg sticky top-0 z-40">
+        <div className="bg-gradient-to-r from-black/80 to-gray-950/80 backdrop-blur-sm shadow-lg sticky top-0 z-40 border-b border-purple-500/30">
           <div className="container mx-auto px-4 py-3 sm:py-4">
             <div className="flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
@@ -176,7 +180,7 @@ export default function Chapters() {
 
       {/* Chapter Navigation */}
       {(previousChapter || nextChapter) && (
-        <div className="bg-gradient-to-r from-purple-900/40 to-purple-800/40 backdrop-blur-sm py-6">
+        <div className="bg-gradient-to-r from-black/60 to-gray-950/60 backdrop-blur-sm py-4 sm:py-6 border-t border-purple-500/30">
           <div className="container mx-auto px-4">
             <div className="flex justify-between items-center">
               <button

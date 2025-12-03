@@ -33,11 +33,11 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900 border-t border-purple-500/20">
+    <footer className="relative bg-gradient-to-br from-black via-gray-950 to-purple-950 border-t border-purple-500/30">
       {/* Background Effects */}
       <div className="absolute inset-0">
-        <div className="absolute top-0 left-1/4 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-purple-400/5 rounded-full blur-2xl"></div>
+        <div className="absolute top-0 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl"></div>
       </div>
 
       <div className="relative container mx-auto px-4 py-16">

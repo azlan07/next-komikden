@@ -5,6 +5,7 @@ import MangaCard from '../MangaCard.jsx';
 import LoadingSpinner from '../LoadingSpinner.jsx';
 import ErrorMessage from '../ErrorMessage.jsx';
 import Pagination from '../Pagination.jsx';
+import { useBookmarks } from '../../hooks/useBookmarks';
 
 /**
  * Manga Grid Section Component with Dark Purple Theme
@@ -24,6 +25,7 @@ const MangaGridSection = ({
   onPageChange,
   onRefresh
 }) => {
+  const { isBookmarked } = useBookmarks();
   const hasActiveFilters = searchQuery || currentType !== 'project';
   const title = searchQuery ? 'Hasil Pencarian' : 'Semua Komik';
   const subtitle = searchQuery 
@@ -33,23 +35,23 @@ const MangaGridSection = ({
   return (
     <div className="relative">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-bl from-purple-500/5 to-transparent rounded-3xl blur-3xl"></div>
+      <div className="absolute inset-0 bg-gradient-to-bl from-purple-600/10 to-transparent rounded-2xl blur-3xl"></div>
       
-      <div className="relative bg-gradient-to-br from-purple-900/20 to-purple-800/20 backdrop-blur-sm rounded-3xl border border-purple-500/20 shadow-2xl overflow-hidden">
+      <div className="relative bg-gradient-to-br from-gray-950/95 to-black/98 backdrop-blur-sm rounded-xl sm:rounded-2xl border border-purple-500/30 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-800/30 to-purple-700/30 backdrop-blur-sm p-4 sm:p-6 border-b border-purple-500/20">
+        <div className="bg-gradient-to-r from-black/60 to-gray-950/60 backdrop-blur-sm p-2 sm:p-3 lg:p-4 border-b border-purple-500/30">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0">
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="p-2 bg-gradient-to-br from-purple-500/30 to-purple-600/30 rounded-lg flex-shrink-0">
-                {searchQuery ? (
-                  <Squares2X2Icon className="h-5 w-5 sm:h-6 sm:w-6 text-purple-300" />
-                ) : (
-                  <BookOpenIcon className="h-5 w-5 sm:h-6 sm:w-6 text-purple-300" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-white truncate">{title}</h2>
-                <p className="text-purple-200/70 text-xs sm:text-sm mt-1">{subtitle}</p>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="p-1.5 sm:p-2 bg-gradient-to-br from-purple-600/40 to-purple-700/40 rounded-lg flex-shrink-0">
+              {searchQuery ? (
+                <Squares2X2Icon className="h-4 w-4 sm:h-5 sm:w-5 text-purple-300" />
+              ) : (
+                <BookOpenIcon className="h-4 w-4 sm:h-5 sm:w-5 text-purple-300" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base sm:text-lg lg:text-xl font-bold text-white truncate">{title}</h2>
+              <p className="text-purple-300/80 text-xs sm:text-sm mt-0.5">{subtitle}</p>
                 {allManga.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-2">
                     <p className="text-purple-300/60 text-xs sm:text-sm">
@@ -73,7 +75,7 @@ const MangaGridSection = ({
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-2 sm:p-3 lg:p-4">
           {loading && (
             <div className="flex flex-col items-center justify-center py-16 sm:py-20">
               <LoadingSpinner />
@@ -94,7 +96,7 @@ const MangaGridSection = ({
             <>
               {/* Top Info Card - Hide saat search sesuai dokumentasi */}
               {!searchQuery && (
-                <div className="mb-6 sm:mb-8 p-3 sm:p-4 bg-gradient-to-r from-purple-800/20 to-purple-700/20 rounded-xl sm:rounded-2xl border border-purple-500/20">
+                <div className="mb-2 sm:mb-3 lg:mb-4 p-2 sm:p-2.5 lg:p-3 bg-gradient-to-r from-black/50 to-gray-950/50 rounded-lg sm:rounded-xl border border-purple-500/30">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="text-xs sm:text-sm text-purple-200/70">
                       <span className="font-semibold text-purple-300">Halaman {currentPage}</span> dari{' '}
@@ -154,7 +156,7 @@ const MangaGridSection = ({
 
               {/* Top Pagination - Moved outside the info card */}
               {!searchQuery && (
-                <div className="mb-6">
+                <div className="mb-2 sm:mb-3 lg:mb-4">
                   <Pagination
                     currentPage={currentPage}
                     totalPage={totalPage}
@@ -165,7 +167,7 @@ const MangaGridSection = ({
                   />
                 </div>
               )}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-6 mb-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-1.5 sm:gap-2 lg:gap-3 mb-3 sm:mb-4">
                 {allManga.map((manga, index) => (
                   <div 
                     key={manga.manga_id || manga.id || `manga-${index}`}
@@ -175,6 +177,7 @@ const MangaGridSection = ({
                     <MangaCard
                       manga={manga}
                       onClick={() => onMangaClick(manga.manga_id || manga.id)}
+                      isBookmarked={isBookmarked(manga.manga_id || manga.id)}
                     />
                   </div>
                 ))}
@@ -182,7 +185,7 @@ const MangaGridSection = ({
 
               {/* Bottom Pagination - Hide saat search sesuai dokumentasi */}
               {!searchQuery && totalPage > 1 && (
-                <div className="border-t border-purple-500/20 pt-8">
+                <div className="border-t border-purple-500/30 pt-3 sm:pt-4">
                   <div className="flex flex-col items-center gap-6">
                     {/* Main Pagination */}
                     <Pagination

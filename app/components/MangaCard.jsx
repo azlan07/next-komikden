@@ -1,14 +1,32 @@
 import { useState } from 'react';
 import { BookOpenIcon, StarIcon, ClockIcon, EyeIcon } from '@heroicons/react/24/outline';
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
+import { StarIcon as StarSolidIcon, BookmarkIcon as BookmarkSolidIcon } from '@heroicons/react/24/solid';
 
-// Helper function untuk format waktu relatif
-const getTimeAgo = (index) => {
-  const timeOptions = ['2 jam lalu', '5 jam lalu', '1 hari lalu', '2 hari lalu', '3 hari lalu'];
-  return timeOptions[index] || timeOptions[0];
+// Helper function untuk format waktu relatif berdasarkan data real
+const formatTimeAgo = (dateString) => {
+  if (!dateString) return '';
+  
+  const now = new Date();
+  const date = new Date(dateString);
+  const diffInMs = now - date;
+  const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+  
+  // Jika kurang dari 24 jam (23 jam 59 menit), tampilkan "X jam lalu"
+  if (diffInHours < 24) {
+    if (diffInHours < 1) {
+      return 'Baru saja';
+    }
+    return `${diffInHours} jam lalu`;
+  } else {
+    // Jika 24 jam atau lebih, tampilkan tanggal dengan format Indonesia
+    return date.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long'
+    });
+  }
 };
 
-const MangaCard = ({ manga, onClick }) => {
+const MangaCard = ({ manga, onClick, isBookmarked = false }) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -27,21 +45,21 @@ const MangaCard = ({ manga, onClick }) => {
   };
 
   const PlaceholderImage = () => (
-    <div className="w-full h-40 sm:h-48 lg:h-56 bg-gradient-to-br from-purple-900/50 to-purple-800/50 flex items-center justify-center border border-purple-500/20">
+    <div className="w-full h-36 sm:h-44 lg:h-52 bg-gradient-to-br from-gray-900/80 to-black/90 flex items-center justify-center border border-purple-500/30">
       <div className="text-center p-2">
-        <BookOpenIcon className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-purple-400 mx-auto mb-2" />
-        <p className="text-purple-300/60 text-xs sm:text-sm">No Image</p>
+        <BookOpenIcon className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-purple-500 mx-auto mb-1" />
+        <p className="text-purple-400/60 text-xs">No Image</p>
       </div>
     </div>
   );
 
   return (
     <div 
-      className="group relative bg-gradient-to-br from-dark-purple-900/50 to-purple-midnight-900/50 backdrop-blur-sm rounded-2xl shadow-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 cursor-pointer border border-purple-500/20 hover:border-purple-400/40 overflow-hidden transform hover:scale-105 h-full flex flex-col"
+      className="group relative bg-gradient-to-br from-gray-950/90 to-black/95 backdrop-blur-sm rounded-lg sm:rounded-xl shadow-xl hover:shadow-2xl hover:shadow-purple-500/30 transition-all duration-300 cursor-pointer border border-purple-500/30 hover:border-purple-400/50 overflow-hidden transform hover:scale-105 h-full flex flex-col"
       onClick={handleClick}
     >
       {/* Image Container - Fixed height */}
-      <div className="relative h-40 sm:h-48 lg:h-56 overflow-hidden rounded-t-2xl flex-shrink-0">
+      <div className="relative h-36 sm:h-44 lg:h-52 overflow-hidden rounded-t-lg sm:rounded-t-xl flex-shrink-0">
         {/* Loading Skeleton */}
         {!imageLoaded && !imageError && (
           <div className="absolute inset-0 bg-gradient-to-br from-purple-800/30 to-purple-900/30 animate-pulse" />
@@ -76,6 +94,16 @@ const MangaCard = ({ manga, onClick }) => {
           </div>
         )}
         
+        {/* Bookmark Badge - Ribbon Style */}
+        {isBookmarked && (
+          <div className="absolute top-0 right-0">
+            <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white px-2 py-1 shadow-xl flex items-center gap-1 rounded-bl-lg">
+              <BookmarkSolidIcon className="w-4 h-4" />
+              <span className="text-xs font-bold">Favorit</span>
+            </div>
+          </div>
+        )}
+        
         {/* Hover Actions - Hidden on mobile for better UX */}
         <div className="absolute inset-0 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex">
           <button className="btn btn-primary btn-sm bg-gradient-to-r from-purple-500 to-purple-600 border-none shadow-lg transform scale-90 hover:scale-100 transition-transform">
@@ -86,70 +114,81 @@ const MangaCard = ({ manga, onClick }) => {
       </div>
       
       {/* Content - Flexible height with proper spacing */}
-      <div className="p-3 sm:p-4 space-y-2 sm:space-y-3 flex-1 flex flex-col">
+      <div className="p-1.5 sm:p-2 space-y-1 sm:space-y-1.5 flex-1 flex flex-col">
         {/* Title - Fixed height to ensure consistency */}
-        <div className="h-10 sm:h-12 lg:h-14 mb-2">
-          <h3 className="font-bold text-white text-sm sm:text-base leading-tight line-clamp-2 group-hover:text-purple-300 transition-colors" title={manga.title}>
+        <div className="h-9 sm:h-10 lg:h-12 mb-0.5">
+          <h3 className="font-bold text-white text-xs sm:text-sm leading-tight line-clamp-2 group-hover:text-purple-300 transition-colors" title={manga.title}>
             {manga.title || 'Untitled'}
           </h3>
         </div>
         
         {/* Latest Chapters - Fixed height */}
-        <div className="space-y-1 sm:space-y-2 mb-2 flex-1">
-          {manga.latest_chapters?.slice(0, 2).map((chapter, index) => (
-            <div key={index} className="flex items-center justify-between text-xs bg-purple-900/20 rounded-md sm:rounded-lg p-1.5 sm:p-2 border border-purple-500/20">
-              <span className="text-purple-200 font-medium truncate pr-2">
-                Ch. {chapter.number || (manga.latest_chapter_number || 1) - index}
-              </span>
-              <span className="text-purple-300/60 flex-shrink-0 text-xs">
-                {getTimeAgo(index)}
+        <div className="space-y-0.5 sm:space-y-1 mb-0.5 flex-1">
+          {manga.latest_chapter_number ? (
+            (() => {
+              // Chapter pertama: latest_chapter_number dengan latest_chapter_time
+              const chapters = [
+                {
+                  number: manga.latest_chapter_number,
+                  time: manga.latest_chapter_time
+                }
+              ];
+              
+              // Chapter kedua: cari dari array chapters berdasarkan chapter_number - 1
+              if (manga.chapters && manga.chapters.length > 0 && manga.latest_chapter_number > 1) {
+                const prevChapter = manga.chapters.find(
+                  ch => ch.chapter_number === manga.latest_chapter_number - 1
+                );
+                if (prevChapter) {
+                  chapters.push({
+                    number: prevChapter.chapter_number,
+                    time: prevChapter.created_at
+                  });
+                }
+              }
+              
+              return chapters.map((chapter, index) => (
+                <div key={index} className="flex items-center justify-between text-xs bg-black/40 rounded p-0.5 sm:p-1 border border-purple-500/30">
+                  <span className="text-purple-300 font-medium truncate pr-1">
+                    Ch. {chapter.number}
+                  </span>
+                  <span className="text-purple-400/70 flex-shrink-0 text-[10px] sm:text-xs">
+                    {formatTimeAgo(chapter.time)}
+                  </span>
+                </div>
+              ));
+            })()
+          ) : (
+            <div className="flex items-center justify-between text-xs bg-black/40 rounded p-0.5 sm:p-1 border border-purple-500/30">
+              <span className="text-purple-300 font-medium truncate pr-1">
+                Ch. N/A
               </span>
             </div>
-          )) || (
-            // Fallback data jika latest_chapters tidak ada
-            <>
-              <div className="flex items-center justify-between text-xs bg-purple-900/20 rounded-md sm:rounded-lg p-1.5 sm:p-2 border border-purple-500/20">
-                <span className="text-purple-200 font-medium truncate pr-2">
-                  Ch. {manga.latest_chapter_number || 'N/A'}
-                </span>
-                <span className="text-purple-300/60 flex-shrink-0 text-xs">
-                  {getTimeAgo(0)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs bg-purple-900/20 rounded-md sm:rounded-lg p-1.5 sm:p-2 border border-purple-500/20">
-                <span className="text-purple-200 font-medium truncate pr-2">
-                  Ch. {(manga.latest_chapter_number || 1) - 1}
-                </span>
-                <span className="text-purple-300/60 flex-shrink-0 text-xs">
-                  {getTimeAgo(1)}
-                </span>
-              </div>
-            </>
           )}
         </div>
         
         {/* Footer Info - Type and Rating */}
-        <div className="flex items-center justify-between pt-2 border-t border-purple-500/20 mt-auto">
+        <div className="flex items-center justify-between pt-1 border-t border-purple-500/30 mt-auto">
           {/* Type */}
           <div className="flex items-center gap-1">
             {manga.taxonomy?.Type?.[0]?.name && (
-              <div className="badge badge-xs sm:badge-sm bg-purple-600/30 text-purple-200 border-purple-500/30 text-xs">
+              <div className="badge badge-xs bg-purple-600/40 text-purple-200 border-purple-500/40 text-[10px]">
                 {manga.taxonomy.Type[0].name}
               </div>
             )}
           </div>
           
           {/* Rating */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             {manga.user_rate ? (
-              <div className="flex items-center gap-1">
-                <StarSolidIcon className="w-3 h-3 text-yellow-400" />
-                <span className="text-yellow-300 text-xs font-medium">{manga.user_rate}</span>
+              <div className="flex items-center gap-0.5">
+                <StarSolidIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-yellow-500" />
+                <span className="text-yellow-400 text-[10px] sm:text-xs font-medium">{manga.user_rate}</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1">
-                <StarIcon className="w-3 h-3 text-purple-400" />
-                <span className="text-purple-400 text-xs">N/A</span>
+              <div className="flex items-center gap-0.5">
+                <StarIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-purple-500" />
+                <span className="text-purple-400 text-[10px] sm:text-xs">N/A</span>
               </div>
             )}
           </div>

@@ -1,6 +1,10 @@
 'use client';
 
-export const preloadImages = (imageUrls, currentIndex = 0, preloadCount = 3) => {
+// Image cache untuk menghindari reload yang sama
+const imageCache = new Map();
+const preloadQueue = new Set();
+
+export const preloadImages = (imageUrls, currentIndex = 0, preloadCount = 5) => {
   if (!imageUrls || !Array.isArray(imageUrls)) return;
   
   const startIndex = Math.max(0, currentIndex);
@@ -8,18 +12,44 @@ export const preloadImages = (imageUrls, currentIndex = 0, preloadCount = 3) => 
   
   for (let i = startIndex; i <= endIndex; i++) {
     if (imageUrls[i]) {
+      const imageUrl = typeof imageUrls[i] === 'string' ? imageUrls[i] : imageUrls[i].url;
+      
+      // Skip jika sudah di-cache atau sedang diproses
+      if (imageCache.has(imageUrl) || preloadQueue.has(imageUrl)) {
+        continue;
+      }
+      
+      preloadQueue.add(imageUrl);
+      
       const img = new Image();
-      img.src = typeof imageUrls[i] === 'string' ? imageUrls[i] : imageUrls[i].url;
-      img.onload = () => console.log(`Preloaded image ${i}`);
-      img.onerror = () => console.warn(`Failed to preload image ${i}`);
+      img.src = imageUrl;
+      
+      img.onload = () => {
+        imageCache.set(imageUrl, true);
+        preloadQueue.delete(imageUrl);
+        console.log(`✓ Preloaded image ${i}`);
+      };
+      
+      img.onerror = () => {
+        preloadQueue.delete(imageUrl);
+        console.warn(`✗ Failed to preload image ${i}`);
+      };
     }
   }
 };
 
 export const checkImageUrl = (url) => {
+  // Check cache first
+  if (imageCache.has(url)) {
+    return Promise.resolve(true);
+  }
+  
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve(true);
+    img.onload = () => {
+      imageCache.set(url, true);
+      resolve(true);
+    };
     img.onerror = () => resolve(false);
     img.src = url;
   });
@@ -37,4 +67,10 @@ export const getImageDimensions = (url) => {
     img.onerror = () => reject(new Error('Failed to load image'));
     img.src = url;
   });
+};
+
+// Clear cache jika perlu (untuk memory management)
+export const clearImageCache = () => {
+  imageCache.clear();
+  console.log('Image cache cleared');
 };

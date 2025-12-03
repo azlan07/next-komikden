@@ -5,6 +5,7 @@ import Navbar from '../Navbar.jsx';
 import MangaGridSection from './MangaGridSection.jsx';
 import Footer from './Footer.jsx';
 import SearchModal from '../SearchModal.jsx';
+import TripleCarouselSection from './TripleCarouselSection.jsx';
 
 /**
  * Main Home Layout Component with Dark Purple Theme
@@ -22,15 +23,19 @@ const HomeLayout = ({ children, ...props }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900" data-theme="dark-purple">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950" data-theme="dark-purple">
       <Navbar 
         currentType={props.searchFilter?.currentType}
         onTypeChange={props.searchFilter?.onTypeChange}
         onSearchClick={handleOpenSearchModal}
       />
       
-      <div className="container mx-auto px-4 py-12 space-y-16">
-        <section className="space-y-8">
+      <div className="container mx-auto px-2 sm:px-3 py-3 sm:py-4 lg:py-6 space-y-4 sm:space-y-6 lg:space-y-8">
+        <section className="space-y-3 sm:space-y-4 lg:space-y-6">
+          {/* Triple Carousel Section */}
+          <TripleCarouselSection />
+          
+          {/* Manga Grid Section */}
           <MangaGridSection {...props.mangaGrid} />
         </section>
       </div>

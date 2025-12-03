@@ -1,60 +1,72 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 
 export const useReadChapters = (mangaId) => {
   const [readChapters, setReadChapters] = useState(new Set());
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
-  const getStorageKey = useCallback((id) => `readChapters_${id}`, []);
-
-  const loadReadChapters = useCallback(() => {
-    if (typeof window !== 'undefined' && mangaId) {
-      try {
-        const stored = localStorage.getItem(getStorageKey(mangaId));
-        if (stored) {
-          const parsedChapters = JSON.parse(stored);
-          setReadChapters(new Set(parsedChapters));
-          console.log(`Loaded ${parsedChapters.length} read chapters for manga ${mangaId}`);
-        }
-      } catch (error) {
-        console.error('Error loading read chapters:', error);
-      }
+  // Fetch read chapters from database
+  const loadReadChapters = useCallback(async () => {
+    if (!user || !mangaId) {
+      setReadChapters(new Set());
+      setLoading(false);
+      return;
     }
-  }, [mangaId, getStorageKey]);
 
-  const saveReadChapters = useCallback((chapters) => {
-    if (typeof window !== 'undefined' && mangaId) {
-      try {
-        localStorage.setItem(getStorageKey(mangaId), JSON.stringify([...chapters]));
-      } catch (error) {
-        console.error('Error saving read chapters:', error);
+    try {
+      setLoading(true);
+      const response = await fetch(`/api/read-history?mangaId=${mangaId}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        const chapterIds = data.history.map(h => h.chapterId);
+        setReadChapters(new Set(chapterIds));
       }
+    } catch (error) {
+      console.error('Error loading read chapters:', error);
+    } finally {
+      setLoading(false);
     }
-  }, [mangaId, getStorageKey]);
+  }, [mangaId, user]);
 
-  const markChapterAsRead = useCallback((chapterId) => {
-    if (!chapterId) return;
+  const markChapterAsRead = useCallback(async (chapterId, chapterNumber) => {
+    if (!chapterId || !user || !mangaId) return;
     
+    // Optimistically update UI
     setReadChapters(prev => {
       const newReadChapters = new Set(prev);
       newReadChapters.add(chapterId.toString());
-      saveReadChapters(newReadChapters);
-      console.log(`Chapter ${chapterId} marked as read for manga ${mangaId}`);
       return newReadChapters;
     });
-  }, [mangaId, saveReadChapters]);
 
-  const markChapterAsUnread = useCallback((chapterId) => {
-    if (!chapterId) return;
-    
-    setReadChapters(prev => {
-      const newReadChapters = new Set(prev);
-      newReadChapters.delete(chapterId.toString());
-      saveReadChapters(newReadChapters);
-      console.log(`Chapter ${chapterId} marked as unread for manga ${mangaId}`);
-      return newReadChapters;
-    });
-  }, [mangaId, saveReadChapters]);
+    // Save to database only if we have chapterNumber
+    if (chapterNumber !== undefined && chapterNumber !== null) {
+      try {
+        await fetch('/api/read-history', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            mangaId,
+            chapterId,
+            chapterNumber
+          }),
+        });
+      } catch (error) {
+        console.error('Error marking chapter as read:', error);
+        // Revert on error
+        setReadChapters(prev => {
+          const newReadChapters = new Set(prev);
+          newReadChapters.delete(chapterId.toString());
+          return newReadChapters;
+        });
+      }
+    }
+  }, [mangaId, user]);
 
   const isChapterRead = useCallback((chapterId) => {
     return readChapters.has(chapterId?.toString());
@@ -62,11 +74,7 @@ export const useReadChapters = (mangaId) => {
 
   const clearReadChapters = useCallback(() => {
     setReadChapters(new Set());
-    if (typeof window !== 'undefined' && mangaId) {
-      localStorage.removeItem(getStorageKey(mangaId));
-      console.log(`Cleared all read chapters for manga ${mangaId}`);
-    }
-  }, [mangaId, getStorageKey]);
+  }, []);
 
   const getReadingProgress = useCallback((totalChapters) => {
     if (!totalChapters || totalChapters === 0) return 0;
@@ -80,7 +88,6 @@ export const useReadChapters = (mangaId) => {
   return {
     readChapters: [...readChapters],
     markChapterAsRead,
-    markChapterAsUnread,
     isChapterRead,
     clearReadChapters,
     getReadingProgress,

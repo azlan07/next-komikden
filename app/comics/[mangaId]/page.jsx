@@ -2,10 +2,13 @@
 
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeftIcon, BookOpenIcon, ChevronRightIcon, StarIcon, ClockIcon, UserIcon, TagIcon, CalendarIcon, EyeIcon } from '@heroicons/react/24/outline';
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
+import { StarIcon as StarSolidIcon, BookmarkIcon as BookmarkSolidIcon } from '@heroicons/react/24/solid';
+import { BookmarkIcon } from '@heroicons/react/24/outline';
 import Navbar from '../../components/Navbar.jsx';
 import useComicsData from '../../hooks/useComicsData.jsx';
 import { useReadChapters } from '../../hooks/useReadChapters.jsx';
+import { useBookmarks } from '../../hooks/useBookmarks.jsx';
+import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import ComicsPagination from '../../components/ComicsPagination.jsx';
@@ -13,6 +16,7 @@ import ComicsPagination from '../../components/ComicsPagination.jsx';
 export default function Comics() {
   const router = useRouter();
   const { mangaId } = useParams();
+  const { user } = useAuth();
   
   // Comics Data Hook sesuai dokumentasi
   const {
@@ -33,10 +37,41 @@ export default function Comics() {
     isChapterRead
   } = useReadChapters(mangaId);
 
+  // Bookmarks Hook
+  const { addBookmark, removeBookmark, isBookmarked } = useBookmarks();
+  
+  const bookmarked = isBookmarked(mangaId);
+
+  const handleBookmarkToggle = async () => {
+    if (!user) {
+      alert('Silakan login terlebih dahulu');
+      router.push('/login');
+      return;
+    }
+
+    if (bookmarked) {
+      const result = await removeBookmark(mangaId);
+      if (!result.success) {
+        alert(result.error || 'Gagal menghapus dari favorit');
+      }
+    } else {
+      const result = await addBookmark({
+        manga_id: mangaId,
+        title: mangaInfo.title,
+        cover_image_url: mangaInfo.cover_image_url,
+        latest_chapter_number: mangaInfo.latest_chapter_number
+      });
+      if (!result.success) {
+        alert(result.error || 'Gagal menambahkan ke favorit');
+      }
+    }
+  };
+
   const handleChapterClick = (chapter) => {
     const chapterId = chapter.chapter_id || chapter.id;
+    const chapterNumber = chapter.chapter_number || chapter.number;
     if (chapterId) {
-      markChapterAsRead(chapterId);
+      markChapterAsRead(chapterId, chapterNumber);
       router.push(`/chapters/${chapterId}`);
     }
   };
@@ -47,7 +82,7 @@ export default function Comics() {
 
   if (mangaLoading && !mangaInfo) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -55,7 +90,7 @@ export default function Comics() {
 
   if (mangaError && !mangaInfo) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
         <ErrorMessage 
           message={mangaError} 
           onRetry={refetch}
@@ -68,9 +103,41 @@ export default function Comics() {
   const formatDate = (dateString) => {
     if (!dateString) return 'Tidak diketahui';
     try {
-      return new Date(dateString).toLocaleDateString('id-ID');
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffInMs = now - date;
+      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+      
+      // Jika kurang dari 24 jam (23 jam 59 menit), tampilkan "X jam lalu"
+      if (diffInHours < 24) {
+        if (diffInHours < 1) {
+          return 'Baru saja';
+        }
+        return `${diffInHours} jam lalu`;
+      } else {
+        // Jika 24 jam atau lebih, tampilkan tanggal dengan format Indonesia lengkap
+        return date.toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
     } catch {
       return 'Tidak diketahui';
+    }
+  };
+
+  // Helper untuk badge NEW
+  const isNewChapter = (dateString) => {
+    if (!dateString) return false;
+    try {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffInMs = now - date;
+      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+      return diffInHours < 23;
+    } catch {
+      return false;
     }
   };
 
@@ -83,7 +150,7 @@ export default function Comics() {
   const statusInfo = formatStatus(mangaInfo?.status);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950">
       {/* Navbar */}
       <Navbar />
 
@@ -101,7 +168,7 @@ export default function Comics() {
       <div className="container mx-auto px-4 py-8 space-y-8">
         {/* Manga Info Section - Sesuai dokumentasi untuk menampilkan seluruh info */}
         {mangaInfo && (
-          <div className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 backdrop-blur-sm rounded-3xl p-6 lg:p-8 border border-purple-500/20 shadow-2xl">
+          <div className="bg-gradient-to-br from-gray-950/95 to-black/98 backdrop-blur-sm rounded-2xl p-4 sm:p-6 lg:p-8 border border-purple-500/30 shadow-2xl">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Cover Image */}
               <div className="lg:col-span-1">
@@ -152,6 +219,29 @@ export default function Comics() {
                         <span className="text-sm">{mangaInfo.views.toLocaleString()} views</span>
                       </div>
                     )}
+                    
+                    {/* Bookmark Button */}
+                    <button
+                      onClick={handleBookmarkToggle}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                        bookmarked
+                          ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-lg'
+                          : 'bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30'
+                      }`}
+                      title={bookmarked ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+                    >
+                      {bookmarked ? (
+                        <>
+                          <BookmarkSolidIcon className="w-5 h-5" />
+                          <span className="hidden sm:inline">Favorit</span>
+                        </>
+                      ) : (
+                        <>
+                          <BookmarkIcon className="w-5 h-5" />
+                          <span className="hidden sm:inline">Tambah Favorit</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -159,7 +249,7 @@ export default function Comics() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Author */}
                   {mangaInfo.author && (
-                    <div className="bg-purple-800/20 rounded-xl p-4 border border-purple-500/20">
+                    <div className="bg-black/40 rounded-lg p-3 sm:p-4 border border-purple-500/30">
                       <div className="flex items-center gap-3">
                         <UserIcon className="w-5 h-5 text-purple-400" />
                         <div>
@@ -172,7 +262,7 @@ export default function Comics() {
 
                   {/* Release Date */}
                   {mangaInfo.release_date && (
-                    <div className="bg-purple-800/20 rounded-xl p-4 border border-purple-500/20">
+                    <div className="bg-black/40 rounded-lg p-3 sm:p-4 border border-purple-500/30">
                       <div className="flex items-center gap-3">
                         <CalendarIcon className="w-5 h-5 text-purple-400" />
                         <div>
@@ -185,7 +275,7 @@ export default function Comics() {
 
                   {/* Latest Chapter */}
                   {mangaInfo.latest_chapter_number && (
-                    <div className="bg-purple-800/20 rounded-xl p-4 border border-purple-500/20">
+                    <div className="bg-black/40 rounded-lg p-3 sm:p-4 border border-purple-500/30">
                       <div className="flex items-center gap-3">
                         <BookOpenIcon className="w-5 h-5 text-purple-400" />
                         <div>
@@ -198,7 +288,7 @@ export default function Comics() {
 
                   {/* Updated */}
                   {mangaInfo.updated_at && (
-                    <div className="bg-purple-800/20 rounded-xl p-4 border border-purple-500/20">
+                    <div className="bg-black/40 rounded-lg p-3 sm:p-4 border border-purple-500/30">
                       <div className="flex items-center gap-3">
                         <ClockIcon className="w-5 h-5 text-purple-400" />
                         <div>
@@ -268,7 +358,7 @@ export default function Comics() {
 
                 {/* Description */}
                 {mangaInfo.description && (
-                  <div className="bg-purple-800/20 rounded-xl p-6 border border-purple-500/20">
+                  <div className="bg-black/40 rounded-lg p-4 sm:p-6 border border-purple-500/30">
                     <h3 className="text-lg font-semibold text-purple-300 mb-3">Synopsis</h3>
                     <div 
                       className="text-purple-200/80 leading-relaxed prose prose-sm max-w-none"
@@ -282,8 +372,8 @@ export default function Comics() {
         )}
 
         {/* Chapter List Section - Sesuai dokumentasi dengan ComicsPagination */}
-        <div className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 backdrop-blur-sm rounded-3xl border border-purple-500/20 shadow-2xl overflow-hidden">
-          <div className="bg-gradient-to-r from-purple-800/30 to-purple-700/30 backdrop-blur-sm p-6 border-b border-purple-500/20">
+        <div className="bg-gradient-to-br from-gray-950/95 to-black/98 backdrop-blur-sm rounded-xl sm:rounded-2xl border border-purple-500/30 shadow-2xl overflow-hidden">
+          <div className="bg-gradient-to-r from-black/60 to-gray-950/60 backdrop-blur-sm p-4 sm:p-6 border-b border-purple-500/30">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div className="flex items-center gap-3">
                 <BookOpenIcon className="h-6 w-6 text-purple-400" />
@@ -302,7 +392,7 @@ export default function Comics() {
 
           {/* Top Pagination */}
           {totalPage > 1 && (
-            <div className="border-b border-purple-500/10 bg-purple-800/10">
+            <div className="border-b border-purple-500/30 bg-black/20">
               <ComicsPagination
                 currentPage={currentPage}
                 totalPage={totalPage}
@@ -323,7 +413,7 @@ export default function Comics() {
             </div>
           ) : chapterList && chapterList.length > 0 ? (
             <>
-              <div className="divide-y divide-purple-500/10">
+              <div className="divide-y divide-purple-500/20">
                 {chapterList.map((chapter) => {
                   const chapterId = chapter.chapter_id || chapter.id;
                   const isRead = isChapterRead(chapterId);
@@ -332,9 +422,9 @@ export default function Comics() {
                     <div
                       key={chapterId}
                       onClick={() => handleChapterClick(chapter)}
-                      className={`flex items-center justify-between p-4 cursor-pointer transition-all duration-200 hover:bg-purple-500/10 group ${
+                      className={`flex items-center justify-between p-3 sm:p-4 cursor-pointer transition-all duration-200 hover:bg-purple-600/20 group ${
                         isRead 
-                          ? 'bg-purple-900/10 opacity-60' 
+                          ? 'bg-black/30 opacity-60' 
                           : 'hover:shadow-lg'
                       }`}
                     >
@@ -354,7 +444,7 @@ export default function Comics() {
                             )}
                           </div>
                           {chapter.release_date && (
-                            <div className="text-sm text-purple-300/50 mt-1">
+                            <div className="text-sm text-purple-300/50 mt-1 flex items-center gap-2">
                               {formatDate(chapter.release_date)}
                             </div>
                           )}
@@ -362,6 +452,9 @@ export default function Comics() {
                       </div>
                       
                       <div className="flex items-center gap-3">
+                        {isNewChapter(chapter.release_date) && (
+                          <span className="px-2 py-0.5 rounded-full bg-pink-500/80 text-white text-[10px] font-bold tracking-wider animate-pulse border border-pink-300/60">NEW</span>
+                        )}
                         {isRead && (
                           <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full border border-green-500/30">
                             Dibaca
