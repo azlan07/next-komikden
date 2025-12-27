@@ -8,8 +8,7 @@ import SearchModal from '../SearchModal.jsx';
 import TripleCarouselSection from './TripleCarouselSection.jsx';
 
 /**
- * Main Home Layout Component with Dark Purple Theme
- * Wrapper utama untuk semua section homepage
+ * Main Home Layout - Clean Professional Design
  */
 const HomeLayout = ({ children, ...props }) => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -23,25 +22,25 @@ const HomeLayout = ({ children, ...props }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950" data-theme="dark-purple">
-      <Navbar 
+    <div className="min-h-screen bg-gray-950">
+      <Navbar
         currentType={props.searchFilter?.currentType}
         onTypeChange={props.searchFilter?.onTypeChange}
         onSearchClick={handleOpenSearchModal}
       />
-      
-      <div className="container mx-auto px-2 sm:px-3 py-3 sm:py-4 lg:py-6 space-y-4 sm:space-y-6 lg:space-y-8">
-        <section className="space-y-3 sm:space-y-4 lg:space-y-6">
-          {/* Triple Carousel Section */}
+
+      <main className="container mx-auto px-3 py-4 space-y-4">
+        {/* Triple Carousel - Hidden on mobile for cleaner experience */}
+        <div className="hidden md:block">
           <TripleCarouselSection />
-          
-          {/* Manga Grid Section */}
-          <MangaGridSection {...props.mangaGrid} />
-        </section>
-      </div>
+        </div>
+
+        {/* Manga Grid */}
+        <MangaGridSection {...props.mangaGrid} />
+      </main>
 
       <Footer />
-      
+
       {/* Search Modal */}
       <SearchModal
         isOpen={isSearchModalOpen}

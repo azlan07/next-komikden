@@ -1,13 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { XMarkIcon, MagnifyingGlassIcon, FunnelIcon, ArrowPathIcon, SparklesIcon } from '@heroicons/react/24/outline';
-import SearchBar from './SearchBar.jsx';
-import FilterButtons from './FilterButtons.jsx';
+import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 /**
- * Search Modal Component with Dark Purple Theme
- * Modal untuk search dengan semua fitur dari SearchFilterSection
+ * Search Modal - Clean Professional Design
  */
 const SearchModal = ({
   isOpen,
@@ -20,7 +17,7 @@ const SearchModal = ({
 }) => {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery || '');
   const [localCurrentType, setLocalCurrentType] = useState(currentType || 'project');
-  const modalRef = useRef(null);
+  const inputRef = useRef(null);
 
   // Update local state when props change
   useEffect(() => {
@@ -30,29 +27,19 @@ const SearchModal = ({
 
   // Focus input when modal opens
   useEffect(() => {
-    if (isOpen) {
-      // Small delay to ensure modal is rendered
-      const timer = setTimeout(() => {
-        const searchInput = document.querySelector('.search-modal-active input[type="text"]');
-        if (searchInput) {
-          searchInput.focus();
-        }
-      }, 150);
-      return () => clearTimeout(timer);
+    if (isOpen && inputRef.current) {
+      setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
 
   // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
 
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown);
-      // Prevent body scroll
       document.body.style.overflow = 'hidden';
     }
 
@@ -62,176 +49,109 @@ const SearchModal = ({
     };
   }, [isOpen, onClose]);
 
-  // Handle backdrop click
-  const handleBackdropClick = (e) => {
-    if (e.target === modalRef.current) {
-      onClose();
-    }
-  };
-
-  const handleLocalSearch = (value) => {
+  const handleSearch = (e) => {
+    const value = e.target.value;
     setLocalSearchQuery(value);
     onSearch(value);
   };
 
-  const handleLocalTypeChange = (type) => {
+  const handleTypeChange = (type) => {
     setLocalCurrentType(type);
     onTypeChange(type);
   };
 
-  const handleLocalResetFilters = () => {
+  const handleReset = () => {
     setLocalSearchQuery('');
     setLocalCurrentType('project');
     onResetFilters();
   };
 
-  const handleApplyAndClose = () => {
-    // Apply current filters if any
-    if (localSearchQuery || localCurrentType !== 'project') {
-      onSearch(localSearchQuery);
-      onTypeChange(localCurrentType);
-    }
-    onClose();
-  };
-
-  const hasActiveFilters = localSearchQuery || localCurrentType !== 'project';
-
   if (!isOpen) return null;
 
   return (
-    <div
-      ref={modalRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in search-modal-active"
-      onClick={handleBackdropClick}
-    >
-      <div className="bg-gradient-to-br from-dark-purple-950 via-purple-midnight-950 to-dark-purple-900 rounded-3xl shadow-2xl border border-purple-500/20 w-full max-w-4xl max-h-[90vh] overflow-hidden animate-scale-in">
+    <div className="fixed inset-0 z-50 bg-gray-950/95 backdrop-blur-sm">
+      <div className="container mx-auto px-4 pt-4">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-purple-500/20">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/20 rounded-xl">
-              <MagnifyingGlassIcon className="h-6 w-6 text-purple-300" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-white">Cari Komik Favorit</h2>
-              <p className="text-purple-200/60 text-sm">Telusuri ribuan judul manga, manhwa, dan manhua</p>
-            </div>
-          </div>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold text-white">Cari Komik</h2>
           <button
             onClick={onClose}
-            className="btn btn-circle btn-ghost text-purple-300 hover:text-white hover:bg-purple-500/20 transition-all duration-200"
+            className="p-2 text-gray-400 hover:text-white transition-colors"
           >
-            <XMarkIcon className="h-6 w-6" />
+            <XMarkIcon className="w-6 h-6" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6">
-          {/* Search Bar */}
-          <div className="mb-8">
-            <SearchBar
-              searchQuery={localSearchQuery}
-              onSearch={handleLocalSearch}
-              placeholder="Cari berdasarkan judul, author, genre, atau kata kunci..."
-            />
-          </div>
+        {/* Search Input */}
+        <div className="relative mb-6">
+          <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={localSearchQuery}
+            onChange={handleSearch}
+            placeholder="Cari judul komik..."
+            className="w-full pl-12 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+          />
+        </div>
 
-          {/* Filter Section */}
-          <div className="mb-8">
-            <div className="flex flex-wrap items-center gap-6 justify-center">
-              <div className="flex items-center gap-4 bg-gradient-to-r from-purple-800/30 to-purple-700/30 backdrop-blur-sm px-6 py-3 rounded-full border border-purple-500/30 shadow-lg">
-                <div className="flex items-center gap-2">
-                  <FunnelIcon className="h-5 w-5 text-purple-300" />
-                  <span className="text-sm font-semibold text-purple-200">Filter Tipe:</span>
-                </div>
-                <FilterButtons
-                  currentType={localCurrentType}
-                  onTypeChange={handleLocalTypeChange}
-                />
-              </div>
-              
-              {hasActiveFilters && (
-                <button
-                  onClick={handleLocalResetFilters}
-                  className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 transition-all duration-300 gap-2 shadow-lg"
-                >
-                  <ArrowPathIcon className="w-4 h-4" />
-                  Reset Filter
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Active Filter Tags */}
-          {hasActiveFilters && (
-            <div className="mb-8 text-center">
-              <div className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-700/30 to-purple-600/30 backdrop-blur-sm px-6 py-4 rounded-full border border-purple-400/30 shadow-lg">
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-                <span className="text-purple-200/80 font-medium">
-                  Filter aktif: 
-                  {localSearchQuery && (
-                    <span className="text-purple-300 ml-2 font-semibold">"{localSearchQuery}"</span>
-                  )}
-                  {localSearchQuery && localCurrentType !== 'project' && (
-                    <span className="text-purple-400/60 mx-2">•</span>
-                  )}
-                  {localCurrentType !== 'project' && (
-                    <span className="text-purple-300 font-semibold">
-                      Tipe: {localCurrentType.charAt(0).toUpperCase() + localCurrentType.slice(1)}
-                    </span>
-                  )}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Search Hint */}
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 text-sm text-purple-200/60">
-              <SparklesIcon className="h-4 w-4 text-purple-400" />
-              <span>Ketik minimal 2 karakter untuk mulai pencarian</span>
-            </div>
+        {/* Type Filter */}
+        <div className="mb-6">
+          <p className="text-sm text-gray-500 mb-3">Filter Tipe</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => handleTypeChange('project')}
+              className={`flex-1 py-2.5 text-sm rounded-lg transition-colors ${localCurrentType === 'project'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-gray-800 text-gray-400 hover:text-white'
+                }`}
+            >
+              Project
+            </button>
+            <button
+              onClick={() => handleTypeChange('mirror')}
+              className={`flex-1 py-2.5 text-sm rounded-lg transition-colors ${localCurrentType === 'mirror'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-800 text-gray-400 hover:text-white'
+                }`}
+            >
+              Mirror
+            </button>
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between p-6 bg-purple-900/20 border-t border-purple-500/20">
-          <div className="text-sm text-purple-200/60">
-            Tekan <kbd className="kbd kbd-sm bg-purple-800/50 text-purple-200">ESC</kbd> untuk menutup
+        {/* Active Filters */}
+        {(localSearchQuery || localCurrentType !== 'project') && (
+          <div className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg mb-6">
+            <span className="text-sm text-gray-400">
+              {localSearchQuery && `"${localSearchQuery}"`}
+              {localSearchQuery && localCurrentType !== 'project' && ' • '}
+              {localCurrentType !== 'project' && `Tipe: ${localCurrentType}`}
+            </span>
+            <button
+              onClick={handleReset}
+              className="text-sm text-purple-400 hover:text-purple-300"
+            >
+              Reset
+            </button>
           </div>
+        )}
+
+        {/* Hint */}
+        <p className="text-center text-sm text-gray-600">
+          Ketik minimal 2 karakter untuk mulai pencarian
+        </p>
+
+        {/* Close Button */}
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gray-950 border-t border-gray-800">
           <button
-            onClick={handleApplyAndClose}
-            className="btn bg-gradient-to-r from-purple-500 to-purple-600 border-none text-white hover:from-purple-400 hover:to-purple-500 shadow-lg hover:shadow-purple-500/25 transition-all duration-300"
+            onClick={onClose}
+            className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors"
           >
-            Tutup & Terapkan Filter
+            Tutup
           </button>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        
-        @keyframes scale-in {
-          from { 
-            opacity: 0; 
-            transform: scale(0.95) translateY(20px); 
-          }
-          to { 
-            opacity: 1; 
-            transform: scale(1) translateY(0); 
-          }
-        }
-        
-        .animate-fade-in {
-          animation: fade-in 0.2s ease-out;
-        }
-        
-        .animate-scale-in {
-          animation: scale-in 0.3s ease-out;
-        }
-      `}</style>
     </div>
   );
 };
