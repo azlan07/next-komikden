@@ -100,25 +100,36 @@ export const useChapterData = (chapterId) => {
     }
   }, [chapterId, buildChapterImages]);
 
+  // Helper to get chapter ID consistently
+  const getChapterId = useCallback((chapter) => {
+    return chapter?.id || chapter?.chapter_id || chapter?._id;
+  }, []);
+
   const getNextChapter = useCallback(() => {
     if (!chapterData || !chapterList.length) return null;
 
-    const currentIndex = chapterList.findIndex(ch => ch.id === chapterData.id);
+    const currentChapterId = getChapterId(chapterData);
+    const currentIndex = chapterList.findIndex(ch => getChapterId(ch) === currentChapterId);
+
+    // List is sorted descending (newest first), so next chapter has lower index
     if (currentIndex > 0) {
       return chapterList[currentIndex - 1];
     }
     return null;
-  }, [chapterData, chapterList]);
+  }, [chapterData, chapterList, getChapterId]);
 
   const getPreviousChapter = useCallback(() => {
     if (!chapterData || !chapterList.length) return null;
 
-    const currentIndex = chapterList.findIndex(ch => ch.id === chapterData.id);
-    if (currentIndex < chapterList.length - 1) {
+    const currentChapterId = getChapterId(chapterData);
+    const currentIndex = chapterList.findIndex(ch => getChapterId(ch) === currentChapterId);
+
+    // List is sorted descending (newest first), so previous chapter has higher index
+    if (currentIndex >= 0 && currentIndex < chapterList.length - 1) {
       return chapterList[currentIndex + 1];
     }
     return null;
-  }, [chapterData, chapterList]);
+  }, [chapterData, chapterList, getChapterId]);
 
   const refetch = useCallback(() => {
     fetchChapterData();
