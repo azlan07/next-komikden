@@ -76,8 +76,8 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   <button
                     onClick={() => handleTypeFilter('project')}
                     className={`px-3 py-1.5 text-sm rounded-md transition-all ${currentType === 'project'
-                        ? 'bg-purple-600 text-white'
-                        : 'text-gray-400 hover:text-white'
+                      ? 'bg-purple-600 text-white'
+                      : 'text-gray-400 hover:text-white'
                       }`}
                   >
                     Project
@@ -85,8 +85,8 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   <button
                     onClick={() => handleTypeFilter('mirror')}
                     className={`px-3 py-1.5 text-sm rounded-md transition-all ${currentType === 'mirror'
-                        ? 'bg-blue-600 text-white'
-                        : 'text-gray-400 hover:text-white'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-400 hover:text-white'
                       }`}
                   >
                     Mirror
@@ -163,8 +163,8 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   <button
                     onClick={() => handleTypeFilter('project')}
                     className={`flex-1 py-2.5 text-sm rounded-lg transition-all ${currentType === 'project'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-gray-800 text-gray-400'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-gray-800 text-gray-400'
                       }`}
                   >
                     Project
@@ -172,8 +172,8 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   <button
                     onClick={() => handleTypeFilter('mirror')}
                     className={`flex-1 py-2.5 text-sm rounded-lg transition-all ${currentType === 'mirror'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-800 text-gray-400'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-800 text-gray-400'
                       }`}
                   >
                     Mirror
@@ -223,5 +223,7 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
     </>
   );
 });
+
+Navbar.displayName = 'Navbar';
 
 export default Navbar;

@@ -1,9 +1,15 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'your-secret-key-change-in-production'
-);
+// Validate JWT_SECRET environment variable
+if (!process.env.JWT_SECRET) {
+  throw new Error('FATAL: JWT_SECRET environment variable is required. Please set it in your .env file.');
+}
+if (process.env.JWT_SECRET.length < 32) {
+  throw new Error('FATAL: JWT_SECRET must be at least 32 characters for security.');
+}
+
+const SECRET_KEY = new TextEncoder().encode(process.env.JWT_SECRET);
 
 /**
  * Hash password dengan bcrypt
@@ -29,7 +35,7 @@ export async function generateToken(payload) {
     .setIssuedAt()
     .setExpirationTime('7d') // Token berlaku 7 hari
     .sign(SECRET_KEY);
-  
+
   return token;
 }
 
@@ -51,7 +57,7 @@ export async function verifyToken(token) {
 export async function getUserFromToken(request) {
   try {
     const token = request.cookies.get('auth-token')?.value;
-    
+
     if (!token) {
       return null;
     }
