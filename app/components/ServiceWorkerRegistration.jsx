@@ -9,7 +9,9 @@ export default function ServiceWorkerRegistration() {
                 navigator.serviceWorker
                     .register('/sw.js')
                     .then((registration) => {
-                        console.log('[PWA] Service Worker registered:', registration.scope);
+                        if (process.env.NODE_ENV === 'development') {
+                            console.log('[PWA] Service Worker registered:', registration.scope);
+                        }
 
                         // Check for updates
                         registration.addEventListener('updatefound', () => {
@@ -18,7 +20,9 @@ export default function ServiceWorkerRegistration() {
                                 newWorker.addEventListener('statechange', () => {
                                     if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                                         // New content is available
-                                        console.log('[PWA] New content available, please refresh.');
+                                        if (process.env.NODE_ENV === 'development') {
+                                            console.log('[PWA] New content available, please refresh.');
+                                        }
                                         // You can show a toast/notification to the user here
                                         if (window.confirm('Versi baru tersedia! Muat ulang halaman?')) {
                                             window.location.reload();
@@ -29,7 +33,9 @@ export default function ServiceWorkerRegistration() {
                         });
                     })
                     .catch((error) => {
-                        console.error('[PWA] Service Worker registration failed:', error);
+                        if (process.env.NODE_ENV === 'development') {
+                            console.error('[PWA] Service Worker registration failed:', error);
+                        }
                     });
             });
         }

@@ -21,18 +21,22 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
     setResults({ axios: null, fetch: null, timestamp: null });
 
     try {
-      console.log('🔍 Running network diagnostics...');
-      
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🔍 Running network diagnostics...');
+      }
+
       const axiosTest = await testConnection();
       const fetchTest = await testAlternativeAPIs();
-      
+
       setResults({
         axios: axiosTest,
         fetch: fetchTest,
         timestamp: new Date().toLocaleString()
       });
     } catch (error) {
-      console.error('Diagnostics failed:', error);
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Diagnostics failed:', error);
+      }
       setResults({
         axios: false,
         fetch: false,
@@ -52,7 +56,7 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-bold">Network Diagnostics</h3>
-            <button 
+            <button
               className="btn btn-sm btn-ghost"
               onClick={() => {
                 setIsOpen(false);
@@ -64,7 +68,7 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
           </div>
 
           <div className="space-y-4">
-            <button 
+            <button
               className={`btn btn-primary w-full ${testing ? 'loading' : ''}`}
               onClick={runDiagnostics}
               disabled={testing}
@@ -78,7 +82,7 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
                 <p className="text-sm opacity-70 mb-3">
                   Last run: {results.timestamp}
                 </p>
-                
+
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className={`badge ${results.axios ? 'badge-success' : 'badge-error'}`}>
@@ -86,7 +90,7 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
                     </span>
                     <span>Axios Connection</span>
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     <span className={`badge ${results.fetch ? 'badge-success' : 'badge-error'}`}>
                       {results.fetch ? '✓' : '✗'}
@@ -103,7 +107,7 @@ export default function NetworkDiagnostic({ show = false, onClose }) {
 
                 {!results.axios && !results.fetch && (
                   <div className="mt-3 p-3 bg-warning/10 rounded text-sm">
-                    <strong>Recommendation:</strong> 
+                    <strong>Recommendation:</strong>
                     <ul className="mt-1 ml-4 list-disc">
                       <li>Check your internet connection</li>
                       <li>Try disabling VPN if you're using one</li>

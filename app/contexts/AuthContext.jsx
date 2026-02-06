@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
   const checkAuth = async () => {
     try {
       const response = await fetch('/api/auth/me');
-      
+
       if (response.ok) {
         const data = await response.json();
         setUser(data.user);
@@ -28,7 +28,9 @@ export function AuthProvider({ children }) {
         setUser(null);
       }
     } catch (error) {
-      console.error('Check auth error:', error);
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Check auth error:', error);
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -116,7 +118,9 @@ export function AuthProvider({ children }) {
       setUser(null);
       router.push('/');
     } catch (error) {
-      console.error('Logout error:', error);
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Logout error:', error);
+      }
     }
   };
 
@@ -145,3 +149,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
+

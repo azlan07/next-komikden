@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 
-const LazyImage = ({ src, alt, index, onLoad, onError, className }) => {
+const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = true, onDragStart, onContextMenu }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -20,7 +20,7 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className }) => {
           observerRef.current?.disconnect();
         }
       },
-      { 
+      {
         threshold: 0.01, // Load lebih awal
         rootMargin: '300px' // Preload 300px sebelum masuk viewport
       }
@@ -67,7 +67,7 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className }) => {
           </div>
         </div>
       )}
-      
+
       {hasError && (
         <div className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-950 border-2 border-red-500/30 flex items-center justify-center rounded-lg">
           <div className="text-center px-4">
@@ -92,22 +92,28 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className }) => {
           </div>
         </div>
       )}
-      
+
       {isVisible && !hasError && (
         <img
           src={src}
           alt={alt}
-          className={`w-full max-w-5xl mx-auto h-auto transition-opacity duration-500 rounded-lg ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          } ${className || ''}`}
+          className={`w-full max-w-5xl mx-auto h-auto transition-opacity duration-500 rounded-lg ${isLoaded ? 'opacity-100' : 'opacity-0'
+            } ${className || ''}`}
           onLoad={handleLoad}
           onError={handleError}
           loading="lazy"
           decoding="async"
           fetchPriority={index < 3 ? "high" : "auto"}
+          draggable={draggable}
+          onDragStart={onDragStart}
+          onContextMenu={onContextMenu}
           style={{
             display: 'block',
-            margin: '0 auto'
+            margin: '0 auto',
+            pointerEvents: draggable ? 'auto' : 'none',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            WebkitTouchCallout: 'none'
           }}
         />
       )}

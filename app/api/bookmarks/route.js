@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import prisma from '../../utils/prisma';
 import { getUserFromToken } from '../../utils/auth';
+import { sanitizeId, sanitizeString, sanitizeUrl } from '../../utils/sanitize';
 
 // GET - Get all bookmarks for user
 export async function GET(request) {
   try {
     const user = await getUserFromToken(request);
-    
+
     if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -21,7 +22,9 @@ export async function GET(request) {
 
     return NextResponse.json({ bookmarks });
   } catch (error) {
-    console.error('Get bookmarks error:', error);
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Get bookmarks error:', error);
+    }
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
@@ -33,7 +36,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const user = await getUserFromToken(request);
-    
+
     if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -41,11 +44,23 @@ export async function POST(request) {
       );
     }
 
-    const { mangaId, mangaTitle, coverImageUrl, latestChapter } = await request.json();
+    const body = await request.json();
+    const mangaId = sanitizeId(body.mangaId || '');
+    const mangaTitle = sanitizeString(body.mangaTitle || '');
+    const coverImageUrl = body.coverImageUrl ? sanitizeUrl(body.coverImageUrl) : null;
+    const latestChapter = body.latestChapter ? parseInt(body.latestChapter) : null;
 
     if (!mangaId || !mangaTitle) {
       return NextResponse.json(
         { error: 'mangaId dan mangaTitle harus diisi' },
+        { status: 400 }
+      );
+    }
+
+    // Validasi panjang input
+    if (mangaId.length > 255 || mangaTitle.length > 500) {
+      return NextResponse.json(
+        { error: 'Input terlalu panjang' },
         { status: 400 }
       );
     }
@@ -77,12 +92,14 @@ export async function POST(request) {
       }
     });
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Berhasil ditambahkan ke favorit',
-      bookmark 
+      bookmark
     });
   } catch (error) {
-    console.error('Add bookmark error:', error);
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Add bookmark error:', error);
+    }
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
@@ -94,7 +111,7 @@ export async function POST(request) {
 export async function DELETE(request) {
   try {
     const user = await getUserFromToken(request);
-    
+
     if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -103,7 +120,7 @@ export async function DELETE(request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const mangaId = searchParams.get('mangaId');
+    const mangaId = sanitizeId(searchParams.get('mangaId') || '');
 
     if (!mangaId) {
       return NextResponse.json(
@@ -121,14 +138,17 @@ export async function DELETE(request) {
       }
     });
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Berhasil dihapus dari favorit'
     });
   } catch (error) {
-    console.error('Delete bookmark error:', error);
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Delete bookmark error:', error);
+    }
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
     );
   }
 }
+

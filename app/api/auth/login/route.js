@@ -1,15 +1,26 @@
 import { NextResponse } from 'next/server';
 import prisma from '../../../utils/prisma';
 import { verifyPassword, generateToken } from '../../../utils/auth';
+import { sanitizeUsername } from '../../../utils/sanitize';
 
 export async function POST(request) {
   try {
-    const { username, password } = await request.json();
+    const body = await request.json();
+    const username = sanitizeUsername(body.username || '');
+    const password = body.password || '';
 
     // Validasi input
     if (!username || !password) {
       return NextResponse.json(
         { error: 'Username dan password harus diisi' },
+        { status: 400 }
+      );
+    }
+
+    // Validasi panjang untuk mencegah brute force dengan input yang terlalu panjang
+    if (username.length > 50 || password.length > 100) {
+      return NextResponse.json(
+        { error: 'Input tidak valid' },
         { status: 400 }
       );
     }
@@ -36,7 +47,7 @@ export async function POST(request) {
 
     // Verifikasi password
     const isPasswordValid = await verifyPassword(password, user.password);
-    
+
     if (!isPasswordValid) {
       return NextResponse.json(
         { error: 'Username atau password salah' },
@@ -74,10 +85,14 @@ export async function POST(request) {
 
     return response;
   } catch (error) {
-    console.error('Login error:', error);
+    // Log error hanya di development
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Login error:', error);
+    }
     return NextResponse.json(
       { error: 'Terjadi kesalahan saat login' },
       { status: 500 }
     );
   }
 }
+

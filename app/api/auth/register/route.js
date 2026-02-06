@@ -1,15 +1,28 @@
 import { NextResponse } from 'next/server';
 import prisma from '../../../utils/prisma';
 import { hashPassword, generateToken } from '../../../utils/auth';
+import { sanitizeUsername, sanitizeString } from '../../../utils/sanitize';
 
 export async function POST(request) {
   try {
-    const { username, password, nama, confirmPassword } = await request.json();
+    const body = await request.json();
+    const username = sanitizeUsername(body.username || '');
+    const nama = sanitizeString(body.nama || '');
+    const password = body.password || '';
+    const confirmPassword = body.confirmPassword || '';
 
     // Validasi input
     if (!username || !password || !nama || !confirmPassword) {
       return NextResponse.json(
         { error: 'Semua field harus diisi' },
+        { status: 400 }
+      );
+    }
+
+    // Validasi panjang
+    if (username.length > 50 || password.length > 100 || nama.length > 100) {
+      return NextResponse.json(
+        { error: 'Input terlalu panjang' },
         { status: 400 }
       );
     }
@@ -35,6 +48,14 @@ export async function POST(request) {
     if (!usernameRegex.test(username)) {
       return NextResponse.json(
         { error: 'Username hanya boleh berisi huruf, angka, dan underscore' },
+        { status: 400 }
+      );
+    }
+
+    // Validasi panjang username
+    if (username.length < 3) {
+      return NextResponse.json(
+        { error: 'Username minimal 3 karakter' },
         { status: 400 }
       );
     }
@@ -96,10 +117,14 @@ export async function POST(request) {
 
     return response;
   } catch (error) {
-    console.error('Register error:', error);
+    // Log error hanya di development
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Register error:', error);
+    }
     return NextResponse.json(
       { error: 'Terjadi kesalahan saat registrasi' },
       { status: 500 }
     );
   }
 }
+

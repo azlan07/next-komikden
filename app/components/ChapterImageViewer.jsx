@@ -11,7 +11,7 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
 
   const handleImageLoad = useCallback((index) => {
     setLoadedImages(prev => new Set([...prev, index]));
-    
+
     // Progressive preloading: preload next images saat image saat ini loaded
     if (index > preloadedIndexRef.current) {
       preloadedIndexRef.current = index;
@@ -72,7 +72,7 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 select-none">
       {chapterImages.map((image, index) => (
         <LazyImage
           key={index}
@@ -81,6 +81,9 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
           index={index}
           onLoad={handleImageLoad}
           onError={handleImageError}
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
         />
       ))}
 

@@ -70,6 +70,49 @@ export default function Chapters() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Disable right-click, long-press, and image dragging
+  useEffect(() => {
+    const preventContextMenu = (e) => {
+      e.preventDefault();
+      return false;
+    };
+
+    const preventDragStart = (e) => {
+      e.preventDefault();
+      return false;
+    };
+
+    const preventSelection = (e) => {
+      // Prevent text selection on long press
+      if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    // Add event listeners
+    document.addEventListener('contextmenu', preventContextMenu);
+    document.addEventListener('dragstart', preventDragStart);
+    document.addEventListener('selectstart', preventSelection);
+
+    // Add CSS to prevent user selection
+    document.body.style.userSelect = 'none';
+    document.body.style.webkitUserSelect = 'none';
+    document.body.style.webkitTouchCallout = 'none';
+
+    return () => {
+      // Cleanup
+      document.removeEventListener('contextmenu', preventContextMenu);
+      document.removeEventListener('dragstart', preventDragStart);
+      document.removeEventListener('selectstart', preventSelection);
+
+      // Reset CSS
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
+      document.body.style.webkitTouchCallout = '';
+    };
+  }, []);
+
   const handleChapterNavigation = (targetChapterId) => {
     if (targetChapterId) {
       router.push(`/chapters/${targetChapterId}`);
@@ -77,18 +120,12 @@ export default function Chapters() {
   };
 
   const handleBackToManga = () => {
-    console.log('handleBackToManga called, mangaInfo:', mangaInfo);
-
     // Try different possible ID fields
     const mangaId = mangaInfo?.manga_id || mangaInfo?.id || mangaInfo?._id;
 
-    console.log('Extracted mangaId:', mangaId);
-
     if (mangaId) {
-      console.log(`Navigating to /comics/${mangaId}`);
       router.push(`/comics/${mangaId}`);
     } else {
-      console.log('No manga ID found, navigating to home');
       router.push('/');
     }
   };
@@ -184,7 +221,10 @@ export default function Chapters() {
               <div className="container mx-auto px-4">
                 <div className="flex justify-between items-center">
                   <button
-                    onClick={() => handleChapterNavigation(previousChapter?.id)}
+                    onClick={() => {
+                      const prevId = previousChapter?.id || previousChapter?.chapter_id || previousChapter?._id;
+                      if (prevId) handleChapterNavigation(prevId);
+                    }}
                     disabled={!previousChapter}
                     className={`btn ${previousChapter ? 'btn-primary' : 'btn-disabled'}`}
                   >
@@ -195,7 +235,10 @@ export default function Chapters() {
                   </button>
 
                   <button
-                    onClick={() => handleChapterNavigation(nextChapter?.id)}
+                    onClick={() => {
+                      const nextId = nextChapter?.id || nextChapter?.chapter_id || nextChapter?._id;
+                      if (nextId) handleChapterNavigation(nextId);
+                    }}
                     disabled={!nextChapter}
                     className={`btn ${nextChapter ? 'btn-primary' : 'btn-disabled'}`}
                   >
@@ -307,10 +350,10 @@ export default function Chapters() {
                       <div
                         key={chapterKey}
                         className={`p-4 rounded-xl mb-3 cursor-pointer transition-all duration-300 border ${chapterIdForComparison === chapterId
-                            ? 'bg-gradient-to-r from-purple-600/60 to-purple-500/60 text-white border-purple-400/50 shadow-lg'
-                            : isChapterRead(chapterIdForComparison)
-                              ? 'bg-purple-800/30 text-purple-300/70 border-purple-700/30 hover:bg-purple-700/40'
-                              : 'bg-purple-800/40 text-purple-200 border-purple-600/30 hover:bg-purple-700/50 hover:border-purple-500/50'
+                          ? 'bg-gradient-to-r from-purple-600/60 to-purple-500/60 text-white border-purple-400/50 shadow-lg'
+                          : isChapterRead(chapterIdForComparison)
+                            ? 'bg-purple-800/30 text-purple-300/70 border-purple-700/30 hover:bg-purple-700/40'
+                            : 'bg-purple-800/40 text-purple-200 border-purple-600/30 hover:bg-purple-700/50 hover:border-purple-500/50'
                           }`}
                         onClick={() => {
                           const targetChapterId = chapterIdForComparison;
