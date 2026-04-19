@@ -62,34 +62,34 @@ const ComicsPagination = ({
   };
 
   return (
-    <div className="flex items-center justify-center gap-2 sm:gap-4 mt-8 p-4">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-4 mt-6 sm:mt-8 p-2 sm:p-4">
       {/* First Page Button */}
       <button
         onClick={handleFirstPage}
         disabled={currentPage <= 1}
-        className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 px-2 sm:px-4"
         title="First Page"
       >
-        <ChevronDoubleLeftIcon className="w-4 h-4" />
+        <ChevronDoubleLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </button>
 
       {/* Previous Button */}
       <button
         onClick={handlePrevious}
         disabled={currentPage <= 1}
-        className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-2"
+        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-1 sm:gap-2 px-2 sm:px-4"
       >
-        <ChevronLeftIcon className="w-4 h-4" />
+        <ChevronLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         <span className="hidden sm:inline">Previous</span>
       </button>
       
       {/* Page Numbers */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2 hidden sm:flex">
         {getPageNumbers().map((page) => (
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`btn btn-sm transition-all duration-300 ${
+            className={`btn btn-sm sm:btn-md transition-all duration-300 ${
               page === currentPage
                 ? 'bg-purple-600 border-purple-500 text-white'
                 : 'btn-outline border-purple-400/30 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400'
@@ -104,20 +104,20 @@ const ComicsPagination = ({
       <button
         onClick={handleNext}
         disabled={currentPage >= totalPage}
-        className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-2"
+        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-1 sm:gap-2 px-2 sm:px-4"
       >
         <span className="hidden sm:inline">Next</span>
-        <ChevronRightIcon className="w-4 h-4" />
+        <ChevronRightIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </button>
       
       {/* Last Page Button */}
       <button
         onClick={handleLastPage}
         disabled={currentPage >= totalPage}
-        className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 px-2 sm:px-4"
         title="Last Page"
       >
-        <ChevronDoubleRightIcon className="w-4 h-4" />
+        <ChevronDoubleRightIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </button>
       
       {/* Page Info */}

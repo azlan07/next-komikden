@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Navbar from '../Navbar.jsx';
+import MobileBottomNav from '../MobileBottomNav.jsx';
 import MangaGridSection from './MangaGridSection.jsx';
 import Footer from './Footer.jsx';
 import SearchModal from '../SearchModal.jsx';
@@ -29,7 +30,10 @@ const HomeLayout = ({ children, ...props }) => {
         onSearchClick={handleOpenSearchModal}
       />
 
-      <main className="container mx-auto px-3 py-4 space-y-4">
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav onSearchClick={handleOpenSearchModal} />
+
+      <main className="container mx-auto px-3 py-4 space-y-4 pb-24 md:pb-4">
         {/* Triple Carousel - Hidden on mobile for cleaner experience */}
         <div className="hidden md:block">
           <TripleCarouselSection />
@@ -39,7 +43,10 @@ const HomeLayout = ({ children, ...props }) => {
         <MangaGridSection {...props.mangaGrid} />
       </main>
 
-      <Footer />
+      {/* Footer - hidden on mobile */}
+      <div className="hidden md:block">
+        <Footer />
+      </div>
 
       {/* Search Modal */}
       <SearchModal

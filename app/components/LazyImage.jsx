@@ -58,7 +58,7 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = tr
   };
 
   return (
-    <div ref={imgRef} className="relative mb-1">
+    <div ref={imgRef} className="relative mb-1" data-chapter-page={index + 1}>
       {!isLoaded && !hasError && (
         <div className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-900/50 animate-pulse flex items-center justify-center rounded-lg border border-purple-500/20">
           <div className="text-purple-300/60 text-center">
