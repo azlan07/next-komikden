@@ -1,8 +1,8 @@
 // Service Worker for KomikDen PWA
-const CACHE_NAME = 'komikden-v2';
-const STATIC_CACHE = 'komikden-static-v2';
-const DYNAMIC_CACHE = 'komikden-dynamic-v2';
-const IMAGE_CACHE = 'komikden-images-v2';
+const CACHE_NAME = 'komikden-v3';
+const STATIC_CACHE = 'komikden-static-v3';
+const DYNAMIC_CACHE = 'komikden-dynamic-v3';
+const IMAGE_CACHE = 'komikden-images-v3';
 
 // Pages to pre-cache so they're available offline
 const STATIC_ASSETS = [
@@ -170,18 +170,51 @@ async function navigationWithOfflineFallback(request) {
         }
         return networkResponse;
     } catch {
-        // Offline — try the exact URL first, then root
-        const exactCache = await caches.match(request);
-        if (exactCache) return exactCache;
+        // Offline — try the exact URL first
+        const matchOptions = { ignoreSearch: true, ignoreVary: true };
+        let cached = await caches.match(request, matchOptions);
+        if (cached) return cached;
 
-        // For /chapters/* offline reading — serve /downloads page
-        if (url.pathname.startsWith('/chapters/')) {
-            const downloadsCache = await caches.match('/downloads');
-            if (downloadsCache) return downloadsCache;
+        cached = await caches.match(url.pathname, matchOptions);
+        if (cached) return cached;
+
+        // For /chapters/* and /downloads offline reading fallback
+        if (url.pathname.startsWith('/chapters/') || url.pathname.startsWith('/downloads')) {
+            cached = await caches.match('/downloads', matchOptions);
+            if (cached) return cached;
         }
 
-        const rootCache = await caches.match('/');
-        return rootCache || new Response('Offline', { status: 503 });
+        const rootCache = await caches.match('/', matchOptions);
+        if (rootCache) return rootCache;
+
+        // Fallback display
+        return new Response(
+            `<!DOCTYPE html>
+            <html lang="id">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Anda Offline - KomikDen</title>
+                <style>
+                    body { background-color: #030712; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 20px; }
+                    h1 { color: #c084fc; mb-4; }
+                    p { color: #9ca3af; margin-bottom: 24px; }
+                    a, button { background-color: #9333ea; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; border: none; cursor: pointer; }
+                </style>
+            </head>
+            <body>
+                <h1>Anda Sedang Offline</h1>
+                <p>Tidak ada koneksi internet dan halaman ini belum tersimpan ke cache.</p>
+                <a href="/downloads">Buka Unduhan Saya</a>
+                <p style="margin-top: 24px; font-size: 14px; opacity: 0.7;">Jika halaman unduhan gagal dimuat, pastikan Anda mengunjungi halaman tersebut minimal sekali saat online.</p>
+                <button onclick="window.location.reload()" style="margin-top: 12px; background-color: #374151;">Coba Muat Ulang</button>
+            </body>
+            </html>`, 
+            { 
+                status: 200, // Important to be 200 so browser renders it instead of dino
+                headers: { 'Content-Type': 'text/html; charset=utf-8' } 
+            }
+        );
     }
 }
 
