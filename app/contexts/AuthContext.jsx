@@ -115,6 +115,12 @@ export function AuthProvider({ children }) {
         method: 'POST',
       });
 
+      // Hapus data sesi lokal (riwayat baca, dll)
+      // IndexedDB (unduhan offline) dipertahankan agar tidak perlu unduh ulang
+      if (typeof window !== 'undefined') {
+        localStorage.clear();
+      }
+
       setUser(null);
       router.push('/');
     } catch (error) {

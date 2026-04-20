@@ -1,12 +1,13 @@
 // Service Worker for KomikDen PWA
-const CACHE_NAME = 'komikden-v1';
-const STATIC_CACHE = 'komikden-static-v1';
-const DYNAMIC_CACHE = 'komikden-dynamic-v1';
-const IMAGE_CACHE = 'komikden-images-v1';
+const CACHE_NAME = 'komikden-v2';
+const STATIC_CACHE = 'komikden-static-v2';
+const DYNAMIC_CACHE = 'komikden-dynamic-v2';
+const IMAGE_CACHE = 'komikden-images-v2';
 
-// Static assets to cache on install
+// Pages to pre-cache so they're available offline
 const STATIC_ASSETS = [
     '/',
+    '/downloads',
     '/manifest.json',
     '/favicon.ico',
     '/icons/icon-192x192.png',
@@ -79,6 +80,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Handle navigation to /downloads and /chapters/* → offline fallback from cache
+    if (request.mode === 'navigate') {
+        event.respondWith(navigationWithOfflineFallback(request));
+        return;
+    }
+
     // Handle other requests - Stale-while-revalidate
     event.respondWith(staleWhileRevalidate(request, DYNAMIC_CACHE));
 });
@@ -146,6 +153,36 @@ async function staleWhileRevalidate(request, cacheName) {
         });
 
     return cachedResponse || fetchPromise;
+}
+
+/**
+ * Navigation fallback: try network first, then serve cached version of the
+ * SAME URL (for pages we pre-cached like /downloads), then fall back to '/'.
+ */
+async function navigationWithOfflineFallback(request) {
+    const url = new URL(request.url);
+
+    try {
+        const networkResponse = await fetch(request);
+        if (networkResponse.ok) {
+            const cache = await caches.open(DYNAMIC_CACHE);
+            cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+    } catch {
+        // Offline — try the exact URL first, then root
+        const exactCache = await caches.match(request);
+        if (exactCache) return exactCache;
+
+        // For /chapters/* offline reading — serve /downloads page
+        if (url.pathname.startsWith('/chapters/')) {
+            const downloadsCache = await caches.match('/downloads');
+            if (downloadsCache) return downloadsCache;
+        }
+
+        const rootCache = await caches.match('/');
+        return rootCache || new Response('Offline', { status: 503 });
+    }
 }
 
 // Push notification handler (optional)

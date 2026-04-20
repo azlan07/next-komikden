@@ -33,7 +33,7 @@ export async function generateToken(payload) {
   const token = await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime('7d') // Token berlaku 7 hari
+    .setExpirationTime('3650d') // Token berlaku 10 tahun (praktis tidak expired)
     .sign(SECRET_KEY);
 
   return token;

@@ -79,7 +79,7 @@ export async function POST(request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 hari
+      maxAge: 60 * 60 * 24 * 365 * 10, // 10 tahun (login sekali, tidak perlu login ulang)
       path: '/',
     });
 

@@ -31,7 +31,7 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
   // ── Cover: reuse cached base64 from a sibling chapter of the same manga ──
   let coverUrl = '';
   try {
-    const cRawUrl = mangaInfo.cover_url || mangaInfo.coverUrl || '';
+    const cRawUrl = mangaInfo.cover_image_url || mangaInfo.cover_url || mangaInfo.coverUrl || '';
     // Try to find a previously cached cover for this manga
     let cachedCover = null;
     await downloadsStore.iterate((value, key) => {
