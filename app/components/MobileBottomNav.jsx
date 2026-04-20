@@ -10,7 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 const MobileBottomNav = ({ onSearchClick }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
 
   const tabs = [
     {
@@ -51,24 +51,24 @@ const MobileBottomNav = ({ onSearchClick }) => {
     {
       id: 'downloads',
       label: 'Unduh',
-      href: null,
+      href: '/downloads',
       icon: (active) => (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={active ? 2.2 : 1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
         </svg>
       ),
-      action: () => {},
+      action: () => router.push('/downloads'),
     },
     {
       id: 'profile',
       label: 'Profil',
-      href: user ? '/favorit' : '/login',
+      href: user ? '/profile' : '/login',
       icon: (active) => (
         <svg className="w-5 h-5" fill={active ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       ),
-      action: () => router.push(user ? '/favorit' : '/login'),
+      action: () => router.push(user ? '/profile' : '/login'),
     },
   ];
 
@@ -90,6 +90,62 @@ const MobileBottomNav = ({ onSearchClick }) => {
               : tab.href
               ? pathname.startsWith(tab.href)
               : false;
+
+          if (tab.id === 'profile' && user) {
+            return (
+              <div key={tab.id} className="flex-1 flex flex-col items-center justify-center dropdown dropdown-top dropdown-end relative">
+                <label
+                  tabIndex={0}
+                  className="w-full h-full flex flex-col items-center justify-center gap-1 relative transition-all duration-200 active:scale-90 cursor-pointer"
+                  style={{ color: isActive ? '#7f77dd' : 'rgba(156, 163, 175, 0.7)' }}
+                >
+                  {isActive && <span className="absolute top-2 w-1 h-1 rounded-full" style={{ background: '#7f77dd' }} />}
+                  <span className="transition-transform duration-200" style={{ transform: isActive ? 'translateY(2px)' : 'none' }}>
+                    {tab.icon(isActive)}
+                  </span>
+                  <span className="text-[9px] font-medium leading-none" style={{ color: isActive ? '#7f77dd' : 'rgba(156, 163, 175, 0.6)', fontWeight: isActive ? 600 : 400 }}>
+                    {tab.label}
+                  </span>
+                </label>
+                <ul tabIndex={0} className="dropdown-content z-50 p-2 mb-3 shadow menu bg-gray-900 rounded-box w-52 border border-gray-800">
+                  <li className="menu-title px-4 py-2 mb-1">
+                    <span className="text-white font-semibold flex items-center justify-between">
+                      {user.nama}
+                      {isAdmin() && <span className="px-1.5 py-0.5 bg-red-600/20 border border-red-600/50 text-red-500 text-[10px] rounded">Admin</span>}
+                    </span>
+                  </li>
+                  <li>
+                    <button onClick={() => { document.activeElement?.blur(); router.push('/profile'); }} className="py-2.5 text-gray-300 hover:text-white">
+                      Profil Saya
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => { document.activeElement?.blur(); router.push('/favorit'); }} className="py-2.5 text-gray-300 hover:text-white">
+                      Koleksi Favorit
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => { document.activeElement?.blur(); router.push('/downloads'); }} className="py-2.5 text-gray-300 hover:text-white">
+                      Unduhan Saya
+                    </button>
+                  </li>
+                  {isAdmin() && (
+                    <li>
+                      <button onClick={() => { document.activeElement?.blur(); router.push('/admin/users'); }} className="py-2.5 text-red-400 hover:text-red-300">
+                        Admin Dashboard
+                      </button>
+                    </li>
+                  )}
+                  <div className="divider my-0 opacity-50"></div>
+                  <li>
+                    <button onClick={() => { document.activeElement?.blur(); logout(); }} className="py-2.5 text-gray-500 hover:text-gray-300">
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            );
+          }
 
           return (
             <button

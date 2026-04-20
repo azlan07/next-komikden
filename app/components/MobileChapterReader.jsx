@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { downloadChapterToPDF } from '../utils/pdfDownloader';
+import { useDownloads } from '../hooks/useDownloads';
+import { ArrowDownTrayIcon, DocumentCheckIcon } from '@heroicons/react/24/outline';
 
 /**
  * MobileChapterReader
@@ -20,6 +23,7 @@ const MobileChapterReader = ({
   onNavigate,
   onBack,
   onToggleChapterList,
+  chapterImages,
   children, // chapter images content
 }) => {
   const [uiVisible, setUiVisible] = useState(true);
@@ -28,6 +32,15 @@ const MobileChapterReader = ({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [currentPageNum, setCurrentPageNum] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
+
+  // Download state
+  const { isDownloaded, markAsDownloaded } = useDownloads();
+  const chapterId = chapterData?.chapter_id || chapterData?.id || chapterData?._id;
+  const downloaded = isDownloaded(chapterId);
+
+  const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   const hideTimerRef = useRef(null);
   const topHideTimerRef = useRef(null);
@@ -148,15 +161,50 @@ const MobileChapterReader = ({
             </p>
           </div>
 
-          {/* Chapter list icon */}
-          <button
-            onClick={(e) => { e.stopPropagation(); onToggleChapterList(); resetHideTimer(); }}
-            className="text-white active:opacity-70 transition-opacity"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Download icon */}
+            <button
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (downloading || downloadSuccess || downloaded) return;
+                
+                try {
+                  setDownloading(true);
+                  await downloadChapterToPDF(mangaInfo, chapterData, chapterImages, (p) => setDownloadProgress(p));
+                  markAsDownloaded(chapterId);
+                  setDownloadSuccess(true);
+                  setTimeout(() => setDownloadSuccess(false), 3000);
+                } catch (err) {
+                  alert('Gagal mengunduh chapter');
+                } finally {
+                  setDownloading(false);
+                  setDownloadProgress(0);
+                }
+                resetHideTimer();
+              }}
+              disabled={downloaded}
+              className={`p-1 active:opacity-70 transition-all flex items-center justify-center relative ${downloaded ? 'text-green-500/80 cursor-default opacity-80' : 'text-white'}`}
+              title={downloaded ? "Sudah diunduh" : "Unduh PDF"}
+            >
+              {downloading ? (
+                <div className="radial-progress text-purple-400" style={{"--value":downloadProgress, "--size": "1.2rem", "--thickness": "2px"}} role="progressbar"><span className="text-[7px]">{downloadProgress}%</span></div>
+              ) : downloadSuccess || downloaded ? (
+                <DocumentCheckIcon className="w-5 h-5" />
+              ) : (
+                <ArrowDownTrayIcon className="w-5 h-5" />
+              )}
+            </button>
+
+            {/* Chapter list icon */}
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleChapterList(); resetHideTimer(); }}
+              className="p-1 px-2 text-white active:opacity-70 transition-opacity"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -48,6 +48,55 @@ export const useChapterData = (chapterId) => {
     setError(null);
 
     try {
+      // Offline mode intercept
+      const isOfflineSearch = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === 'true';
+      if (isOfflineSearch) {
+        // Dynamically import localforage to avoid SSR issues
+        const localforage = (await import('localforage')).default;
+        const store = localforage.createInstance({ name: "komikden", storeName: "downloads" });
+        const offlineData = await store.getItem(`chapter_${chapterId}`);
+
+        if (offlineData) {
+          setChapterData({
+             chapter_number: offlineData.chapterNumber,
+             title: offlineData.chapterTitle,
+             manga_id: offlineData.mangaId,
+             id: offlineData.id
+          });
+          setMangaInfo({
+             title: offlineData.mangaTitle,
+             cover_url: offlineData.coverUrl,
+             id: offlineData.mangaId
+          });
+          
+          if (offlineData.images && offlineData.images.length > 0) {
+            setChapterImages(offlineData.images.map((base64Url, index) => ({
+               url: base64Url,
+               index
+            })));
+          }
+
+          // Build offline chapter list
+          const localItems = [];
+          await store.iterate((value, key) => {
+            if (key.startsWith('chapter_') && value.mangaId === offlineData.mangaId) {
+              localItems.push({
+                id: value.id,
+                chapter_number: parseFloat(value.chapterNumber) || 0,
+                title: value.chapterTitle,
+                release_date: value.downloadedAt,
+              });
+            }
+          });
+          
+          localItems.sort((a, b) => b.chapter_number - a.chapter_number);
+          setChapterList(localItems);
+          
+          setLoading(false);
+          return; // Exit fetch early!
+        }
+      }
+
       const chapterResponse = await getChapterDetail(chapterId);
 
       if (abortControllerRef.current?.signal.aborted) return;

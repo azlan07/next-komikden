@@ -1,18 +1,27 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookmarkIcon, TrashIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { BookmarkIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { BookmarkIcon as BookmarkSolidIcon } from '@heroicons/react/24/solid';
 import { useAuth } from '../contexts/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import BackButton from '../components/BackButton';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 export default function FavoritePage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { bookmarks, loading: bookmarksLoading, removeBookmark } = useBookmarks();
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalConfig, setModalConfig] = useState({
+    mangaId: null,
+    mangaTitle: ''
+  });
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -24,15 +33,19 @@ export default function FavoritePage() {
     router.push(`/comics/${mangaId}`);
   };
 
-  const handleRemove = async (e, mangaId, mangaTitle) => {
+  const handleRemoveClick = (e, mangaId, mangaTitle) => {
     e.stopPropagation();
+    setModalConfig({ mangaId, mangaTitle });
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmRemove = async () => {
+    const { mangaId } = modalConfig;
+    setIsModalOpen(false);
     
-    if (confirm(`Hapus "${mangaTitle}" dari favorit?`)) {
-      const result = await removeBookmark(mangaId);
-      
-      if (!result.success) {
-        alert(result.error || 'Gagal menghapus dari favorit');
-      }
+    const result = await removeBookmark(mangaId);
+    if (!result.success) {
+      alert(result.error || 'Gagal menghapus dari favorit');
     }
   };
 
@@ -56,13 +69,9 @@ export default function FavoritePage() {
       <div className="container mx-auto px-4 py-6 sm:py-8">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
-          <button
-            onClick={() => router.push('/')}
-            className="inline-flex items-center gap-2 text-purple-300 hover:text-purple-200 mb-4 transition-colors"
-          >
-            <ArrowLeftIcon className="w-5 h-5" />
-            Kembali ke Home
-          </button>
+          <div className="mb-6">
+            <BackButton onClick={() => router.push('/')} label="Kembali ke Home" />
+          </div>
           
           <div className="flex items-center gap-3 mb-2">
             <BookmarkSolidIcon className="w-8 h-8 text-purple-400" />
@@ -99,7 +108,7 @@ export default function FavoritePage() {
               >
                 {/* Remove Button */}
                 <button
-                  onClick={(e) => handleRemove(e, bookmark.mangaId, bookmark.mangaTitle)}
+                  onClick={(e) => handleRemoveClick(e, bookmark.mangaId, bookmark.mangaTitle)}
                   className="absolute top-2 right-2 z-10 p-1.5 bg-red-500/80 hover:bg-red-500 rounded-full transition-colors shadow-lg"
                   title="Hapus dari favorit"
                 >
@@ -151,6 +160,15 @@ export default function FavoritePage() {
           </div>
         )}
       </div>
+
+      <ConfirmationModal 
+        isOpen={isModalOpen}
+        title="Hapus Favorit"
+        message={`Apakah Anda yakin ingin menghapus "${modalConfig.mangaTitle}" dari daftar favorit Anda?`}
+        confirmText="Hapus Favorit"
+        onConfirm={handleConfirmRemove}
+        onCancel={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

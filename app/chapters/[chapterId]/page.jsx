@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, ArrowDownIcon, Bars3Icon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, ArrowDownIcon, Bars3Icon, ArrowDownTrayIcon, DocumentCheckIcon } from '@heroicons/react/24/outline';
 import Navbar from '../../components/Navbar.jsx';
 import { useChapterData, useReadChapters } from '../../hooks/useChapterData.jsx';
 import { useComments } from '../../hooks/useComments.jsx';
@@ -13,6 +13,9 @@ import ChapterImageViewer from '../../components/ChapterImageViewer.jsx';
 import TouchGestures from '../../components/TouchGestures.jsx';
 import CommentsSection from '../../components/CommentsSection.jsx';
 import MobileChapterReader from '../../components/MobileChapterReader.jsx';
+import BackButton from '../../components/BackButton.jsx';
+import { downloadChapterToPDF } from '../../utils/pdfDownloader.js';
+import { useDownloads } from '../../hooks/useDownloads.jsx';
 
 export default function Chapters() {
   const router = useRouter();
@@ -35,6 +38,14 @@ export default function Chapters() {
     getPreviousChapter,
     refetch
   } = useChapterData(chapterId);
+
+  // Download Chapter State — must be AFTER chapterData is declared
+  const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const { isDownloaded, markAsDownloaded } = useDownloads();
+  const chapterIdValue = chapterData?.chapter_id || chapterData?.id || chapterData?._id;
+  const downloaded = isDownloaded(chapterIdValue);
 
   // Comments Hook untuk chapter
   const {
@@ -114,13 +125,24 @@ export default function Chapters() {
     };
   }, []);
 
+  const isOfflineSearch = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === 'true';
+
   const handleChapterNavigation = (targetChapterId) => {
     if (targetChapterId) {
-      router.push(`/chapters/${targetChapterId}`);
+      if (isOfflineSearch) {
+        router.push(`/chapters/${targetChapterId}?offline=true`);
+      } else {
+        router.push(`/chapters/${targetChapterId}`);
+      }
     }
   };
 
   const handleBackToManga = () => {
+    if (isOfflineSearch) {
+      router.push('/downloads');
+      return;
+    }
+    
     // Try different possible ID fields
     const mangaId = mangaInfo?.manga_id || mangaInfo?.id || mangaInfo?._id;
 
@@ -176,6 +198,7 @@ export default function Chapters() {
           onNavigate={(chapter) => handleChapterNavigation(getChapterId(chapter))}
           onBack={handleBackToManga}
           onToggleChapterList={toggleChapterList}
+          chapterImages={chapterImages}
         >
           <TouchGestures
             onPrevChapter={() => handleChapterNavigation(getChapterId(previousChapter))}
@@ -277,15 +300,7 @@ export default function Chapters() {
                 <div className="container mx-auto px-4 py-3 sm:py-4">
                   <div className="flex items-start sm:items-center justify-between gap-3">
                     <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                      <button
-                        onClick={handleBackToManga}
-                        className="btn btn-ghost btn-sm text-white flex-shrink-0 mt-1 sm:mt-0"
-                      >
-                        <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                        <span className="hidden sm:inline">Back</span>
-                      </button>
+                      <BackButton onClick={handleBackToManga} />
                       <div className="min-w-0 flex-1">
                         <h1 className="text-base sm:text-lg font-bold text-white break-words leading-tight">
                           {mangaInfo.title}
@@ -297,15 +312,49 @@ export default function Chapters() {
                       </div>
                     </div>
 
-                    <button
-                      onClick={toggleChapterList}
-                      className="btn btn-ghost btn-sm text-white flex-shrink-0"
-                    >
-                      <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                      </svg>
-                      <span className="hidden sm:inline">Chapters</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          if (downloading || downloadSuccess || downloaded) return;
+                          
+                          try {
+                            setDownloading(true);
+                            await downloadChapterToPDF(mangaInfo, chapterData, chapterImages, (p) => setDownloadProgress(p));
+                            markAsDownloaded(chapterIdValue);
+                            setDownloadSuccess(true);
+                            setTimeout(() => setDownloadSuccess(false), 3000);
+                          } catch (err) {
+                            alert('Gagal mengunduh chapter');
+                          } finally {
+                            setDownloading(false);
+                            setDownloadProgress(0);
+                          }
+                        }}
+                        disabled={downloaded}
+                        className={`btn btn-sm flex-shrink-0 border-none ${downloaded ? 'bg-transparent text-green-500/80 cursor-default opacity-80 shadow-none hover:bg-transparent' : 'btn-ghost text-white'}`}
+                        title={downloaded ? "Sudah diunduh" : "Unduh PDF"}
+                      >
+                        {downloading ? (
+                          <div className="radial-progress text-purple-400 mr-1 sm:mr-2" style={{"--value":downloadProgress, "--size": "1.2rem", "--thickness": "2px"}} role="progressbar"><span className="text-[7px]">{downloadProgress}%</span></div>
+                        ) : downloadSuccess || downloaded ? (
+                          <DocumentCheckIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                        ) : (
+                          <ArrowDownTrayIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                        )}
+                        <span className="hidden sm:inline">Unduh</span>
+                      </button>
+
+                      <button
+                        onClick={toggleChapterList}
+                        className="btn btn-ghost btn-sm text-white flex-shrink-0"
+                      >
+                        <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <span className="hidden sm:inline">Chapters</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

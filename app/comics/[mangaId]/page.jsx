@@ -11,6 +11,8 @@ import { useBookmarks } from '../../hooks/useBookmarks.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
+import DownloadChapterButton from '../../components/DownloadChapterButton.jsx';
+import BackButton from '../../components/BackButton.jsx';
 import ComicsPagination from '../../components/ComicsPagination.jsx';
 
 export default function Comics() {
@@ -154,15 +156,8 @@ export default function Comics() {
       {/* Navbar */}
       <Navbar />
 
-      {/* Back Button */}
-      <div className="container mx-auto px-3 sm:px-4 pt-3 sm:pt-4">
-        <button
-          onClick={handleBackToHome}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-purple-700/80 to-purple-600/80 hover:from-purple-600 hover:to-purple-500 text-white text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-300 shadow-md hover:shadow-lg border border-purple-500/20 backdrop-blur-sm"
-        >
-          <ArrowLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Kembali</span>
-        </button>
+      <div className="container mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+        <BackButton onClick={handleBackToHome} />
       </div>
 
       <div className="container mx-auto px-4 py-8 space-y-8">
@@ -451,16 +446,19 @@ export default function Comics() {
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="z-10 group-hover:block transition-all">
+                          <DownloadChapterButton mangaInfo={mangaInfo} chapter={chapter} />
+                        </div>
                         {isNewChapter(chapter.release_date) && (
-                          <span className="px-2 py-0.5 rounded-full bg-pink-500/80 text-white text-[10px] font-bold tracking-wider animate-pulse border border-pink-300/60">NEW</span>
+                          <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-pink-500/80 text-white text-[10px] font-bold tracking-wider animate-pulse border border-pink-300/60">NEW</span>
                         )}
                         {isRead && (
-                          <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full border border-green-500/30">
+                          <span className="hidden sm:inline-block text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full border border-green-500/30">
                             Dibaca
                           </span>
                         )}
-                        <ChevronRightIcon className="w-5 h-5 text-purple-400 transition-transform group-hover:translate-x-1" />
+                        <ChevronRightIcon className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 transition-transform group-hover:translate-x-1 flex-shrink-0" />
                       </div>
                     </div>
                   );

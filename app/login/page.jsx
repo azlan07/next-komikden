@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { EyeIcon, EyeSlashIcon, BookOpenIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
+import BackButton from '../components/BackButton.jsx';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -49,14 +50,9 @@ export default function LoginPage() {
       </div>
 
       <div className="relative w-full max-w-md">
-        {/* Back to Home Button */}
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-purple-300 hover:text-purple-200 mb-6 transition-colors"
-        >
-          <ArrowLeftIcon className="w-5 h-5" />
-          Kembali ke Home
-        </Link>
+        <div className="mb-6">
+          <BackButton onClick={() => router.push('/')} label="Kembali ke Home" />
+        </div>
 
         {/* Login Card */}
         <div className="bg-gradient-to-br from-gray-950/95 to-black/98 border border-purple-500/30 rounded-2xl p-8 shadow-2xl">
