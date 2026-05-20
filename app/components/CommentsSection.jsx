@@ -123,7 +123,7 @@ const CommentsSection = ({
     const showReplies = expandedReplies[commentId];
     
     return (
-      <div key={commentId} className={`${isReply ? 'ml-8 mt-3' : ''} bg-purple-800/15 rounded-xl p-4 border border-purple-500/25 hover:border-purple-400/40 transition-all duration-200`}>
+      <div key={commentId} className={`${isReply ? 'ml-4 sm:ml-8 mt-4 border-l-4 border-brutal-dark pl-4' : 'border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)]'} bg-brutal-bg p-4 transition-all duration-200`}>
         <div className="flex items-start gap-3">
           {/* Avatar */}
           <div className="flex-shrink-0">
@@ -131,51 +131,51 @@ const CommentsSection = ({
               <img 
                 src={comment.avatar} 
                 alt={comment.nick || 'User'}
-                className="w-8 h-8 rounded-full object-cover border border-purple-500/30"
+                className="w-10 h-10 border-2 border-brutal-dark object-cover"
               />
             ) : (
-              <UserCircleIcon className="w-8 h-8 text-purple-400" />
+              <div className="w-10 h-10 border-2 border-brutal-dark bg-brutal-gray flex items-center justify-center">
+                <UserCircleIcon className="w-6 h-6 text-brutal-dark" />
+              </div>
             )}
           </div>
           
           {/* Comment Content */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="text-purple-200 font-medium text-sm">
-                {comment.nick || comment.author || 'Anonymous'}
+              <span className="text-brutal-dark font-black text-sm uppercase">
+                {comment.nick || comment.author || 'ANONYMOUS'}
               </span>
               
               {/* Level Badge - selalu tampil */}
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-purple-700/30 border border-purple-500/30 rounded-full text-xs">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-brutal-lime border-2 border-brutal-dark text-brutal-dark font-black text-xs uppercase shadow-[2px_2px_0_rgba(0,0,0,1)]">
                 <span>{userLevel.emoji}</span>
-                <span className="text-purple-300 font-medium">{userLevel.role}</span>
+                <span>{userLevel.role}</span>
               </span>
               
               {/* Like Count */}
               {likeCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-1 bg-pink-700/20 border border-pink-500/30 rounded-full text-xs">
-                  <HeartIcon className="w-3 h-3 text-pink-400" />
-                  <span className="text-pink-300 font-medium">{likeCount}</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-brutal-pink border-2 border-brutal-dark text-white font-black text-xs uppercase shadow-[2px_2px_0_rgba(0,0,0,1)]">
+                  <HeartIcon className="w-3 h-3 stroke-2 text-white" />
+                  <span>{likeCount}</span>
                 </span>
               )}
             </div>
             
-            {/* Reply indicator - baris terpisah hanya untuk replies */}
+            {/* Reply indicator */}
             {isReply && comment.reply_user && (
-              <div className="text-purple-400/60 text-xs mb-2">
-                → @{comment.reply_user.nick}
+              <div className="text-brutal-dark/70 font-mono font-bold text-xs mb-2">
+                → @{comment.reply_user.nick?.toUpperCase()}
               </div>
             )}
             
             {/* Text Content */}
-            <div className="text-purple-100/90 text-sm leading-relaxed break-words whitespace-pre-wrap mb-3">
+            <div className="text-brutal-dark font-bold font-mono text-sm leading-relaxed break-words whitespace-pre-wrap mb-3">
               {/* Render text dengan spoiler placeholders */}
               {text.split(/\[SPOILER_(\d+)\]/).map((part, partIndex) => {
                 if (partIndex % 2 === 0) {
-                  // Text biasa
                   return part;
                 } else {
-                  // Spoiler placeholder
                   const spoilerIndex = parseInt(part);
                   const spoiler = spoilers[spoilerIndex];
                   if (!spoiler) return null;
@@ -184,20 +184,20 @@ const CommentsSection = ({
                   const isSpoilerExpanded = expandedSpoilers[spoilerKey];
                   
                   return (
-                    <div key={`spoiler-${spoilerIndex}`} className="inline-block">
+                    <div key={`spoiler-${spoilerIndex}`} className="inline-block my-1">
                       <button
                         onClick={() => toggleSpoiler(commentId, spoilerIndex)}
-                        className="inline-flex items-center gap-1 px-2 py-1 bg-gray-700/50 border border-gray-500/30 rounded text-xs text-gray-300 hover:bg-gray-600/50 transition-colors"
+                        className="inline-flex items-center gap-2 px-3 py-1 bg-brutal-cyan border-2 border-brutal-dark text-xs text-brutal-dark font-black uppercase shadow-[2px_2px_0_rgba(0,0,0,1)] hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none transition-all"
                       >
                         {isSpoilerExpanded ? (
-                          <LockOpenIcon className="w-3 h-3" />
+                          <LockOpenIcon className="w-3 h-3 stroke-2" />
                         ) : (
-                          <LockClosedIcon className="w-3 h-3" />
+                          <LockClosedIcon className="w-3 h-3 stroke-2" />
                         )} 
-                        {spoiler.title}
+                        {spoiler.title?.toUpperCase()}
                       </button>
                       {isSpoilerExpanded && (
-                        <div className="mt-2 p-2 bg-gray-800/30 border border-gray-600/30 rounded text-xs">
+                        <div className="mt-2 p-3 bg-white border-2 border-brutal-dark text-xs font-mono">
                           <div dangerouslySetInnerHTML={{ __html: spoiler.content }} />
                         </div>
                       )}
@@ -209,13 +209,13 @@ const CommentsSection = ({
             
             {/* Images */}
             {images.length > 0 && (
-              <div className="space-y-2">
+              <div className="space-y-2 mt-2">
                 {images.map((imageUrl, imageIndex) => {
                   const key = `${commentId}-${imageIndex}`;
                   const isExpanded = expandedImages[key];
                   
                   return (
-                    <div key={imageIndex} className="rounded-lg overflow-hidden border border-purple-400/30 bg-purple-900/10">
+                    <div key={imageIndex} className="border-4 border-brutal-dark bg-brutal-gray overflow-hidden max-w-md shadow-[4px_4px_0_rgba(0,0,0,1)]">
                       <img 
                         src={imageUrl}
                         alt={`Gambar ${imageIndex + 1}`}
@@ -233,26 +233,25 @@ const CommentsSection = ({
               </div>
             )}
             
-            {/* Replies Counter & Toggle Button for main comments */}
+            {/* Replies Counter */}
             {!isReply && replies.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-purple-500/20">
+              <div className="mt-3 pt-3 border-t-2 border-brutal-dark">
                 <button 
                   onClick={() => toggleReplies(commentId)}
-                  className="text-xs text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-1"
+                  className="text-xs text-brutal-dark hover:text-brutal-pink transition-colors flex items-center gap-1 font-black uppercase"
                 >
                   {showReplies ? (
-                    <ChevronDownIcon className="w-3 h-3" />
+                    <ChevronDownIcon className="w-4 h-4 stroke-2" />
                   ) : (
-                    <ChevronRightIcon className="w-3 h-3" />
+                    <ChevronRightIcon className="w-4 h-4 stroke-2" />
                   )}
-                  <ChatBubbleOvalLeftIcon className="w-3 h-3" />
-                  <span>{replies.length} balasan</span>
-                  {/* Show reply levels preview dengan emoji */}
-                  <span className="ml-2 text-purple-500/60">
+                  <ChatBubbleOvalLeftIcon className="w-4 h-4 stroke-2" />
+                  <span>{replies.length} BALASAN</span>
+                  <span className="ml-2">
                     ({replies.slice(0, 3).map((reply, idx) => {
                       const replyLevel = getUserLevel(reply.level || 0);
                       return (
-                        <span key={idx} className="mx-0.5 text-xs">{replyLevel.emoji}</span>
+                        <span key={idx} className="mx-0.5">{replyLevel.emoji}</span>
                       );
                     })}
                     {replies.length > 3 && <span>...</span>})
@@ -263,9 +262,9 @@ const CommentsSection = ({
           </div>
         </div>
         
-        {/* Replies Section - hanya tampil jika di-expand */}
+        {/* Replies Section */}
         {!isReply && replies.length > 0 && showReplies && (
-          <div className="mt-4 space-y-3">
+          <div className="mt-2 space-y-4">
             {replies.map((reply, replyIndex) => 
               renderComment(reply, replyIndex, true)
             )}
@@ -277,21 +276,23 @@ const CommentsSection = ({
 
   if (commentsError) {
     return (
-      <div className="bg-purple-900/15 backdrop-blur-sm rounded-3xl p-6 border border-purple-500/20">
-        <div className="flex items-center gap-3 mb-4">
-          <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-purple-400" />
-          <h3 className="text-xl font-bold text-white">Komentar</h3>
+      <div className="bg-white border-8 border-brutal-dark p-6 sm:p-8 shadow-[8px_8px_0_rgba(0,0,0,1)] text-brutal-dark">
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b-4 border-brutal-dark">
+          <div className="bg-brutal-pink border-4 border-brutal-dark p-2 shadow-[2px_2px_0_rgba(0,0,0,1)]">
+            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white stroke-2" />
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">KOMENTAR</h3>
         </div>
         
-        <div className="text-center py-8">
-          <p className="text-purple-300/70 mb-4">{commentsError}</p>
+        <div className="text-center py-12 border-4 border-brutal-dark bg-brutal-pink text-white font-black uppercase shadow-[4px_4px_0_rgba(0,0,0,1)] p-6">
+          <p className="text-lg mb-6">{commentsError}</p>
           {onRefreshComments && (
             <button
               onClick={onRefreshComments}
-              className="btn btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20"
+              className="px-6 py-3 bg-white border-4 border-brutal-dark text-brutal-dark font-black uppercase hover:bg-brutal-lime hover:translate-y-1 hover:translate-x-1 hover:shadow-none shadow-[4px_4px_0_rgba(0,0,0,1)] transition-all"
             >
-              <ArrowPathIcon className="w-4 h-4 mr-2" />
-              Coba Lagi
+              <ArrowPathIcon className="w-5 h-5 mr-2 stroke-2 inline-block animate-pulse" />
+              COBA LAGI
             </button>
           )}
         </div>
@@ -300,13 +301,15 @@ const CommentsSection = ({
   }
 
   return (
-    <div className="bg-purple-900/15 backdrop-blur-sm rounded-3xl p-6 border border-purple-500/20">
+    <div className="bg-white border-8 border-brutal-dark p-6 sm:p-8 shadow-[8px_8px_0_rgba(0,0,0,1)] text-brutal-dark">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-8 pb-4 border-b-4 border-brutal-dark">
         <div className="flex items-center gap-3">
-          <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-purple-400" />
-          <h3 className="text-xl font-bold text-white">
-            Komentar ({comments.length})
+          <div className="bg-brutal-pink border-4 border-brutal-dark p-2 shadow-[2px_2px_0_rgba(0,0,0,1)]">
+            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white stroke-2" />
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-black text-brutal-dark uppercase tracking-tight">
+            KOMENTAR ({comments.length})
           </h3>
         </div>
         
@@ -314,42 +317,42 @@ const CommentsSection = ({
           <button
             onClick={onRefreshComments}
             disabled={commentsLoading}
-            className="btn btn-sm btn-ghost text-purple-300 hover:bg-purple-500/20 disabled:opacity-50"
+            className="p-2 border-4 border-brutal-dark bg-brutal-cyan hover:bg-brutal-pink text-brutal-dark hover:text-white shadow-[4px_4px_0_rgba(0,0,0,1)] active:translate-y-1 active:translate-x-1 active:shadow-none transition-all disabled:opacity-50"
           >
-            <ArrowPathIcon className={`w-4 h-4 ${commentsLoading ? 'animate-spin' : ''}`} />
+            <ArrowPathIcon className={`w-5 h-5 stroke-2 ${commentsLoading ? 'animate-spin' : ''}`} />
           </button>
         )}
       </div>
 
       {/* Comments List */}
       {comments.length === 0 && !commentsLoading ? (
-        <div className="text-center py-12">
-          <ChatBubbleLeftEllipsisIcon className="w-16 h-16 text-purple-400/30 mx-auto mb-4" />
-          <p className="text-purple-300/70 text-lg mb-2">Belum ada komentar</p>
-          <p className="text-purple-400/50 text-sm">Jadilah yang pertama berkomentar!</p>
+        <div className="text-center py-12 border-4 border-brutal-dark bg-brutal-cyan p-8 shadow-[4px_4px_0_rgba(0,0,0,1)]">
+          <ChatBubbleLeftEllipsisIcon className="w-16 h-16 text-brutal-dark mx-auto mb-4 stroke-2" />
+          <p className="text-brutal-dark font-black text-xl mb-2 uppercase">BELUM ADA KOMENTAR</p>
+          <p className="text-brutal-dark font-mono font-bold text-sm uppercase">JADILAH YANG PERTAMA BERKOMENTAR!</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* Render Comments */}
           {commentsArray.map((comment, index) => renderComment(comment, index, false))}
           
           {/* Load More Button - Sesuai dokumentasi Append Pattern */}
           {hasMoreComments && (
-            <div className="text-center pt-6 border-t border-purple-500/20">
+            <div className="text-center pt-6 border-t-4 border-brutal-dark">
               <button
                 onClick={onLoadMoreComments}
                 disabled={commentsLoading}
-                className="btn bg-gradient-to-r from-purple-600/40 to-purple-500/40 border-purple-400/30 text-purple-300 hover:from-purple-500/60 hover:to-purple-400/60 disabled:opacity-50 transition-all duration-300"
+                className="px-8 py-4 bg-brutal-lime hover:bg-brutal-pink border-4 border-brutal-dark text-brutal-dark hover:text-white font-black uppercase text-lg shadow-[4px_4px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none active:translate-y-2 active:translate-x-2 active:shadow-none transition-all duration-200"
               >
                 {commentsLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-purple-300 border-t-transparent mr-2"></div>
-                    Memuat...
+                    <div className="animate-spin rounded-full h-5 w-5 border-2 border-brutal-dark border-t-transparent mr-2 inline-block"></div>
+                    MEMUAT...
                   </>
                 ) : (
                   <>
-                    <ChatBubbleLeftEllipsisIcon className="w-4 h-4 mr-2" />
-                    Muat Komentar Lainnya
+                    <ChatBubbleLeftEllipsisIcon className="w-5 h-5 mr-2 stroke-2 inline-block" />
+                    MUAT KOMENTAR LAINNYA
                   </>
                 )}
               </button>
@@ -359,7 +362,7 @@ const CommentsSection = ({
           {/* Loading Spinner for initial load */}
           {commentsLoading && commentsArray.length === 0 && (
             <div className="flex justify-center py-8">
-              <LoadingSpinner />
+              <div className="w-12 h-12 border-8 border-brutal-dark border-t-brutal-lime rounded-full animate-spin"></div>
             </div>
           )}
         </div>

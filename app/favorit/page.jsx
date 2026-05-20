@@ -10,6 +10,7 @@ import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import BackButton from '../components/BackButton';
 import ConfirmationModal from '../components/ConfirmationModal';
+import MobileBottomNav from '../components/MobileBottomNav';
 
 export default function FavoritePage() {
   const router = useRouter();
@@ -51,9 +52,12 @@ export default function FavoritePage() {
 
   if (authLoading || bookmarksLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-black to-purple-950">
+      <div className="min-h-screen bg-brutal-bg flex flex-col pb-16">
         <Navbar />
-        <LoadingSpinner />
+        <div className="flex-1 flex justify-center items-center">
+          <LoadingSpinner />
+        </div>
+        <MobileBottomNav />
       </div>
     );
   }
@@ -63,95 +67,100 @@ export default function FavoritePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-black to-purple-950">
+    <div className="min-h-screen bg-brutal-bg pb-20">
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 sm:py-8">
         {/* Header */}
-        <div className="mb-6 sm:mb-8">
-          <div className="mb-6">
-            <BackButton onClick={() => router.push('/')} label="Kembali ke Home" />
+        <div className="mb-10">
+          <div className="mb-8">
+            <BackButton onClick={() => router.push('/')} label="KEMBALI KE HOME" />
           </div>
           
-          <div className="flex items-center gap-3 mb-2">
-            <BookmarkSolidIcon className="w-8 h-8 text-purple-400" />
-            <h1 className="text-3xl sm:text-4xl font-bold text-white">
-              Komik Favorit
+          <div className="flex items-center gap-4 mb-4">
+            <div className="bg-brutal-cyan border-4 border-brutal-dark p-2 shadow-[4px_4px_0_rgba(0,0,0,1)]">
+              <BookmarkSolidIcon className="w-8 h-8 text-brutal-dark" />
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-black text-brutal-dark uppercase tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>
+              KOMIK FAVORIT
             </h1>
           </div>
-          <p className="text-purple-300/70">
-            {bookmarks.length} komik tersimpan
+          <p className="text-xl font-bold font-mono text-brutal-dark bg-white inline-block px-3 py-1 border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)]">
+            {bookmarks.length} KOMIK TERSIMPAN
           </p>
         </div>
 
         {/* Bookmarks Grid */}
         {bookmarks.length === 0 ? (
-          <div className="text-center py-16">
-            <BookmarkIcon className="w-24 h-24 text-purple-500/30 mx-auto mb-4" />
-            <h3 className="text-xl text-purple-300 mb-2">Belum Ada Favorit</h3>
-            <p className="text-purple-400/60 mb-6">
-              Tambahkan komik ke favorit untuk akses cepat
+          <div className="text-center py-20 bg-white border-8 border-brutal-dark shadow-[16px_16px_0_rgba(0,0,0,1)]">
+            <BookmarkIcon className="w-24 h-24 stroke-1 text-brutal-dark mx-auto mb-6" />
+            <h3 className="text-3xl font-black text-brutal-dark uppercase mb-4">BELUM ADA FAVORIT</h3>
+            <p className="text-xl font-mono font-bold text-brutal-dark bg-brutal-lime inline-block px-4 py-2 border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)] mb-8">
+              TAMBAHKAN KOMIK KE FAVORIT UNTUK AKSES CEPAT
             </p>
-            <button
-              onClick={() => router.push('/')}
-              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white rounded-lg transition-all"
-            >
-              Jelajahi Komik
-            </button>
+            <div>
+              <button
+                onClick={() => router.push('/')}
+                className="px-8 py-4 bg-brutal-pink border-4 border-brutal-dark text-brutal-dark font-black text-xl uppercase shadow-[8px_8px_0_rgba(0,0,0,1)] hover:bg-brutal-lime hover:translate-y-1 hover:translate-x-1 hover:shadow-[4px_4px_0_rgba(0,0,0,1)] active:translate-y-2 active:translate-x-2 active:shadow-none transition-all"
+              >
+                JELAJAHI KOMIK
+              </button>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 lg:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6 lg:gap-8">
             {bookmarks.map((bookmark) => (
               <div
                 key={bookmark.id}
-                className="group relative bg-gradient-to-br from-gray-950/90 to-black/95 backdrop-blur-sm rounded-lg shadow-lg hover:shadow-xl hover:shadow-purple-500/30 transition-all duration-300 cursor-pointer border border-purple-500/30 hover:border-purple-400/50 overflow-hidden transform hover:scale-105"
+                className="group relative bg-white border-4 border-brutal-dark shadow-[8px_8px_0_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-2 hover:translate-x-2 transition-all duration-200 cursor-pointer flex flex-col"
               >
                 {/* Remove Button */}
                 <button
                   onClick={(e) => handleRemoveClick(e, bookmark.mangaId, bookmark.mangaTitle)}
-                  className="absolute top-2 right-2 z-10 p-1.5 bg-red-500/80 hover:bg-red-500 rounded-full transition-colors shadow-lg"
-                  title="Hapus dari favorit"
+                  className="absolute top-2 right-2 z-10 p-2 bg-brutal-pink border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-white hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
+                  title="HAPUS DARI FAVORIT"
                 >
-                  <TrashIcon className="w-4 h-4 text-white" />
+                  <TrashIcon className="w-5 h-5 stroke-2 text-brutal-dark" />
                 </button>
 
                 {/* Card Content */}
-                <div onClick={() => handleMangaClick(bookmark.mangaId)}>
+                <div onClick={() => handleMangaClick(bookmark.mangaId)} className="flex-1 flex flex-col">
                   {/* Image */}
-                  <div className="relative h-48 sm:h-56 overflow-hidden rounded-t-lg">
+                  <div className="relative h-48 sm:h-56 border-b-4 border-brutal-dark bg-brutal-lime">
                     {bookmark.coverImageUrl ? (
                       <img
                         src={bookmark.coverImageUrl}
                         alt={bookmark.mangaTitle}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        className="w-full h-full object-cover filter contrast-125 group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-gray-900/80 to-black/90 flex items-center justify-center">
-                        <BookmarkIcon className="w-12 h-12 text-purple-500/50" />
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BookmarkIcon className="w-16 h-16 stroke-1 text-brutal-dark" />
                       </div>
                     )}
-                    
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
 
                   {/* Info */}
-                  <div className="p-2">
-                    <h3 className="font-bold text-white text-sm leading-tight line-clamp-2 group-hover:text-purple-300 transition-colors mb-2">
+                  <div className="p-3 bg-white flex-1 flex flex-col justify-between">
+                    <h3 className="font-black text-brutal-dark text-sm sm:text-base uppercase leading-tight line-clamp-2 group-hover:text-brutal-pink transition-colors mb-2">
                       {bookmark.mangaTitle}
                     </h3>
                     
-                    {bookmark.latestChapter && (
-                      <div className="text-xs text-purple-400/70">
-                        Ch. {bookmark.latestChapter}
+                    <div>
+                      {bookmark.latestChapter && (
+                        <div className="inline-block px-2 py-1 bg-brutal-cyan border-2 border-brutal-dark text-brutal-dark font-black text-xs uppercase mb-1">
+                          CH {bookmark.latestChapter}
+                        </div>
+                      )}
+                      
+                      <div className="text-xs font-mono font-bold text-gray-500 mt-1 uppercase">
+                        {new Date(bookmark.createdAt).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
                       </div>
-                    )}
-                    
-                    <div className="text-xs text-purple-500/50 mt-1">
-                      {new Date(bookmark.createdAt).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'short'
-                      })}
                     </div>
                   </div>
                 </div>
@@ -163,12 +172,14 @@ export default function FavoritePage() {
 
       <ConfirmationModal 
         isOpen={isModalOpen}
-        title="Hapus Favorit"
-        message={`Apakah Anda yakin ingin menghapus "${modalConfig.mangaTitle}" dari daftar favorit Anda?`}
-        confirmText="Hapus Favorit"
+        title="HAPUS FAVORIT"
+        message={`APAKAH ANDA YAKIN INGIN MENGHAPUS "${modalConfig.mangaTitle}" DARI DAFTAR FAVORIT ANDA?`}
+        confirmText="HAPUS"
         onConfirm={handleConfirmRemove}
         onCancel={() => setIsModalOpen(false)}
       />
+
+      <MobileBottomNav />
     </div>
   );
 }

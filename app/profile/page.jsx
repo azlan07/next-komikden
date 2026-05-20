@@ -121,81 +121,81 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col">
+      <div className="min-h-screen bg-brutal-bg flex flex-col">
         <Navbar />
         <div className="flex-1 flex justify-center items-center">
-          <span className="loading loading-spinner text-purple-500 w-12 h-12"></span>
+          <div className="w-16 h-16 border-8 border-brutal-dark border-t-brutal-lime rounded-full animate-spin"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-950">
+    <div className="min-h-screen flex flex-col bg-brutal-bg pb-20">
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 py-8 max-w-2xl">
-        <div className="mb-6 flex items-center gap-2">
+        <div className="mb-8 flex items-center gap-4">
           <BackButton onClick={() => router.back()} />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white ml-2">Profil Saya</h1>
+          <h1 className="text-4xl sm:text-5xl font-black text-brutal-dark uppercase tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>Profil Saya</h1>
         </div>
         
-        <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-gray-800 shadow-xl">
+        <div className="bg-white border-8 border-brutal-dark shadow-brutal p-6 sm:p-10">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-xl mb-6">
+            <div className="bg-brutal-pink border-4 border-brutal-dark text-white font-black uppercase px-6 py-4 mb-8 shadow-[4px_4px_0_rgba(0,0,0,1)]">
               {error}
             </div>
           )}
           
           {success && (
-            <div className="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-xl mb-6 flex items-center gap-2">
-              <CheckCircleIcon className="w-5 h-5" />
+            <div className="bg-brutal-lime border-4 border-brutal-dark text-brutal-dark font-black uppercase px-6 py-4 mb-8 shadow-[4px_4px_0_rgba(0,0,0,1)] flex items-center gap-3">
+              <CheckCircleIcon className="w-8 h-8 stroke-2" />
               {success}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-8">
             {/* Username (Disabled) */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400">Username</label>
+              <label className="text-xl font-black text-brutal-dark uppercase">USERNAME</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <UserIcon className="h-5 w-5 text-gray-500" />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none bg-brutal-gray border-r-4 border-brutal-dark px-3">
+                  <UserIcon className="h-6 w-6 text-brutal-dark stroke-2" />
                 </div>
                 <input
                   type="text"
                   value={formData.username}
                   disabled
-                  className="w-full bg-gray-800/50 border border-gray-700 text-gray-500 pl-10 pr-4 py-3 rounded-xl cursor-not-allowed"
+                  className="w-full bg-brutal-gray border-4 border-brutal-dark text-gray-600 font-mono font-bold pl-16 pr-4 py-4 cursor-not-allowed uppercase"
                 />
               </div>
-              <p className="text-xs text-gray-500 ml-1">Username tidak dapat diubah.</p>
+              <p className="text-sm font-bold font-mono text-brutal-dark bg-brutal-lime inline-block px-2 border-2 border-brutal-dark mt-2 shadow-[2px_2px_0_rgba(0,0,0,1)]">USERNAME TIDAK DAPAT DIUBAH.</p>
             </div>
 
             {/* Nama Lengkap */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">Nama Lengkap</label>
+              <label className="text-xl font-black text-brutal-dark uppercase">NAMA LENGKAP</label>
               <input
                 type="text"
                 name="nama"
                 value={formData.nama}
                 onChange={handleChange}
                 required
-                className="w-full bg-gray-800 border border-gray-700 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
+                className="w-full bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold px-4 py-4 focus:outline-none focus:ring-0 focus:bg-brutal-cyan shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors uppercase"
               />
             </div>
 
-            <div className="pt-4 border-t border-gray-800 relative">
-              <h3 className="text-lg font-medium text-white mb-4">Ganti Password</h3>
-              <p className="text-sm text-gray-400 mb-6 -mt-2">Kosongkan jika tidak ingin mengubah password.</p>
+            <div className="pt-8 border-t-8 border-brutal-dark relative mt-8">
+              <h3 className="text-3xl font-black text-brutal-dark uppercase mb-2">GANTI PASSWORD</h3>
+              <p className="text-sm font-bold font-mono text-brutal-dark bg-brutal-lime inline-block px-2 border-2 border-brutal-dark mb-8 shadow-[2px_2px_0_rgba(0,0,0,1)]">KOSONGKAN JIKA TIDAK INGIN MENGUBAH PASSWORD.</p>
               
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {/* Password Baru */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Password Baru (opsional)</label>
+                  <label className="text-xl font-black text-brutal-dark uppercase">PASSWORD BARU (OPSIONAL)</label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <LockClosedIcon className="h-5 w-5 text-gray-500" />
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none bg-brutal-lime border-r-4 border-brutal-dark px-3">
+                      <LockClosedIcon className="h-6 w-6 text-brutal-dark stroke-2" />
                     </div>
                     <input
                       type="password"
@@ -203,17 +203,17 @@ export default function ProfilePage() {
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="••••••••"
-                      className="w-full bg-gray-800 border border-gray-700 text-white pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
+                      className="w-full bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold pl-16 pr-4 py-4 focus:outline-none focus:ring-0 focus:bg-brutal-cyan shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors"
                     />
                   </div>
                 </div>
 
                 {/* Confirm Password Baru */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300">Konfirmasi Password Baru</label>
+                  <label className="text-xl font-black text-brutal-dark uppercase">KONFIRMASI PASSWORD BARU</label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <LockClosedIcon className="h-5 w-5 text-gray-500" />
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none bg-brutal-pink border-r-4 border-brutal-dark px-3">
+                      <LockClosedIcon className="h-6 w-6 text-brutal-dark stroke-2" />
                     </div>
                     <input
                       type="password"
@@ -221,23 +221,27 @@ export default function ProfilePage() {
                       value={formData.confirmPassword}
                       onChange={handleChange}
                       placeholder="••••••••"
-                      className="w-full bg-gray-800 border border-gray-700 text-white pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
+                      className="w-full bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold pl-16 pr-4 py-4 focus:outline-none focus:ring-0 focus:bg-brutal-cyan shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end">
+            <div className="pt-8">
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-medium rounded-xl transition-all shadow-lg hover:shadow-purple-500/25 flex items-center justify-center min-w-[120px]"
+                className={`w-full py-5 border-4 border-brutal-dark font-black text-2xl uppercase transition-all flex items-center justify-center ${
+                  saving
+                    ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none'
+                    : 'bg-brutal-dark text-brutal-lime hover:bg-brutal-lime hover:text-brutal-dark shadow-[8px_8px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none'
+                }`}
               >
                 {saving ? (
-                  <span className="loading loading-spinner loading-sm"></span>
+                  <div className="w-8 h-8 border-4 border-gray-500 border-t-brutal-dark rounded-full animate-spin"></div>
                 ) : (
-                  'Simpan Perubahan'
+                  'SIMPAN PERUBAHAN'
                 )}
               </button>
             </div>

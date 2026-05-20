@@ -1,31 +1,29 @@
 import { memo } from 'react';
 
-/**
- * LoadingSpinner component untuk indikator loading
- * Optimized with memo to prevent unnecessary re-renders
- */
-const LoadingSpinner = memo(({ size = 'md', text = 'Loading...', className = '' }) => {
+const LoadingSpinner = memo(({ size = 'md', text = 'LOADING...', className = '' }) => {
   const sizeClasses = {
-    xs: 'loading-xs',
-    sm: 'loading-sm',
-    md: 'loading-md',
-    lg: 'loading-lg',
-    xl: 'w-16 h-16'
+    xs: 'w-4 h-4',
+    sm: 'w-6 h-6',
+    md: 'w-10 h-10',
+    lg: 'w-14 h-14',
+    xl: 'w-20 h-20'
   };
 
   const textSizeClasses = {
     xs: 'text-xs',
     sm: 'text-sm',
     md: 'text-base',
-    lg: 'text-lg',
-    xl: 'text-xl'
+    lg: 'text-xl',
+    xl: 'text-2xl'
   };
 
   return (
     <div className={`flex flex-col items-center justify-center py-8 ${className}`}>
-      <span className={`loading loading-spinner ${sizeClasses[size]} text-purple-500`}></span>
+      <div className={`${sizeClasses[size]} bg-brutal-lime border-4 border-brutal-dark animate-spin shadow-brutal-sm mb-4`}></div>
       {text && (
-        <p className={`mt-2 text-purple-200/70 ${textSizeClasses[size]}`}>{text}</p>
+        <p className={`mt-2 text-brutal-dark font-black font-mono uppercase bg-brutal-pink px-2 border-2 border-brutal-dark shadow-brutal-sm ${textSizeClasses[size]}`}>
+          {text}
+        </p>
       )}
     </div>
   );

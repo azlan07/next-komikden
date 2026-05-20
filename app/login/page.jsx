@@ -42,59 +42,55 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-black to-purple-950 flex items-center justify-center p-4">
-      {/* Background Effects */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl"></div>
-      </div>
-
+    <div className="min-h-screen bg-brutal-bg flex items-center justify-center p-4">
       <div className="relative w-full max-w-md">
-        <div className="mb-6">
-          <BackButton onClick={() => router.push('/')} label="Kembali ke Home" />
+        <div className="mb-8">
+          <BackButton onClick={() => router.push('/')} label="KEMBALI KE HOME" />
         </div>
 
         {/* Login Card */}
-        <div className="bg-gradient-to-br from-gray-950/95 to-black/98 border border-purple-500/30 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white border-8 border-brutal-dark p-8 shadow-[16px_16px_0_rgba(0,0,0,1)]">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <BookOpenIcon className="h-10 w-10 text-purple-400" />
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-300 to-purple-500 bg-clip-text text-transparent">
-                KomikDen
+          <div className="text-center mb-8 border-b-8 border-brutal-dark pb-6">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <div className="bg-brutal-cyan border-4 border-brutal-dark p-2 shadow-[4px_4px_0_rgba(0,0,0,1)]">
+                <BookOpenIcon className="h-10 w-10 text-brutal-dark stroke-2" />
+              </div>
+              <h1 className="text-4xl font-black text-brutal-dark uppercase tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>
+                KOMIKDEN
               </h1>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Login</h2>
-            <p className="text-purple-300/70 text-sm">Masuk ke akun KomikDen kamu</p>
+            <h2 className="text-3xl font-black text-brutal-dark uppercase mb-2">LOGIN</h2>
+            <p className="text-xl font-bold font-mono text-brutal-dark bg-brutal-lime inline-block px-3 py-1 border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)]">MASUK KE AKUN KAMU</p>
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-300 text-sm">
+            <div className="mb-8 p-4 bg-brutal-pink border-4 border-brutal-dark text-white font-black uppercase shadow-[4px_4px_0_rgba(0,0,0,1)]">
               {error}
             </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-purple-300 text-sm font-medium mb-2">
-                Username
+              <label className="block text-brutal-dark font-black text-xl uppercase mb-2">
+                USERNAME
               </label>
               <input
                 type="text"
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 outline-none transition-all"
-                placeholder="Masukkan username"
+                className="w-full px-4 py-4 bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold focus:outline-none focus:bg-brutal-cyan shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors uppercase"
+                placeholder="MASUKKAN USERNAME"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-purple-300 text-sm font-medium mb-2">
-                Password
+              <label className="block text-brutal-dark font-black text-xl uppercase mb-2">
+                PASSWORD
               </label>
               <div className="relative">
                 <input
@@ -102,19 +98,19 @@ export default function LoginPage() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 outline-none transition-all pr-12"
-                  placeholder="Masukkan password"
+                  className="w-full px-4 py-4 bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold focus:outline-none focus:bg-brutal-cyan shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors pr-16"
+                  placeholder="MASUKKAN PASSWORD"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-400 hover:text-purple-300"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-brutal-dark bg-brutal-lime border-2 border-brutal-dark p-1 shadow-[2px_2px_0_rgba(0,0,0,1)] hover:bg-white transition-colors"
                 >
                   {showPassword ? (
-                    <EyeSlashIcon className="w-5 h-5" />
+                    <EyeSlashIcon className="w-6 h-6 stroke-2" />
                   ) : (
-                    <EyeIcon className="w-5 h-5" />
+                    <EyeIcon className="w-6 h-6 stroke-2" />
                   )}
                 </button>
               </div>
@@ -123,21 +119,29 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-medium rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-purple-500/50"
+              className={`w-full py-5 border-4 border-brutal-dark font-black text-2xl uppercase transition-all flex items-center justify-center mt-8 ${
+                loading
+                  ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none'
+                  : 'bg-brutal-dark text-brutal-lime hover:bg-brutal-lime hover:text-brutal-dark shadow-[8px_8px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none'
+              }`}
             >
-              {loading ? 'Loading...' : 'Login'}
+              {loading ? (
+                <div className="w-8 h-8 border-4 border-gray-500 border-t-brutal-dark rounded-full animate-spin"></div>
+              ) : (
+                'LOGIN SEKARANG'
+              )}
             </button>
           </form>
 
           {/* Register Link */}
-          <div className="mt-6 text-center">
-            <p className="text-purple-300/70 text-sm">
-              Belum punya akun?{' '}
+          <div className="mt-8 text-center border-t-4 border-brutal-dark pt-6">
+            <p className="text-brutal-dark font-bold font-mono text-lg uppercase">
+              BELUM PUNYA AKUN?{' '}
               <Link
                 href="/register"
-                className="text-purple-400 hover:text-purple-300 font-medium"
+                className="text-brutal-pink font-black hover:text-brutal-dark hover:underline decoration-4 underline-offset-4"
               >
-                Daftar di sini!
+                DAFTAR DI SINI!
               </Link>
             </p>
           </div>

@@ -2,14 +2,21 @@
 
 import { useRouter } from 'next/navigation';
 import { useMangaData } from './hooks/useMangaData.jsx';
-import HomeLayout from './components/home/HomeLayout.jsx';
+import Navbar from './components/Navbar.jsx';
+import MobileBottomNav from './components/MobileBottomNav.jsx';
+import HeroSection from './components/home/HeroSection.jsx';
+import TripleCarouselSection from './components/home/TripleCarouselSection.jsx';
+import MangaGridSection from './components/home/MangaGridSection.jsx';
+import Footer from './components/home/Footer.jsx';
+import SearchModal from './components/SearchModal.jsx';
+import { useState } from 'react';
 
 /**
- * Home Page Component
- * Halaman utama dengan landing page
+ * Home Page Component - BRUTALIST EDITION
  */
 export default function Home() {
   const router = useRouter();
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   
   const {
     currentPage,
@@ -30,45 +37,62 @@ export default function Home() {
     router.push(`/comics/${mangaId}`);
   };
 
-  // Props untuk latest update section (menggunakan data yang sama dengan allManga)
-  const latestUpdateProps = {
-    latestManga: allManga,
-    loading,
-    error,
-    onRetry: refetch,
-    onMangaClick: handleMangaClick
-  };
-
-  // Props untuk search & filter section
-  const searchFilterProps = {
-    searchQuery,
-    currentType,
-    onSearch: handleSearch,
-    onTypeChange: handleTypeChange,
-    onResetFilters: resetFilters
-  };
-
-  // Props untuk manga grid section
-  const mangaGridProps = {
-    allManga,
-    loading,
-    error,
-    searchQuery,
-    currentType,
-    currentPage,
-    totalPage,
-    onMangaClick: handleMangaClick,
-    onRetry: refetch,
-    onResetFilters: resetFilters,
-    onPageChange: handlePageChange,
-    onRefresh: refetch
-  };
-
   return (
-    <HomeLayout
-      latestUpdate={latestUpdateProps}
-      searchFilter={searchFilterProps}
-      mangaGrid={mangaGridProps}
-    />
+    <div className="min-h-screen bg-brutal-bg font-sans selection:bg-brutal-pink selection:text-white">
+      <Navbar
+        currentType={currentType}
+        onTypeChange={handleTypeChange}
+        onSearchClick={() => setIsSearchModalOpen(true)}
+      />
+
+      <MobileBottomNav onSearchClick={() => setIsSearchModalOpen(true)} />
+
+      {!searchQuery && (
+        <div className="border-b-8 border-brutal-dark">
+          <HeroSection />
+        </div>
+      )}
+
+      <main className="container mx-auto px-4 py-8 space-y-12 pb-24 md:pb-12">
+        <div className="hidden md:block">
+          <div className="bg-brutal-cyan border-4 border-brutal-dark shadow-brutal p-4 mb-8">
+             <h2 className="text-2xl font-black uppercase text-brutal-dark tracking-tighter">FEATURED COMICS</h2>
+          </div>
+          <TripleCarouselSection />
+        </div>
+
+        <div className="bg-brutal-lime border-4 border-brutal-dark shadow-brutal p-4 mb-4">
+           <h2 className="text-2xl font-black uppercase text-brutal-dark tracking-tighter">COMIC GRID</h2>
+        </div>
+        <MangaGridSection 
+          allManga={allManga}
+          loading={loading}
+          error={error}
+          searchQuery={searchQuery}
+          currentType={currentType}
+          currentPage={currentPage}
+          totalPage={totalPage}
+          onMangaClick={handleMangaClick}
+          onRetry={refetch}
+          onResetFilters={resetFilters}
+          onPageChange={handlePageChange}
+          onRefresh={refetch}
+        />
+      </main>
+
+      <div className="border-t-8 border-brutal-dark mt-16 pb-20 md:pb-0">
+        <Footer />
+      </div>
+
+      <SearchModal
+        isOpen={isSearchModalOpen}
+        onClose={() => setIsSearchModalOpen(false)}
+        searchQuery={searchQuery}
+        currentType={currentType}
+        onSearch={handleSearch}
+        onTypeChange={handleTypeChange}
+        onResetFilters={resetFilters}
+      />
+    </div>
   );
 }

@@ -4,10 +4,6 @@ import { useState, memo, useMemo } from 'react';
 import { ExclamationTriangleIcon, WrenchScrewdriverIcon } from '@heroicons/react/24/outline';
 import NetworkDiagnostic from './NetworkDiagnostic.jsx';
 
-/**
- * ErrorMessage component untuk menampilkan error
- * Optimized with memo and useMemo
- */
 const ErrorMessage = memo(({ error, onRetry }) => {
   const [showDiagnostic, setShowDiagnostic] = useState(false);
 
@@ -21,31 +17,33 @@ const ErrorMessage = memo(({ error, onRetry }) => {
   return (
     <>
       <div className="flex flex-col items-center justify-center py-8">
-        <ExclamationTriangleIcon className="w-16 h-16 text-red-400 mb-4" />
-        <h3 className="text-lg font-semibold mb-2 text-white">Oops! Something went wrong</h3>
-        <p className="text-purple-200/70 text-center mb-4 max-w-md">
-          {error || 'Failed to load data. Please try again.'}
-        </p>
+        <div className="bg-brutal-pink border-4 border-brutal-dark shadow-brutal p-8 text-center max-w-lg w-full">
+          <ExclamationTriangleIcon className="w-20 h-20 text-brutal-dark mx-auto mb-6 stroke-2" />
+          <h3 className="text-3xl font-black mb-4 text-brutal-dark uppercase">SYSTEM ERROR</h3>
+          <p className="font-mono font-bold text-brutal-dark bg-white border-2 border-brutal-dark p-2 mb-6">
+            {error || 'FAILED TO LOAD DATA. PLEASE TRY AGAIN.'}
+          </p>
 
-        <div className="flex gap-3 flex-wrap justify-center">
-          {onRetry && (
-            <button
-              className="btn bg-gradient-to-r from-purple-600 to-purple-500 border-none text-white hover:from-purple-500 hover:to-purple-400"
-              onClick={onRetry}
-            >
-              Try Again
-            </button>
-          )}
+          <div className="flex gap-4 flex-wrap justify-center">
+            {onRetry && (
+              <button
+                className="px-6 py-3 bg-brutal-lime border-4 border-brutal-dark shadow-brutal-sm font-black uppercase text-xl hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all text-brutal-dark"
+                onClick={onRetry}
+              >
+                TRY AGAIN
+              </button>
+            )}
 
-          {isNetworkError && (
-            <button
-              className="btn btn-outline border-purple-500/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400"
-              onClick={() => setShowDiagnostic(true)}
-            >
-              <WrenchScrewdriverIcon className="w-4 h-4 mr-2" />
-              Network Test
-            </button>
-          )}
+            {isNetworkError && (
+              <button
+                className="px-6 py-3 bg-white border-4 border-brutal-dark shadow-brutal-sm font-black uppercase text-xl hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all text-brutal-dark flex items-center justify-center gap-2"
+                onClick={() => setShowDiagnostic(true)}
+              >
+                <WrenchScrewdriverIcon className="w-6 h-6 stroke-2" />
+                NETWORK TEST
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

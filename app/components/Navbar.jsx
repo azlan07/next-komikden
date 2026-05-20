@@ -45,11 +45,13 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
 
   return (
     <>
-      <nav className="bg-gray-950/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+      <nav className="bg-brutal-bg sticky top-0 z-50 border-b-4 border-brutal-dark shadow-brutal">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           {/* Logo */}
-          <button onClick={handleLogoClick} className="flex items-center gap-2">
-            <span className="text-xl font-bold text-white">KomikDen</span>
+          <button onClick={handleLogoClick} className="flex items-center gap-2 group">
+            <span className="text-3xl font-black text-brutal-dark tracking-tighter uppercase group-hover:text-brutal-pink transition-colors">
+              KomikDen
+            </span>
           </button>
 
           {/* Desktop Navigation */}
@@ -58,27 +60,27 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
               <>
                 <button
                   onClick={handleSearchClick}
-                  className="p-2 text-gray-400 hover:text-white transition-colors"
+                  className="p-2 border-2 border-brutal-dark bg-brutal-lime shadow-brutal-sm hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
                 >
-                  <MagnifyingGlassIcon className="w-5 h-5" />
+                  <MagnifyingGlassIcon className="w-6 h-6 text-brutal-dark stroke-2" />
                 </button>
 
                 {/* Type Toggle */}
-                <div className="flex bg-gray-800 rounded-lg p-1">
+                <div className="flex border-2 border-brutal-dark shadow-brutal-sm">
                   <button
                     onClick={() => handleTypeFilter('project')}
-                    className={`px-3 py-1.5 text-sm rounded-md transition-all ${currentType === 'project'
-                      ? 'bg-purple-600 text-white'
-                      : 'text-gray-400 hover:text-white'
+                    className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all border-r-2 border-brutal-dark ${currentType === 'project'
+                      ? 'bg-brutal-pink text-white'
+                      : 'bg-white text-brutal-dark hover:bg-brutal-gray'
                       }`}
                   >
                     Project
                   </button>
                   <button
                     onClick={() => handleTypeFilter('mirror')}
-                    className={`px-3 py-1.5 text-sm rounded-md transition-all ${currentType === 'mirror'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-400 hover:text-white'
+                    className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'mirror'
+                      ? 'bg-brutal-cyan text-brutal-dark'
+                      : 'bg-white text-brutal-dark hover:bg-brutal-gray'
                       }`}
                   >
                     Mirror
@@ -90,42 +92,51 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
             {/* Auth */}
             {user ? (
               <div className="dropdown dropdown-end">
-                <label tabIndex={0} className="btn btn-ghost btn-circle avatar text-gray-400 hover:text-white transition-colors border border-gray-800">
-                  <UserCircleIcon className="w-6 h-6" />
+                <label tabIndex={0} className={`px-3 py-2 border-2 border-brutal-dark shadow-brutal-sm hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all cursor-pointer flex items-center gap-2 ${
+                  isAdmin() ? 'bg-brutal-lime' : 'bg-white'
+                }`}>
+                  <UserCircleIcon className="w-6 h-6 text-brutal-dark stroke-2" />
+                  <span className="font-mono font-black text-sm uppercase text-brutal-dark">
+                    {user.nama}
+                  </span>
+                  {isAdmin() && (
+                    <span className="px-1.5 py-0.5 bg-brutal-dark text-brutal-lime text-[10px] font-black">
+                      ADMIN
+                    </span>
+                  )}
                 </label>
-                <ul tabIndex={0} className="mt-3 z-[1] p-2 shadow menu menu-sm dropdown-content bg-gray-900 rounded-box w-52 border border-gray-800">
-                  <li className="menu-title px-4 py-2 mb-1">
-                    <span className="text-white font-semibold flex items-center justify-between">
+                <ul tabIndex={0} className="mt-3 z-[1] p-0 shadow-brutal dropdown-content bg-white w-52 border-4 border-brutal-dark rounded-none">
+                  <li className="px-4 py-3 border-b-4 border-brutal-dark bg-brutal-lime">
+                    <span className="text-brutal-dark font-black uppercase flex items-center justify-between">
                       {user.nama}
-                      {isAdmin() && <span className="px-1.5 py-0.5 bg-red-600/20 border border-red-600/50 text-red-500 text-[10px] rounded">Admin</span>}
+                      {isAdmin() && <span className="px-2 py-1 bg-brutal-dark text-brutal-lime text-[10px] font-bold">ADMIN</span>}
                     </span>
                   </li>
                   <li>
-                    <button onClick={() => router.push('/profile')} className="py-2.5 text-gray-300 hover:text-white">
-                      Profil Saya
+                    <button onClick={() => router.push('/profile')} className="py-3 px-4 font-bold text-brutal-dark hover:bg-brutal-pink hover:text-white rounded-none border-b-2 border-brutal-dark">
+                      PROFIL SAYA
                     </button>
                   </li>
                   <li>
-                    <button onClick={() => router.push('/favorit')} className="py-2.5 text-gray-300 hover:text-white">
-                      Koleksi Favorit
+                    <button onClick={() => router.push('/favorit')} className="py-3 px-4 font-bold text-brutal-dark hover:bg-brutal-cyan hover:text-brutal-dark rounded-none border-b-2 border-brutal-dark">
+                      KOLEKSI FAVORIT
                     </button>
                   </li>
                   <li>
-                    <button onClick={() => router.push('/downloads')} className="py-2.5 text-gray-300 hover:text-white">
-                      Unduhan Saya
+                    <button onClick={() => router.push('/downloads')} className="py-3 px-4 font-bold text-brutal-dark hover:bg-brutal-lime hover:text-brutal-dark rounded-none border-b-2 border-brutal-dark">
+                      UNDUHAN SAYA
                     </button>
                   </li>
                   {isAdmin() && (
                     <li>
-                      <button onClick={() => router.push('/admin/users')} className="py-2.5 text-red-400 hover:text-red-300">
-                        Admin Dashboard
+                      <button onClick={() => router.push('/admin/users')} className="py-3 px-4 font-bold text-white bg-brutal-dark hover:bg-red-600 rounded-none border-b-2 border-brutal-dark">
+                        ADMIN DASHBOARD
                       </button>
                     </li>
                   )}
-                  <div className="divider my-0 opacity-50"></div>
                   <li>
-                    <button onClick={handleLogout} className="py-2.5 text-gray-500 hover:text-gray-300">
-                      Logout
+                    <button onClick={handleLogout} className="py-3 px-4 font-bold text-brutal-dark hover:bg-red-500 hover:text-white rounded-none">
+                      LOGOUT
                     </button>
                   </li>
                 </ul>
@@ -133,20 +144,27 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
             ) : (
               <button
                 onClick={handleLogin}
-                className="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-sm rounded-lg transition-colors"
+                className="px-6 py-2 bg-brutal-cyan border-2 border-brutal-dark shadow-brutal-sm font-black uppercase text-brutal-dark hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
               >
                 Login
               </button>
             )}
           </div>
 
-
           {/* Mobile Actions */}
           <div className="flex md:hidden items-center gap-2">
+            {user && (
+              <div className={`px-2.5 py-1 border-2 border-brutal-dark font-mono font-black text-xs uppercase flex items-center gap-1 shadow-brutal-sm ${
+                isAdmin() ? 'bg-brutal-lime text-brutal-dark' : 'bg-white text-brutal-dark'
+              }`}>
+                <span>{user.nama?.split(' ')[0]}</span>
+                {isAdmin() && <span className="bg-brutal-dark text-brutal-lime text-[9px] px-1 font-bold">ADM</span>}
+              </div>
+            )}
             {isAdmin() && (
               <button
                 onClick={() => router.push('/admin/users')}
-                className="px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white text-[10.5px] font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-2 bg-brutal-dark text-white border-2 border-brutal-dark shadow-brutal-sm text-[10px] font-black uppercase hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
               >
                 ADMIN
               </button>
@@ -154,7 +172,6 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
           </div>
         </div>
       </nav>
-
     </>
   );
 });

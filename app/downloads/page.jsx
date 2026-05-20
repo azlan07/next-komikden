@@ -159,10 +159,10 @@ export default function DownloadsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col pb-16">
+      <div className="min-h-screen bg-brutal-bg flex flex-col pb-16">
         <Navbar />
         <div className="flex-1 flex justify-center items-center">
-          <span className="loading loading-spinner text-purple-500 w-12 h-12" />
+          <div className="w-16 h-16 border-8 border-brutal-dark border-t-brutal-lime rounded-full animate-spin"></div>
         </div>
         <MobileBottomNav />
       </div>
@@ -176,66 +176,68 @@ export default function DownloadsPage() {
     const isDeleting = deletingManga === selectedMangaId;
 
     return (
-      <div className="min-h-screen flex flex-col bg-gray-950 pb-16 md:pb-0">
+      <div className="min-h-screen flex flex-col bg-brutal-bg pb-16 md:pb-0">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-6 max-w-3xl">
+        <main className="flex-1 container mx-auto px-4 py-6 sm:py-10 max-w-4xl">
           {/* Header */}
-          <div className="mb-6 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
               <BackButton 
                 onClick={() => setSelectedMangaId(null)} 
-                label="Daftar Komik"
+                label="KEMBALI"
               />
-              <h1 className="text-xl sm:text-2xl font-bold text-white ml-2 truncate">{activeManga.title}</h1>
+              <h1 className="text-3xl sm:text-4xl font-black text-brutal-dark uppercase truncate tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>
+                {activeManga.title}
+              </h1>
             </div>
 
             {/* Delete all chapters of this manga */}
             <button
               onClick={(e) => handleDeleteManga(e, activeManga)}
               disabled={isDeleting}
-              className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors text-sm disabled:opacity-50"
-              title="Hapus semua chapter komik ini"
+              className="flex-shrink-0 flex items-center justify-center gap-2 px-4 py-3 bg-brutal-pink border-4 border-brutal-dark text-brutal-dark font-black uppercase shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-white hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              title="HAPUS SEMUA CHAPTER KOMIK INI"
             >
-              <TrashIcon className="w-4 h-4" />
-              <span className="hidden sm:inline">{isDeleting ? 'Menghapus...' : 'Hapus Semua'}</span>
+              <TrashIcon className="w-6 h-6 stroke-2" />
+              <span>{isDeleting ? 'MENGHAPUS...' : 'HAPUS SEMUA'}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-4">
             {activeManga.chapters.map((item) => (
               <div
                 key={item.id}
                 onClick={() => handleReadOffline(item)}
-                className="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-xl overflow-hidden hover:bg-gray-800/80 transition-colors cursor-pointer group flex items-center gap-3 p-3 sm:p-4 shadow-lg"
+                className="bg-white border-4 border-brutal-dark flex flex-col sm:flex-row sm:items-center gap-4 p-4 shadow-[4px_4px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all cursor-pointer group"
               >
-                <div className="flex-1 min-w-0 pr-2">
-                  <p className="text-gray-300 font-medium text-sm sm:text-base truncate group-hover:text-purple-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="font-black text-lg sm:text-xl text-brutal-dark uppercase truncate group-hover:text-brutal-pink transition-colors">
                     {item.chapterTitle}
                   </p>
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <span className="text-[10px] text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full">
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <span className="font-mono font-bold text-xs bg-brutal-gray border-2 border-brutal-dark px-2 py-1 text-brutal-dark uppercase">
                       {formatSize(item.sizeBytes)}
                     </span>
-                    <span className="text-[10px] font-bold text-green-500 border border-green-500/20 px-1 rounded">
-                      Offline
+                    <span className="font-black text-xs bg-brutal-lime border-2 border-brutal-dark px-2 py-1 text-brutal-dark uppercase">
+                      OFFLINE
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2 sm:self-center self-end border-t-2 sm:border-t-0 border-brutal-dark sm:pl-4 pt-3 sm:pt-0 w-full sm:w-auto justify-end">
                   <button
                     onClick={(e) => handleNativeDownload(e, item)}
-                    className="p-2 text-gray-400 hover:text-purple-400 hover:bg-purple-400/10 rounded-xl transition-colors"
-                    title="Simpan PDF ke folder Downloads perangkat"
+                    className="p-3 bg-brutal-cyan border-2 border-brutal-dark text-brutal-dark hover:bg-white transition-colors shadow-[2px_2px_0_rgba(0,0,0,1)] hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none"
+                    title="SIMPAN PDF KE PERANGKAT"
                   >
-                    <ArrowDownTrayIcon className="w-5 h-5" />
+                    <ArrowDownTrayIcon className="w-5 h-5 stroke-2" />
                   </button>
                   <button
                     onClick={(e) => handleDeleteChapter(e, item)}
-                    className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-400/10 rounded-xl transition-colors"
-                    title="Hapus chapter ini"
+                    className="p-3 bg-brutal-pink border-2 border-brutal-dark text-brutal-dark hover:bg-white transition-colors shadow-[2px_2px_0_rgba(0,0,0,1)] hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none"
+                    title="HAPUS CHAPTER INI"
                   >
-                    <TrashIcon className="w-5 h-5" />
+                    <TrashIcon className="w-5 h-5 stroke-2" />
                   </button>
                 </div>
               </div>
@@ -260,52 +262,52 @@ export default function DownloadsPage() {
   // ── LEVEL 1: Manga grid ───────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-950 pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-brutal-bg pb-16 md:pb-0">
       <Navbar />
 
-      <main className="flex-1 container mx-auto px-4 py-6 max-w-3xl">
-        <div className="mb-6 flex items-center gap-2">
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+        <div className="mb-10 flex items-center gap-4">
           <BackButton onClick={() => router.back()} />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white ml-2">Unduhan Saya</h1>
+          <h1 className="text-4xl sm:text-5xl font-black text-brutal-dark uppercase tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>UNDUHAN SAYA</h1>
         </div>
 
         {downloads.length === 0 ? (
-          <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-10 border border-gray-800 shadow-xl flex flex-col items-center justify-center text-center">
-            <DocumentIcon className="w-16 h-16 text-gray-600 mb-4" />
-            <h3 className="text-xl font-semibold text-white mb-2">Belum ada komik diunduh</h3>
-            <p className="text-gray-400 text-sm">
-              Unduh chapter komik favorit Anda menggunakan ikon unduh pada layar baca untuk menyimpannya sebagai bacaan offline.
+          <div className="bg-white border-8 border-brutal-dark shadow-[16px_16px_0_rgba(0,0,0,1)] p-10 flex flex-col items-center justify-center text-center">
+            <DocumentIcon className="w-24 h-24 stroke-1 text-brutal-dark mb-6" />
+            <h3 className="text-3xl font-black text-brutal-dark uppercase mb-4">BELUM ADA KOMIK DIUNDUH</h3>
+            <p className="text-xl font-mono font-bold text-brutal-dark bg-brutal-lime inline-block px-4 py-2 border-4 border-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)] max-w-lg">
+              UNDUH CHAPTER KOMIK FAVORIT ANDA MENGGUNAKAN IKON UNDUH PADA LAYAR BACA UNTUK MENYIMPANNYA SEBAGAI BACAAN OFFLINE.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
             {Object.values(groupedDownloads).map((manga) => {
               const isDeleting = deletingManga === manga.id;
               return (
                 <div
                   key={manga.id}
                   onClick={() => setSelectedMangaId(manga.id)}
-                  className="bg-gray-900/60 backdrop-blur border border-gray-800 rounded-xl overflow-hidden hover:bg-gray-800/80 transition-colors cursor-pointer group flex flex-col shadow-lg relative"
+                  className="bg-white border-4 border-brutal-dark shadow-[8px_8px_0_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-2 hover:translate-x-2 transition-all duration-200 cursor-pointer group flex flex-col relative"
                 >
                   {/* Thumbnail */}
-                  <div className="w-full aspect-[3/4] bg-gray-800 relative overflow-hidden">
+                  <div className="w-full aspect-[3/4] bg-brutal-cyan border-b-4 border-brutal-dark relative">
                     {manga.cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={manga.cover}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="w-full h-full object-cover filter contrast-125 transition-transform duration-500 group-hover:scale-105"
                         alt={manga.title}
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-600">
-                        <DocumentIcon className="w-12 h-12" />
+                      <div className="w-full h-full flex items-center justify-center text-brutal-dark">
+                        <DocumentIcon className="w-16 h-16 stroke-1" />
                       </div>
                     )}
 
                     {/* Chapter count badge */}
-                    <div className="absolute top-2 right-2 bg-black/80 backdrop-blur px-2 py-1 rounded-md border border-gray-700">
-                      <span className="text-[10px] font-bold text-green-400">
-                        {manga.chapters.length} Chap
+                    <div className="absolute top-2 right-2 bg-brutal-lime border-2 border-brutal-dark px-2 py-1 shadow-[2px_2px_0_rgba(0,0,0,1)]">
+                      <span className="text-xs font-black text-brutal-dark uppercase">
+                        {manga.chapters.length} CHAP
                       </span>
                     </div>
 
@@ -313,19 +315,19 @@ export default function DownloadsPage() {
                     <button
                       onClick={(e) => handleDeleteManga(e, manga)}
                       disabled={isDeleting}
-                      className="absolute top-2 left-2 p-1.5 bg-black/70 hover:bg-red-900/80 text-gray-400 hover:text-red-300 rounded-lg transition-colors disabled:opacity-50"
-                      title="Hapus semua chapter komik ini"
+                      className="absolute top-2 left-2 p-2 bg-brutal-pink border-2 border-brutal-dark shadow-[2px_2px_0_rgba(0,0,0,1)] hover:bg-white hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none transition-all disabled:opacity-50"
+                      title="HAPUS SEMUA CHAPTER KOMIK INI"
                     >
                       {isDeleting
-                        ? <span className="loading loading-spinner w-3 h-3" />
-                        : <TrashIcon className="w-4 h-4" />
+                        ? <div className="w-5 h-5 border-2 border-brutal-dark border-t-brutal-gray rounded-full animate-spin" />
+                        : <TrashIcon className="w-5 h-5 stroke-2 text-brutal-dark" />
                       }
                     </button>
                   </div>
 
                   {/* Info */}
-                  <div className="p-3 flex-1 flex flex-col bg-gradient-to-t from-gray-950">
-                    <h4 className="text-white font-semibold text-sm line-clamp-2 leading-tight group-hover:text-purple-300 transition-colors">
+                  <div className="p-3 flex-1 flex flex-col bg-white">
+                    <h4 className="font-black text-brutal-dark text-sm sm:text-base uppercase leading-tight line-clamp-2 group-hover:text-brutal-pink transition-colors">
                       {manga.title}
                     </h4>
                   </div>

@@ -27,36 +27,36 @@ const MangaGridSection = memo(({
   const { isBookmarked } = useBookmarks();
 
   return (
-    <div className="bg-gray-900/50 rounded-xl overflow-hidden">
+    <div className="bg-brutal-bg border-4 border-brutal-dark shadow-brutal mb-12">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-800 flex items-center justify-between">
+      <div className="px-4 py-3 border-b-4 border-brutal-dark flex items-center justify-between bg-brutal-gray">
         <div>
-          <h2 className="text-lg font-semibold text-white">
-            {searchQuery ? 'Hasil Pencarian' : 'Semua Komik'}
+          <h2 className="text-xl font-black text-brutal-dark uppercase tracking-tight">
+            {searchQuery ? 'SEARCH RESULTS' : 'ALL COMICS'}
           </h2>
           {allManga.length > 0 && (
-            <p className="text-sm text-gray-500">
-              {allManga.length} komik • Hal {currentPage}/{totalPage}
+            <p className="text-sm font-bold text-brutal-dark font-mono">
+              {allManga.length} COMICS • PAGE {currentPage}/{totalPage}
             </p>
           )}
         </div>
         {!loading && allManga.length > 0 && (
           <button
             onClick={onRefresh}
-            className="p-2 text-gray-400 hover:text-white transition-colors"
+            className="p-2 border-2 border-brutal-dark bg-brutal-cyan hover:bg-brutal-pink hover:text-white shadow-brutal-sm transition-all active:translate-y-1 active:translate-x-1 active:shadow-none"
             title="Refresh"
           >
-            <ArrowPathIcon className="w-5 h-5" />
+            <ArrowPathIcon className="w-6 h-6 stroke-2" />
           </button>
         )}
       </div>
 
       {/* Content */}
-      <div className="p-3">
+      <div className="p-4 sm:p-6 bg-white">
         {/* Loading */}
         {loading && (
           <div className="flex flex-col items-center justify-center py-16">
-            <LoadingSpinner size="md" text="Memuat..." />
+            <LoadingSpinner size="md" text="LOADING..." />
           </div>
         )}
 
@@ -70,9 +70,9 @@ const MangaGridSection = memo(({
         {/* Grid */}
         {!loading && allManga.length > 0 && (
           <>
-            {/* Top Pagination - Simple */}
+            {/* Top Pagination */}
             {!searchQuery && totalPage > 1 && (
-              <div className="mb-3">
+              <div className="mb-6">
                 <Pagination
                   currentPage={currentPage}
                   totalPage={totalPage}
@@ -84,7 +84,7 @@ const MangaGridSection = memo(({
             )}
 
             {/* Manga Grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
               {allManga.map((manga, index) => (
                 <MangaCard
                   key={manga.manga_id || manga.id || `manga-${index}`}
@@ -97,7 +97,7 @@ const MangaGridSection = memo(({
 
             {/* Bottom Pagination */}
             {!searchQuery && totalPage > 1 && (
-              <div className="mt-4 pt-4 border-t border-gray-800">
+              <div className="mt-8 pt-6 border-t-4 border-brutal-dark">
                 <Pagination
                   currentPage={currentPage}
                   totalPage={totalPage}
@@ -112,23 +112,23 @@ const MangaGridSection = memo(({
 
         {/* Empty State */}
         {!loading && allManga.length === 0 && !error && (
-          <div className="text-center py-16">
-            <div className="text-5xl mb-4 opacity-40">📚</div>
-            <h3 className="text-lg font-medium text-white mb-2">
-              {searchQuery ? 'Tidak Ada Hasil' : 'Belum Ada Komik'}
+          <div className="text-center py-16 border-4 border-brutal-dark bg-brutal-pink p-8 shadow-brutal">
+            <div className="text-7xl mb-6 grayscale">📚</div>
+            <h3 className="text-3xl font-black text-brutal-dark uppercase mb-4">
+              {searchQuery ? 'NO RESULTS FOUND' : 'NO COMICS YET'}
             </h3>
-            <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">
+            <p className="text-brutal-dark font-mono font-bold text-lg mb-8 max-w-sm mx-auto bg-white border-2 border-brutal-dark p-2">
               {searchQuery
-                ? `Tidak ditemukan hasil untuk "${searchQuery}"`
-                : 'Tidak ada komik yang tersedia saat ini'
+                ? `NO MATCHES FOR "${searchQuery}"`
+                : 'CHECK BACK LATER FOR NEW ARRIVALS'
               }
             </p>
             {(searchQuery || onResetFilters) && (
               <button
                 onClick={onResetFilters}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-sm rounded-lg transition-colors"
+                className="px-6 py-3 bg-brutal-lime border-4 border-brutal-dark shadow-brutal font-black uppercase text-xl hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
               >
-                Reset Filter
+                RESET FILTERS
               </button>
             )}
           </div>

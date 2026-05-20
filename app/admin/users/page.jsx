@@ -98,80 +98,84 @@ export default function AdminUsersPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col">
+      <div className="min-h-screen bg-brutal-bg flex flex-col">
         <Navbar />
         <div className="flex-1 flex justify-center items-center">
-          <span className="loading loading-spinner text-purple-500 w-12 h-12"></span>
+          <div className="w-16 h-16 border-8 border-brutal-dark border-t-brutal-lime rounded-full animate-spin"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-950">
+    <div className="min-h-screen flex flex-col bg-brutal-bg pb-20">
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 py-8 max-w-5xl">
-        <div className="flex items-center gap-3 mb-8 pb-4 border-b border-gray-800">
-          <UsersIcon className="w-8 h-8 text-purple-500" />
-          <h1 className="text-3xl font-bold text-white">Kelola User</h1>
+        <div className="flex items-center gap-4 mb-8">
+          <div className="bg-brutal-pink border-4 border-brutal-dark p-2 shadow-[4px_4px_0_rgba(0,0,0,1)]">
+            <UsersIcon className="w-8 h-8 text-brutal-dark stroke-2" />
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-black text-brutal-dark uppercase tracking-tight" style={{ textShadow: '2px 2px 0 #fff' }}>
+            KELOLA USER
+          </h1>
         </div>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-xl mb-6">
+          <div className="bg-brutal-pink border-4 border-brutal-dark text-white font-black uppercase px-6 py-4 mb-8 shadow-[4px_4px_0_rgba(0,0,0,1)]">
             {error}
           </div>
         )}
 
         {/* Tabel Users */}
-        <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800 shadow-xl overflow-hidden">
+        <div className="bg-white border-8 border-brutal-dark shadow-[16px_16px_0_rgba(0,0,0,1)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="table w-full text-left">
-              <thead>
-                <tr className="border-b border-gray-800 text-gray-400">
-                  <th className="bg-transparent pl-6 py-4 font-medium text-sm">ID</th>
-                  <th className="bg-transparent py-4 font-medium text-sm">Username</th>
-                  <th className="bg-transparent py-4 font-medium text-sm">Nama</th>
-                  <th className="bg-transparent py-4 font-medium text-sm">Role</th>
-                  <th className="bg-transparent py-4 font-medium text-sm">Statistik</th>
-                  <th className="bg-transparent pr-6 py-4 font-medium text-sm text-right">Aksi</th>
+              <thead className="bg-brutal-cyan border-b-8 border-brutal-dark text-brutal-dark font-black uppercase">
+                <tr>
+                  <th className="pl-6 py-4 text-base">ID</th>
+                  <th className="py-4 text-base">USERNAME</th>
+                  <th className="py-4 text-base">NAMA</th>
+                  <th className="py-4 text-base">ROLE</th>
+                  <th className="py-4 text-base">STATISTIK</th>
+                  <th className="pr-6 py-4 text-base text-right">AKSI</th>
                 </tr>
               </thead>
-              <tbody className="text-gray-300 relative divide-y divide-gray-800/50">
+              <tbody className="text-brutal-dark font-mono font-bold divide-y-4 divide-brutal-dark">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-800/30 transition-colors">
+                  <tr key={u.id} className="hover:bg-brutal-lime transition-colors">
                     <td className="pl-6 py-4 whitespace-nowrap">{u.id}</td>
-                    <td className="py-4 font-medium text-purple-400">{u.username}</td>
-                    <td className="py-4">{u.nama}</td>
+                    <td className="py-4 text-xl font-black uppercase">{u.username}</td>
+                    <td className="py-4 uppercase">{u.nama}</td>
                     <td className="py-4">
                       {u.role === 'admin' ? (
-                        <span className="px-2.5 py-1 bg-red-500/20 text-red-400 text-xs rounded-full border border-red-500/20">Admin</span>
+                        <span className="px-3 py-1 bg-brutal-pink border-2 border-brutal-dark text-white font-black uppercase">ADMIN</span>
                       ) : (
-                        <span className="px-2.5 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full border border-blue-500/20">User</span>
+                        <span className="px-3 py-1 bg-brutal-cyan border-2 border-brutal-dark text-brutal-dark font-black uppercase">USER</span>
                       )}
                     </td>
                     <td className="py-4">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-xs text-gray-400"><span className="text-purple-400 font-medium">{u._count?.bookmarks || 0}</span> Koleksi</span>
-                        <span className="text-xs text-gray-400"><span className="text-blue-400 font-medium">{u._count?.readHistory || 0}</span> History</span>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm"><span className="text-brutal-dark font-black text-base">{u._count?.bookmarks || 0}</span> KOLEKSI</span>
+                        <span className="text-sm"><span className="text-brutal-dark font-black text-base">{u._count?.readHistory || 0}</span> HISTORY</span>
                       </div>
                     </td>
                     <td className="pr-6 py-4 text-right">
                       <button
                         onClick={() => openResetModal(u)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-500 text-sm font-medium rounded-lg transition-colors border border-yellow-500/20"
-                        title="Reset Password"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-brutal-pink border-4 border-brutal-dark text-brutal-dark font-black uppercase shadow-[4px_4px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
+                        title="RESET PASSWORD"
                       >
-                        <KeyIcon className="w-4 h-4" />
-                        Reset
+                        <KeyIcon className="w-5 h-5 stroke-2" />
+                        RESET
                       </button>
                     </td>
                   </tr>
                 ))}
                 {users.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="text-center py-12 text-gray-500">
-                      Belum ada user yang terdaftar
+                    <td colSpan="6" className="text-center py-12 text-brutal-dark font-black uppercase text-xl">
+                      BELUM ADA USER YANG TERDAFTAR
                     </td>
                   </tr>
                 )}
@@ -181,60 +185,69 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Modal Reset Password */}
-        <dialog id="reset_modal" className="modal modal-bottom sm:modal-middle backdrop-blur-sm">
-          <div className="modal-box bg-gray-900 border border-gray-800">
-            <h3 className="font-bold text-xl text-white mb-2 flex items-center gap-2">
-              <ArrowPathIcon className="w-6 h-6 text-yellow-500" /> 
-              Reset Password User
-            </h3>
-            {selectedUser && (
-              <p className="text-sm text-gray-400 mb-6">
-                Anda akan mereset password untuk user <span className="text-purple-400 font-semibold">{selectedUser.username}</span>.
-              </p>
-            )}
+        <dialog id="reset_modal" className="modal modal-bottom sm:modal-middle bg-brutal-bg/90 backdrop-blur-sm">
+          <div className="modal-box bg-white border-8 border-brutal-dark shadow-[16px_16px_0_rgba(0,0,0,1)] max-w-xl p-0 overflow-hidden">
+            <div className="bg-brutal-cyan border-b-8 border-brutal-dark px-6 py-4 flex items-center gap-4">
+              <ArrowPathIcon className="w-8 h-8 text-brutal-dark stroke-2" /> 
+              <h3 className="font-black text-3xl text-brutal-dark uppercase tracking-tight">
+                RESET PASSWORD
+              </h3>
+            </div>
+            
+            <div className="p-8">
+              {selectedUser && (
+                <p className="text-lg font-bold font-mono text-brutal-dark mb-8">
+                  ANDA AKAN MERESET PASSWORD UNTUK USER <span className="bg-brutal-pink px-2 py-1 border-2 border-brutal-dark text-white ml-1">{selectedUser.username}</span>
+                </p>
+              )}
 
-            {resetStatus.message && (
-              <div className={`px-4 py-3 rounded-xl mb-4 flex items-center gap-2 ${
-                resetStatus.type === 'success' 
-                  ? 'bg-green-500/10 text-green-400 border border-green-500/30' 
-                  : 'bg-red-500/10 text-red-400 border border-red-500/30'
-              }`}>
-                {resetStatus.type === 'success' ? <CheckCircleIcon className="w-5 h-5"/> : <XCircleIcon className="w-5 h-5"/>}
-                <span className="text-sm">{resetStatus.message}</span>
-              </div>
-            )}
+              {resetStatus.message && (
+                <div className={`px-4 py-4 mb-8 font-black uppercase border-4 border-brutal-dark flex items-center gap-3 shadow-[4px_4px_0_rgba(0,0,0,1)] ${
+                  resetStatus.type === 'success' 
+                    ? 'bg-brutal-lime text-brutal-dark' 
+                    : 'bg-brutal-pink text-white'
+                }`}>
+                  {resetStatus.type === 'success' ? <CheckCircleIcon className="w-8 h-8 stroke-2"/> : <XCircleIcon className="w-8 h-8 stroke-2"/>}
+                  <span className="text-lg">{resetStatus.message}</span>
+                </div>
+              )}
 
-            <form onSubmit={handleResetPassword}>
-              <div className="space-y-2 mb-8">
-                <label className="text-sm font-medium text-gray-300">Masukkan Password Baru</label>
-                <input
-                  type="text" // Type text agar admin bisa melihat apa yang diketik
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full bg-gray-800 border border-gray-700 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-colors"
-                  required
-                />
-              </div>
+              <form onSubmit={handleResetPassword}>
+                <div className="space-y-2 mb-8">
+                  <label className="text-xl font-black text-brutal-dark uppercase">MASUKKAN PASSWORD BARU</label>
+                  <input
+                    type="text"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="MINIMAL 6 KARAKTER"
+                    className="w-full bg-white border-4 border-brutal-dark text-brutal-dark font-mono font-bold px-4 py-4 focus:outline-none focus:bg-brutal-lime shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors uppercase"
+                    required
+                  />
+                </div>
 
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={closeResetModal}
-                  className="px-4 py-2 bg-transparent hover:bg-gray-800 text-gray-300 rounded-xl transition-colors font-medium border border-gray-700"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={resetting || !newPassword}
-                  className="px-6 py-2 bg-yellow-600 hover:bg-yellow-500 disabled:opacity-50 text-white font-medium rounded-xl flex items-center gap-2 transition-all shadow-lg hover:shadow-yellow-500/20"
-                >
-                  {resetting && <span className="loading loading-spinner w-4 h-4"></span>}
-                  Simpan Password
-                </button>
-              </div>
-            </form>
+                <div className="flex justify-end gap-4">
+                  <button
+                    type="button"
+                    onClick={closeResetModal}
+                    className="px-6 py-3 bg-white hover:bg-brutal-gray border-4 border-brutal-dark text-brutal-dark font-black text-lg uppercase shadow-[4px_4px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all"
+                  >
+                    BATAL
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={resetting || !newPassword}
+                    className={`px-6 py-3 border-4 border-brutal-dark font-black text-lg uppercase transition-all flex items-center gap-3 ${
+                      resetting || !newPassword
+                        ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none'
+                        : 'bg-brutal-pink text-white hover:bg-white hover:text-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none'
+                    }`}
+                  >
+                    {resetting && <div className="w-5 h-5 border-2 border-white border-t-brutal-dark rounded-full animate-spin"></div>}
+                    SIMPAN PASSWORD
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
           <form method="dialog" className="modal-backdrop">
             <button onClick={closeResetModal}>close</button>

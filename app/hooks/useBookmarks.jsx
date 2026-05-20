@@ -21,7 +21,13 @@ export function useBookmarks() {
       const response = await fetch('/api/bookmarks');
       
       if (!response.ok) {
-        throw new Error('Failed to fetch bookmarks');
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          // Token might be expired, just clear bookmarks
+          setBookmarks([]);
+          return;
+        }
+        throw new Error(errorData.error || 'Failed to fetch bookmarks');
       }
 
       const data = await response.json();

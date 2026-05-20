@@ -62,37 +62,50 @@ const ComicsPagination = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-4 mt-6 sm:mt-8 p-2 sm:p-4">
+    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-4 sm:mt-6 p-2 font-mono">
       {/* First Page Button */}
       <button
         onClick={handleFirstPage}
         disabled={currentPage <= 1}
-        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 px-2 sm:px-4"
-        title="First Page"
+        className={`flex items-center justify-center border-4 border-brutal-dark transition-all duration-200 px-3 py-2 sm:px-4 sm:py-3 ${
+          currentPage <= 1 
+            ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none' 
+            : 'bg-white text-brutal-dark shadow-[2px_2px_0_rgba(0,0,0,1)] sm:shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-lime hover:translate-y-0.5 hover:translate-x-0.5 hover:shadow-none'
+        }`}
+        title="FIRST PAGE"
       >
-        <ChevronDoubleLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <ChevronDoubleLeftIcon className="w-4 h-4 sm:w-6 sm:h-6 stroke-2" />
       </button>
 
       {/* Previous Button */}
       <button
         onClick={handlePrevious}
         disabled={currentPage <= 1}
-        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-1 sm:gap-2 px-2 sm:px-4"
+        className={`flex items-center justify-center gap-2 border-4 border-brutal-dark font-black uppercase transition-all duration-200 px-3 py-2 sm:px-6 sm:py-3 ${
+          currentPage <= 1 
+            ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none' 
+            : 'bg-white text-brutal-dark shadow-[2px_2px_0_rgba(0,0,0,1)] sm:shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-cyan hover:translate-y-0.5 hover:translate-x-0.5 hover:shadow-none'
+        }`}
       >
-        <ChevronLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        <span className="hidden sm:inline">Previous</span>
+        <ChevronLeftIcon className="w-4 h-4 sm:w-6 sm:h-6 stroke-2" />
+        <span className="hidden sm:inline">PREV</span>
       </button>
       
-      {/* Page Numbers */}
-      <div className="flex items-center gap-1 sm:gap-2 hidden sm:flex">
+      {/* Compact Page Info for Mobile (Hidden on sm) */}
+      <div className="flex sm:hidden items-center justify-center px-3 py-2 bg-brutal-lime border-4 border-brutal-dark text-brutal-dark font-black text-sm shadow-[2px_2px_0_rgba(0,0,0,1)] min-w-[70px]">
+        <span>{currentPage} / {totalPage}</span>
+      </div>
+
+      {/* Page Numbers for Desktop (Hidden on mobile) */}
+      <div className="hidden sm:flex items-center gap-2">
         {getPageNumbers().map((page) => (
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`btn btn-sm sm:btn-md transition-all duration-300 ${
+            className={`flex items-center justify-center w-12 h-12 font-black text-xl border-4 border-brutal-dark transition-all duration-200 ${
               page === currentPage
-                ? 'bg-purple-600 border-purple-500 text-white'
-                : 'btn-outline border-purple-400/30 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400'
+                ? 'bg-brutal-dark text-brutal-lime shadow-none translate-y-0.5 translate-x-0.5'
+                : 'bg-white text-brutal-dark shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-pink hover:translate-y-0.5 hover:translate-x-0.5 hover:shadow-none'
             }`}
           >
             {page}
@@ -104,25 +117,33 @@ const ComicsPagination = ({
       <button
         onClick={handleNext}
         disabled={currentPage >= totalPage}
-        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 gap-1 sm:gap-2 px-2 sm:px-4"
+        className={`flex items-center justify-center gap-2 border-4 border-brutal-dark font-black uppercase transition-all duration-200 px-3 py-2 sm:px-6 sm:py-3 ${
+          currentPage >= totalPage 
+            ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none' 
+            : 'bg-white text-brutal-dark shadow-[2px_2px_0_rgba(0,0,0,1)] sm:shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-cyan hover:translate-y-0.5 hover:translate-x-0.5 hover:shadow-none'
+        }`}
       >
-        <span className="hidden sm:inline">Next</span>
-        <ChevronRightIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <span className="hidden sm:inline">NEXT</span>
+        <ChevronRightIcon className="w-4 h-4 sm:w-6 sm:h-6 stroke-2" />
       </button>
       
       {/* Last Page Button */}
       <button
         onClick={handleLastPage}
         disabled={currentPage >= totalPage}
-        className="btn btn-sm sm:btn-md btn-outline border-purple-400/50 text-purple-300 hover:bg-purple-500/20 hover:border-purple-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 px-2 sm:px-4"
-        title="Last Page"
+        className={`flex items-center justify-center border-4 border-brutal-dark transition-all duration-200 px-3 py-2 sm:px-4 sm:py-3 ${
+          currentPage >= totalPage 
+            ? 'bg-brutal-gray text-gray-500 cursor-not-allowed opacity-50 shadow-none' 
+            : 'bg-white text-brutal-dark shadow-[2px_2px_0_rgba(0,0,0,1)] sm:shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-lime hover:translate-y-0.5 hover:translate-x-0.5 hover:shadow-none'
+        }`}
+        title="LAST PAGE"
       >
-        <ChevronDoubleRightIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <ChevronDoubleRightIcon className="w-4 h-4 sm:w-6 sm:h-6 stroke-2" />
       </button>
       
-      {/* Page Info */}
-      <div className="hidden sm:flex items-center gap-2 text-purple-200/60 text-sm ml-4">
-        <span>Halaman {currentPage} dari {totalPage}</span>
+      {/* Page Info for Desktop (Hidden on mobile) */}
+      <div className="hidden sm:flex items-center ml-4 px-4 py-2 bg-brutal-lime border-4 border-brutal-dark text-brutal-dark font-black uppercase shadow-[4px_4px_0_rgba(0,0,0,1)]">
+        <span>HALAMAN {currentPage} / {totalPage}</span>
       </div>
     </div>
   );

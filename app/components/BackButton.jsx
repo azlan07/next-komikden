@@ -11,9 +11,9 @@ export default function BackButton({ onClick, label = 'Kembali' }) {
   return (
     <button
       onClick={onClick}
-      className="group inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 bg-gray-900/60 hover:bg-gray-800/80 backdrop-blur-md text-gray-300 hover:text-white text-xs sm:text-sm font-medium rounded-full transition-all duration-300 shadow-md hover:shadow-lg border border-gray-700/50"
+      className="group inline-flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 bg-brutal-lime border-4 border-brutal-dark text-brutal-dark font-black text-sm sm:text-base uppercase shadow-[4px_4px_0_rgba(0,0,0,1)] hover:bg-brutal-pink hover:translate-y-1 hover:translate-x-1 hover:shadow-none transition-all duration-200"
     >
-      <ArrowLeftIcon className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:-translate-x-1" />
+      <ArrowLeftIcon className="w-5 h-5 sm:w-6 sm:h-6 stroke-2 transition-transform group-hover:-translate-x-1" />
       <span>{label}</span>
     </button>
   );
