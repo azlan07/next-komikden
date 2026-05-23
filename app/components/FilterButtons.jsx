@@ -1,10 +1,13 @@
-import { BookOpenIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
+import { BookOpenIcon, GlobeAltIcon, SparklesIcon, FireIcon } from '@heroicons/react/24/outline';
+import { useAuth } from '../contexts/AuthContext';
 
 /**
  * FilterButtons component untuk filter type dengan Dark Purple Theme
  * Redesigned untuk UX yang lebih baik
  */
 const FilterButtons = ({ currentType, onTypeChange }) => {
+  const { isAdmin } = useAuth();
+
   const filterTypes = [
     { 
       value: 'project', 
@@ -21,8 +24,27 @@ const FilterButtons = ({ currentType, onTypeChange }) => {
       icon: GlobeAltIcon,
       count: 'Archive',
       color: 'from-purple-600 to-purple-700'
+    },
+    { 
+      value: 'komikcast', 
+      label: 'KomikCast', 
+      description: 'Content from KomikCast source',
+      icon: SparklesIcon,
+      count: 'New',
+      color: 'from-purple-700 to-purple-800'
     }
   ];
+
+  if (isAdmin && isAdmin()) {
+    filterTypes.push({
+      value: 'doujindesu',
+      label: 'Doujindesu',
+      description: 'Adult content source (Admin only)',
+      icon: FireIcon,
+      count: '18+',
+      color: 'from-red-600 to-red-700'
+    });
+  }
 
   return (
     <div className="flex flex-wrap gap-3">

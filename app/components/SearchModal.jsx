@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { useAuth } from '../contexts/AuthContext';
 
 const SearchModal = ({
   isOpen,
@@ -12,6 +13,7 @@ const SearchModal = ({
   onTypeChange,
   onResetFilters
 }) => {
+  const { isAdmin } = useAuth();
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery || '');
   const [localCurrentType, setLocalCurrentType] = useState(currentType || 'project');
   const inputRef = useRef(null);
@@ -92,7 +94,7 @@ const SearchModal = ({
         {/* Type Filter */}
         <div className="mb-8 p-4 bg-white border-4 border-brutal-dark shadow-brutal-sm">
           <p className="text-lg font-black text-brutal-dark mb-4 uppercase">FILTER TIPE</p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap sm:flex-nowrap gap-4">
             <button
               onClick={() => handleTypeChange('project')}
               className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'project'
@@ -111,6 +113,26 @@ const SearchModal = ({
             >
               MIRROR
             </button>
+            <button
+              onClick={() => handleTypeChange('komikcast')}
+              className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'komikcast'
+                  ? 'bg-brutal-cyan text-brutal-dark translate-y-1 translate-x-1 shadow-none'
+                  : 'bg-white text-brutal-dark hover:bg-brutal-lime shadow-brutal-sm active:translate-y-1 active:translate-x-1 active:shadow-none'
+                }`}
+            >
+              KOMIKCAST
+            </button>
+            {isAdmin && isAdmin() && (
+              <button
+                onClick={() => handleTypeChange('doujindesu')}
+                className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'doujindesu'
+                    ? 'bg-brutal-cyan text-brutal-dark translate-y-1 translate-x-1 shadow-none'
+                    : 'bg-white text-brutal-dark hover:bg-brutal-lime shadow-brutal-sm active:translate-y-1 active:translate-x-1 active:shadow-none'
+                  }`}
+              >
+                DOUJINDESU
+              </button>
+            )}
           </div>
         </div>
 

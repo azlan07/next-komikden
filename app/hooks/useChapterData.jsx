@@ -16,6 +16,14 @@ export const useChapterData = (chapterId) => {
   const buildChapterImages = useCallback((chapterData) => {
     if (!chapterData) return [];
 
+    if ((chapterData.is_komikcast || chapterData.is_doujindesu) && Array.isArray(chapterData.images)) {
+      return chapterData.images.map((url, index) => ({
+        filename: `page_${index}`,
+        url: `/api/proxy-image?url=${encodeURIComponent(url)}`,
+        index
+      }));
+    }
+
     const baseUrl = chapterData.base_url;
     const chapterPath = chapterData.chapter?.path;
     const imageFiles = chapterData.chapter?.data;
