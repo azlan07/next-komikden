@@ -21,6 +21,9 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production', // Remove console.log in production
   },
 
+  // Disable dev logging
+  logging: false,
+
   // Experimental features for performance
   experimental: {
     optimizePackageImports: ['@heroicons/react'],

@@ -6,6 +6,7 @@ import { BookmarkIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { BookmarkIcon as BookmarkSolidIcon } from '@heroicons/react/24/solid';
 import { useAuth } from '../contexts/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
+import { useToast } from '../contexts/ToastContext';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import BackButton from '../components/BackButton';
@@ -16,6 +17,7 @@ export default function FavoritePage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { bookmarks, loading: bookmarksLoading, removeBookmark } = useBookmarks();
+  const { showToast } = useToast();
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -46,7 +48,9 @@ export default function FavoritePage() {
     
     const result = await removeBookmark(mangaId);
     if (!result.success) {
-      alert(result.error || 'Gagal menghapus dari favorit');
+      showToast(result.error || 'Gagal menghapus dari favorit', 'error');
+    } else {
+      showToast('BERHASIL DIHAPUS DARI FAVORIT', 'success');
     }
   };
 

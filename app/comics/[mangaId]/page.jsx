@@ -9,6 +9,7 @@ import useComicsData from '../../hooks/useComicsData.jsx';
 import { useReadChapters } from '../../hooks/useReadChapters.jsx';
 import { useBookmarks } from '../../hooks/useBookmarks.jsx';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import DownloadChapterButton from '../../components/DownloadChapterButton.jsx';
@@ -38,12 +39,13 @@ export default function Comics() {
   } = useReadChapters(mangaId);
 
   const { addBookmark, removeBookmark, isBookmarked } = useBookmarks();
+  const { showToast } = useToast();
   
   const bookmarked = isBookmarked(mangaId);
 
   const handleBookmarkToggle = async () => {
     if (!user) {
-      alert('SILAKAN LOGIN TERLEBIH DAHULU');
+      showToast('SILAKAN LOGIN TERLEBIH DAHULU', 'warning');
       router.push('/login');
       return;
     }
@@ -51,7 +53,9 @@ export default function Comics() {
     if (bookmarked) {
       const result = await removeBookmark(mangaId);
       if (!result.success) {
-        alert(result.error || 'GAGAL MENGHAPUS DARI FAVORIT');
+        showToast(result.error || 'GAGAL MENGHAPUS DARI FAVORIT', 'error');
+      } else {
+        showToast('BERHASIL DIHAPUS DARI FAVORIT', 'success');
       }
     } else {
       const result = await addBookmark({
@@ -61,7 +65,9 @@ export default function Comics() {
         latest_chapter_number: mangaInfo.latest_chapter_number
       });
       if (!result.success) {
-        alert(result.error || 'GAGAL MENAMBAHKAN KE FAVORIT');
+        showToast(result.error || 'GAGAL MENAMBAHKAN KE FAVORIT', 'error');
+      } else {
+        showToast('BERHASIL DITAMBAHKAN KE FAVORIT', 'success');
       }
     }
   };

@@ -98,31 +98,6 @@ const fetchWithFallback = async (url, options = {}) => {
 };
 
 export const getMangaList = async (params = {}) => {
-  if (params.type === 'doujindesu') {
-    try {
-      const page = params.page || 1;
-      const q = params.q ? decodeURIComponent(params.q) : '';
-      
-      const response = await axios.get('/api/doujindesu', {
-        params: { action: 'list', page, q }
-      });
-
-      const resData = response.data;
-      const mappedData = (resData.data || []).map(item => ({
-        ...item,
-        cover_image_url: item.cover_image_url ? `/api/proxy-image?url=${encodeURIComponent(item.cover_image_url)}` : null,
-      }));
-
-      return {
-        data: mappedData,
-        meta: resData.meta
-      };
-    } catch (error) {
-      console.error('Error fetching Doujindesu list:', error);
-      throw new Error('Gagal memuat data dari Doujindesu. Silakan coba lagi.');
-    }
-  }
-
   if (params.type === 'komikcast') {
     try {
       const page = params.page || 1;
@@ -198,27 +173,6 @@ export const getMangaList = async (params = {}) => {
 };
 
 export const getMangaDetail = async (mangaId) => {
-  if (typeof mangaId === 'string' && mangaId.startsWith('doujindesu-')) {
-    try {
-      const slug = mangaId.replace('doujindesu-', '');
-      const response = await axios.get('/api/doujindesu', {
-        params: { action: 'detail', slug }
-      });
-      const resData = response.data;
-      if (!resData || !resData.data) {
-        throw new Error('Manga not found');
-      }
-      const item = resData.data;
-      if (item.cover_image_url) {
-        item.cover_image_url = `/api/proxy-image?url=${encodeURIComponent(item.cover_image_url)}`;
-      }
-      return { data: item };
-    } catch (error) {
-      console.error('Error fetching Doujindesu detail:', error);
-      throw new Error('Gagal memuat detail komik dari Doujindesu.');
-    }
-  }
-
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
     try {
       const slug = mangaId.replace('komikcast-', '');
@@ -289,33 +243,6 @@ export const getMangaDetail = async (mangaId) => {
 };
 
 export const getChapterList = async (mangaId, params = {}) => {
-  if (typeof mangaId === 'string' && mangaId.startsWith('doujindesu-')) {
-    try {
-      const slug = mangaId.replace('doujindesu-', '');
-      const response = await axios.get('/api/doujindesu', {
-        params: { action: 'chapters', slug }
-      });
-      const resData = response.data;
-      const list = resData.data || [];
-      const page = params.page || 1;
-      const pageSize = params.page_size || 24;
-      const startIndex = (page - 1) * pageSize;
-      const paginatedData = list.slice(startIndex, startIndex + pageSize);
-
-      return {
-        data: paginatedData,
-        meta: {
-          total: list.length,
-          page: page,
-          total_page: Math.ceil(list.length / pageSize) || 1,
-        }
-      };
-    } catch (error) {
-      console.error('Error fetching Doujindesu chapters list:', error);
-      throw new Error('Gagal memuat daftar chapter dari Doujindesu.');
-    }
-  }
-
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
     try {
       const slug = mangaId.replace('komikcast-', '');
@@ -379,29 +306,6 @@ export const getChapterList = async (mangaId, params = {}) => {
 };
 
 export const getChapterDetail = async (chapterId) => {
-  if (typeof chapterId === 'string' && chapterId.startsWith('doujindesu-')) {
-    try {
-      const match = chapterId.match(/^doujindesu-(.+)-([^-]+)$/);
-      if (!match) {
-        throw new Error('Format ID chapter tidak valid.');
-      }
-      const slug = match[1];
-      const chapterIndex = match[2];
-
-      const response = await axios.get('/api/doujindesu', {
-        params: { action: 'chapter_detail', slug, index: chapterIndex }
-      });
-      const resData = response.data;
-      if (!resData || !resData.data) {
-        throw new Error('Chapter not found');
-      }
-      return { data: resData.data };
-    } catch (error) {
-      console.error('Error fetching Doujindesu chapter detail:', error);
-      throw new Error('Gagal memuat detail chapter dari Doujindesu.');
-    }
-  }
-
   if (typeof chapterId === 'string' && chapterId.startsWith('komikcast-')) {
     try {
       const match = chapterId.match(/^komikcast-(.+)-([^-]+)$/);

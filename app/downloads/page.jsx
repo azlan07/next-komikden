@@ -12,9 +12,11 @@ import Navbar from '../components/Navbar';
 import MobileBottomNav from '../components/MobileBottomNav';
 import BackButton from '../components/BackButton';
 import ConfirmationModal from '../components/ConfirmationModal';
+import { useToast } from '../contexts/ToastContext';
 
 export default function DownloadsPage() {
   const router = useRouter();
+  const { showToast } = useToast();
   const [downloads, setDownloads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedMangaId, setSelectedMangaId] = useState(null);
@@ -64,7 +66,7 @@ export default function DownloadsPage() {
   const handleNativeDownload = useCallback((e, item) => {
     e.stopPropagation();
     if (!item.blob) {
-      alert('File PDF tidak ditemukan di penyimpanan!');
+      showToast('File PDF tidak ditemukan di penyimpanan!', 'error');
       return;
     }
     const url = URL.createObjectURL(item.blob);
@@ -75,7 +77,7 @@ export default function DownloadsPage() {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, []);
+  }, [showToast]);
 
   /** Delete a single chapter entry */
   const handleDeleteChapter = useCallback((e, item) => {
@@ -90,13 +92,14 @@ export default function DownloadsPage() {
           await store.removeItem(`chapter_${item.id}`);
           setDownloads(prev => prev.filter(d => d.id !== item.id));
           setIsModalOpen(false);
+          showToast('CHAPTER BERHASIL DIHAPUS', 'success');
         } catch {
-          alert('Gagal menghapus file.');
+          showToast('Gagal menghapus file.', 'error');
         }
       }
     });
     setIsModalOpen(true);
-  }, [store]);
+  }, [store, showToast]);
 
   /** Delete ALL chapters for a given mangaId */
   const handleDeleteManga = useCallback((e, manga) => {
@@ -113,17 +116,18 @@ export default function DownloadsPage() {
           const toDelete = downloads.filter(d => d.mangaId === manga.id).map(d => d.id);
           await Promise.all(toDelete.map(id => store.removeItem(`chapter_${id}`)));
           setDownloads(prev => prev.filter(d => d.mangaId !== manga.id));
+          showToast('SEMUA CHAPTER BERHASIL DIHAPUS', 'success');
           // If we're currently viewing that manga's detail, go back to list
           if (selectedMangaId === manga.id) setSelectedMangaId(null);
         } catch {
-          alert('Gagal menghapus komik.');
+          showToast('Gagal menghapus komik.', 'error');
         } finally {
           setDeletingManga(null);
         }
       }
     });
     setIsModalOpen(true);
-  }, [store, downloads, selectedMangaId]);
+  }, [store, downloads, selectedMangaId, showToast]);
 
   const formatSize = (bytes) => {
     if (!bytes) return '0 B';

@@ -7,6 +7,7 @@ import Navbar from '../../components/Navbar.jsx';
 import { useChapterData, useReadChapters } from '../../hooks/useChapterData.jsx';
 import { useComments } from '../../hooks/useComments.jsx';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import ChapterImageViewer from '../../components/ChapterImageViewer.jsx';
@@ -21,6 +22,7 @@ export default function Chapters() {
   const router = useRouter();
   const { chapterId } = useParams();
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [showChapterList, setShowChapterList] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -337,9 +339,10 @@ export default function Chapters() {
                             await downloadChapterToPDF(mangaInfo, chapterData, chapterImages, (p) => setDownloadProgress(p));
                             markAsDownloaded(chapterIdValue);
                             setDownloadSuccess(true);
+                            showToast('CHAPTER BERHASIL DIUNDUH!', 'success');
                             setTimeout(() => setDownloadSuccess(false), 3000);
                           } catch (err) {
-                            alert('GAGAL MENGUNDUH CHAPTER');
+                            showToast('GAGAL MENGUNDUH CHAPTER', 'error');
                           } finally {
                             setDownloading(false);
                             setDownloadProgress(0);

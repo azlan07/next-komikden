@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "./contexts/AuthContext";
+import { ToastProvider } from "./contexts/ToastContext";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -14,7 +15,6 @@ export const metadata = {
   description: "Platform terbaik untuk membaca manga, manhwa, dan manhua online dengan koleksi lengkap",
   keywords: "manga, manhwa, manhua, komik, baca online, gratis, indonesia",
   authors: [{ name: "KomikDen Team" }],
-  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -51,10 +51,22 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="id" className="dark">
+      <head>
+        {/* Preconnect Origins to reduce TBT, LCP, and handshake delays */}
+        <link rel="preconnect" href="https://api.shngm.io" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.shngm.io" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://commento.shngm.io" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://be.komikcast.cc" crossOrigin="anonymous" />
+
+        {/* Load manifest asynchronously using use-credentials to prevent critical request chaining blocking */}
+        <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
+      </head>
       <body className={`${inter.variable} font-sans antialiased bg-gray-950 text-white`}>
         <ServiceWorkerRegistration />
         <AuthProvider>
-          {children}
+          <ToastProvider>
+            {children}
+          </ToastProvider>
         </AuthProvider>
         <Analytics />
       </body>

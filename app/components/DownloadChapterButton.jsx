@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getChapterDetail } from '../utils/api.jsx';
 import { downloadChapterToPDF } from '../utils/pdfDownloader.js';
 import { useDownloads } from '../hooks/useDownloads.jsx';
+import { useToast } from '../contexts/ToastContext';
 import { ArrowDownTrayIcon, DocumentCheckIcon } from '@heroicons/react/24/outline';
 
 export default function DownloadChapterButton({ mangaInfo, chapter }) {
@@ -10,6 +11,7 @@ export default function DownloadChapterButton({ mangaInfo, chapter }) {
   const [success, setSuccess] = useState(false);
 
   const { isDownloaded, markAsDownloaded } = useDownloads();
+  const { showToast } = useToast();
   const chapterId = chapter?.chapter_id || chapter?.id;
   const downloaded = isDownloaded(chapterId);
 
@@ -22,16 +24,21 @@ export default function DownloadChapterButton({ mangaInfo, chapter }) {
       const res = await getChapterDetail(chapterId);
       const data = res?.data;
       
-      if (!data || !data.chapter?.data) throw new Error("Invalid chapter data");
-      
-      const images = data.chapter.data.map(filename => `${data.base_url}${data.chapter.path}${filename}`);
+      let images;
+      if (data?.is_komikcast && Array.isArray(data.images)) {
+        images = data.images.map(url => `/api/proxy-image?url=${encodeURIComponent(url)}`);
+      } else {
+        if (!data || !data.chapter?.data) throw new Error("Invalid chapter data");
+        images = data.chapter.data.map(filename => `${data.base_url}${data.chapter.path}${filename}`);
+      }
       
       await downloadChapterToPDF(mangaInfo, data, images, (p) => setDownloadProgress(p));
       markAsDownloaded(chapterId);
       setSuccess(true);
+      showToast("CHAPTER BERHASIL DIUNDUH!", "success");
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      alert("Gagal mengunduh chapter.");
+      showToast("Gagal mengunduh chapter.", "error");
     } finally {
       setDownloading(false);
       setDownloadProgress(0);

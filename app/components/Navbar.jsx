@@ -87,26 +87,13 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   </button>
                   <button
                     onClick={() => handleTypeFilter('komikcast')}
-                    className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${
-                      isAdmin() ? 'border-r-2 border-brutal-dark' : ''
-                    } ${currentType === 'komikcast'
+                    className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'komikcast'
                       ? 'bg-brutal-lime text-brutal-dark'
                       : 'bg-white text-brutal-dark hover:bg-brutal-gray'
                       }`}
                   >
                     KomikCast
                   </button>
-                  {isAdmin() && (
-                    <button
-                      onClick={() => handleTypeFilter('doujindesu')}
-                      className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'doujindesu'
-                        ? 'bg-brutal-pink text-white'
-                        : 'bg-white text-brutal-dark hover:bg-brutal-gray'
-                        }`}
-                    >
-                      Doujindesu
-                    </button>
-                  )}
                 </div>
               </>
             )}

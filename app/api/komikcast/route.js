@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCachedData, setCachedData } from '../../utils/redis';
 
 export async function GET(request) {
   try {
@@ -13,6 +14,16 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Invalid target URL' }, { status: 400 });
     }
 
+    const cacheKey = `komikcast:api:${targetUrl}`;
+    const cachedData = await getCachedData(cacheKey);
+    if (cachedData) {
+      return NextResponse.json(cachedData, {
+        headers: {
+          'X-Cache': 'HIT',
+        },
+      });
+    }
+
     const response = await fetch(targetUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)',
@@ -24,7 +35,17 @@ export async function GET(request) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+
+    const isChapterDetail = /\/chapters\/\d+(\.\d+)?$/.test(targetUrl);
+    const ttl = isChapterDetail ? 86400 : 1800;
+    
+    await setCachedData(cacheKey, data, ttl);
+
+    return NextResponse.json(data, {
+      headers: {
+        'X-Cache': 'MISS',
+      },
+    });
   } catch (error) {
     console.error('KomikCast Proxy Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

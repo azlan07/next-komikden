@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { downloadChapterToPDF } from '../utils/pdfDownloader';
 import { useDownloads } from '../hooks/useDownloads';
 import { ArrowDownTrayIcon, DocumentCheckIcon } from '@heroicons/react/24/outline';
+import { useToast } from '../contexts/ToastContext';
 
 /**
  * MobileChapterReader
@@ -24,8 +25,9 @@ const MobileChapterReader = ({
   onBack,
   onToggleChapterList,
   chapterImages,
-  children, // chapter images content
+  children,
 }) => {
+  const { showToast } = useToast();
   const [uiVisible, setUiVisible] = useState(true);
   const [topVisible, setTopVisible] = useState(true);
   const [expandActions, setExpandActions] = useState(false);
@@ -186,9 +188,10 @@ const MobileChapterReader = ({
                   await downloadChapterToPDF(mangaInfo, chapterData, chapterImages, (p) => setDownloadProgress(p));
                   markAsDownloaded(chapterId);
                   setDownloadSuccess(true);
+                  showToast('CHAPTER BERHASIL DIUNDUH!', 'success');
                   setTimeout(() => setDownloadSuccess(false), 3000);
                 } catch (err) {
-                  alert('Gagal mengunduh chapter');
+                  showToast('Gagal mengunduh chapter', 'error');
                 } finally {
                   setDownloading(false);
                   setDownloadProgress(0);

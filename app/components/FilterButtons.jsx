@@ -1,13 +1,10 @@
-import { BookOpenIcon, GlobeAltIcon, SparklesIcon, FireIcon } from '@heroicons/react/24/outline';
-import { useAuth } from '../contexts/AuthContext';
+import { BookOpenIcon, GlobeAltIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
 /**
  * FilterButtons component untuk filter type dengan Dark Purple Theme
  * Redesigned untuk UX yang lebih baik
  */
 const FilterButtons = ({ currentType, onTypeChange }) => {
-  const { isAdmin } = useAuth();
-
   const filterTypes = [
     { 
       value: 'project', 
@@ -34,17 +31,6 @@ const FilterButtons = ({ currentType, onTypeChange }) => {
       color: 'from-purple-700 to-purple-800'
     }
   ];
-
-  if (isAdmin && isAdmin()) {
-    filterTypes.push({
-      value: 'doujindesu',
-      label: 'Doujindesu',
-      description: 'Adult content source (Admin only)',
-      icon: FireIcon,
-      count: '18+',
-      color: 'from-red-600 to-red-700'
-    });
-  }
 
   return (
     <div className="flex flex-wrap gap-3">

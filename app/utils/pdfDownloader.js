@@ -1,11 +1,15 @@
-import jsPDF from 'jspdf';
-import localforage from 'localforage';
+let downloadsStore = null;
 
-// Singleton store instance – safe to reuse across calls
-const downloadsStore = localforage.createInstance({
-  name: 'komikden',
-  storeName: 'downloads',
-});
+async function getDownloadsStore() {
+  if (!downloadsStore) {
+    const { default: localforage } = await import('localforage');
+    downloadsStore = localforage.createInstance({
+      name: 'komikden',
+      storeName: 'downloads',
+    });
+  }
+  return downloadsStore;
+}
 
 /**
  * Download chapter images, compile to PDF, and store in localforage.
@@ -22,6 +26,12 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
   if (!images || images.length === 0) throw new Error('No images to download.');
   if (!mangaInfo || !chapterData) throw new Error('Missing manga or chapter metadata.');
 
+  // Dynamically load heavy dependencies on-demand to improve initial bundle sizes and JS compilation times
+  const [ { default: jsPDF }, store ] = await Promise.all([
+    import('jspdf'),
+    getDownloadsStore()
+  ]);
+
   const idValue = chapterData.id || chapterData.chapter_id || chapterData._id;
   const chapterId = idValue ? idValue.toString() : `ch_${Date.now()}`;
 
@@ -34,7 +44,7 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
     const cRawUrl = mangaInfo.cover_image_url || mangaInfo.cover_url || mangaInfo.coverUrl || '';
     // Try to find a previously cached cover for this manga
     let cachedCover = null;
-    await downloadsStore.iterate((value, key) => {
+    await store.iterate((value, key) => {
       if (key.startsWith('chapter_') && value.mangaId === mangaId && value.coverUrl) {
         cachedCover = value.coverUrl;
         return false; // break
@@ -121,7 +131,7 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
     sizeBytes: pdfBlob.size,
   };
 
-  await downloadsStore.setItem(`chapter_${chapterId}`, downloadData);
+  await store.setItem(`chapter_${chapterId}`, downloadData);
 
   return downloadData;
 }
