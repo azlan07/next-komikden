@@ -16,6 +16,8 @@ const MangaGridSection = memo(({
   loading = false,
   error = null,
   searchQuery = '',
+  currentType = 'project',
+  onTypeChange,
   currentPage = 1,
   totalPage = 1,
   onMangaClick,
@@ -29,15 +31,50 @@ const MangaGridSection = memo(({
   return (
     <div className="bg-brutal-bg border-4 border-brutal-dark shadow-brutal mb-12">
       {/* Header */}
-      <div className="px-4 py-3 border-b-4 border-brutal-dark flex items-center justify-between bg-brutal-gray">
-        <div>
-          <h2 className="text-xl font-black text-brutal-dark uppercase tracking-tight">
-            {searchQuery ? 'SEARCH RESULTS' : 'ALL COMICS'}
-          </h2>
-          {allManga.length > 0 && (
-            <p className="text-sm font-bold text-brutal-dark font-mono">
-              {allManga.length} COMICS • PAGE {currentPage}/{totalPage}
-            </p>
+      <div className="px-4 py-3 border-b-4 border-brutal-dark flex flex-col sm:flex-row sm:items-center justify-between bg-brutal-gray gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-wrap">
+          <div>
+            <h2 className="text-xl font-black text-brutal-dark uppercase tracking-tight">
+              {searchQuery ? 'SEARCH RESULTS' : 'ALL COMICS'}
+            </h2>
+            {allManga.length > 0 && (
+              <p className="text-sm font-bold text-brutal-dark font-mono">
+                {allManga.length} COMICS • PAGE {currentPage}/{totalPage}
+              </p>
+            )}
+          </div>
+
+          {/* Type Filter Buttons */}
+          {!searchQuery && onTypeChange && (
+            <div className="flex border-2 border-brutal-dark shadow-brutal-sm">
+              <button
+                onClick={() => onTypeChange('project')}
+                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all border-r-2 border-brutal-dark ${currentType === 'project'
+                  ? 'bg-brutal-pink text-white'
+                  : 'bg-white text-brutal-dark hover:bg-gray-100'
+                  }`}
+              >
+                Project
+              </button>
+              <button
+                onClick={() => onTypeChange('mirror')}
+                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all border-r-2 border-brutal-dark ${currentType === 'mirror'
+                  ? 'bg-brutal-cyan text-brutal-dark'
+                  : 'bg-white text-brutal-dark hover:bg-gray-100'
+                  }`}
+              >
+                Mirror
+              </button>
+              <button
+                onClick={() => onTypeChange('komikcast')}
+                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all ${currentType === 'komikcast'
+                  ? 'bg-brutal-lime text-brutal-dark'
+                  : 'bg-white text-brutal-dark hover:bg-gray-100'
+                  }`}
+              >
+                KomikCast
+              </button>
+            </div>
           )}
         </div>
         {!loading && allManga.length > 0 && (

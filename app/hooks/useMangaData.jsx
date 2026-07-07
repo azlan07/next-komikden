@@ -84,6 +84,11 @@ export const useMangaData = () => {
 
   const handleTypeChange = useCallback(async (type) => {
     setCurrentType(type);
+    try {
+      localStorage.setItem('manga_filter_type', type);
+    } catch (e) {
+      console.warn('Failed to save filter type to localStorage:', e);
+    }
     setCurrentPage(1);
     setLoading(true);
     setError(null);
@@ -165,6 +170,11 @@ export const useMangaData = () => {
   const resetFilters = useCallback(async () => {
     setSearchQuery('');
     setCurrentType('project');
+    try {
+      localStorage.setItem('manga_filter_type', 'project');
+    } catch (e) {
+      console.warn('Failed to reset filter type in localStorage:', e);
+    }
     setCurrentPage(1);
     setLoading(true);
     setError(null);
@@ -252,8 +262,19 @@ export const useMangaData = () => {
       setError(null);
 
       try {
+        let initialType = 'project';
+        try {
+          const stored = localStorage.getItem('manga_filter_type');
+          if (stored) {
+            initialType = stored;
+            setCurrentType(stored);
+          }
+        } catch (e) {
+          console.warn('Failed to load filter type from localStorage:', e);
+        }
+
         const params = {
-          type: 'project',
+          type: initialType,
           page: 1,
           page_size: 24,
           is_update: true,

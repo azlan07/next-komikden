@@ -70,6 +70,7 @@ export default function Home() {
           error={error}
           searchQuery={searchQuery}
           currentType={currentType}
+          onTypeChange={handleTypeChange}
           currentPage={currentPage}
           totalPage={totalPage}
           onMangaClick={handleMangaClick}
