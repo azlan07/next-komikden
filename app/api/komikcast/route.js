@@ -1,5 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getCachedData, setCachedData } from '../../utils/redis';
+import axios from 'axios';
+import https from 'https';
+
+export const dynamic = 'force-dynamic';
+
+const agent = new https.Agent({
+  rejectUnauthorized: false
+});
 
 export async function GET(request) {
   try {
@@ -24,17 +32,20 @@ export async function GET(request) {
       });
     }
 
-    const response = await fetch(targetUrl, {
+    // Fetch from Komikcast API using axios with correct Referer/Origin and bypass SSL
+    const response = await axios.get(targetUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': 'https://v3.komikcast.fit/',
+        'Origin': 'https://v3.komikcast.fit',
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'en-US,en;q=0.9',
       },
+      httpsAgent: agent,
+      timeout: 15000,
     });
 
-    if (!response.ok) {
-      return NextResponse.json({ error: `Failed to fetch data: ${response.statusText}` }, { status: response.status });
-    }
-
-    const data = await response.json();
+    const data = response.data;
 
     const isChapterDetail = /\/chapters\/\d+(\.\d+)?$/.test(targetUrl);
     const ttl = isChapterDetail ? 86400 : 1800;
@@ -47,7 +58,19 @@ export async function GET(request) {
       },
     });
   } catch (error) {
-    console.error('KomikCast Proxy Error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    console.error('KomikCast Proxy Error detail:', {
+      message: error.message,
+      code: error.code,
+      responseStatus: error.response?.status,
+      responseStatusText: error.response?.statusText,
+      url: request.url
+    });
+    return NextResponse.json({ 
+      error: 'Failed to fetch data from KomikCast',
+      details: error.message,
+      status: error.response?.status || 500
+    }, { 
+      status: error.response?.status || 500 
+    });
   }
 }

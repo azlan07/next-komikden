@@ -44,36 +44,24 @@ const MangaGridSection = memo(({
             )}
           </div>
 
-          {/* Type Filter Buttons */}
+          {/* Type Filter Badge */}
           {!searchQuery && onTypeChange && (
             <div className="flex border-2 border-brutal-dark shadow-brutal-sm">
-              <button
-                onClick={() => onTypeChange('project')}
-                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all border-r-2 border-brutal-dark ${currentType === 'project'
-                  ? 'bg-brutal-pink text-white'
-                  : 'bg-white text-brutal-dark hover:bg-gray-100'
-                  }`}
-              >
-                Project
-              </button>
-              <button
-                onClick={() => onTypeChange('mirror')}
-                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all border-r-2 border-brutal-dark ${currentType === 'mirror'
-                  ? 'bg-brutal-cyan text-brutal-dark'
-                  : 'bg-white text-brutal-dark hover:bg-gray-100'
-                  }`}
-              >
-                Mirror
-              </button>
-              <button
-                onClick={() => onTypeChange('komikcast')}
-                className={`px-3 py-1.5 font-mono font-bold text-xs uppercase transition-all ${currentType === 'komikcast'
-                  ? 'bg-brutal-lime text-brutal-dark'
-                  : 'bg-white text-brutal-dark hover:bg-gray-100'
-                  }`}
-              >
-                KomikCast
-              </button>
+              {currentType === 'project' && (
+                <span className="px-3 py-1.5 font-mono font-bold text-xs uppercase bg-brutal-pink text-white">
+                  Project
+                </span>
+              )}
+              {currentType === 'mirror' && (
+                <span className="px-3 py-1.5 font-mono font-bold text-xs uppercase bg-brutal-cyan text-brutal-dark">
+                  Mirror
+                </span>
+              )}
+              {currentType === 'komikcast' && (
+                <span className="px-3 py-1.5 font-mono font-bold text-xs uppercase bg-brutal-lime text-brutal-dark">
+                  KomikCast
+                </span>
+              )}
             </div>
           )}
         </div>
