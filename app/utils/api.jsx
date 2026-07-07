@@ -101,12 +101,14 @@ export const getMangaList = async (params = {}) => {
   if (params.type === 'komikcast') {
     try {
       const page = params.page || 1;
-      let targetUrl = `https://be.komikcast.cc/series?take=24&page=${page}`;
+      const take = params.page_size || 30;
+      
+      // Construct parameters exactly matching the JSON data structure
+      let targetUrl = `https://be.komikcast.cc/series?preset=rilisan_terbaru&take=${take}&takeChapter=3&page=${page}`;
+      
       if (params.q) {
         const cleanQuery = decodeURIComponent(params.q);
         targetUrl += `&title=${encodeURIComponent(cleanQuery)}`;
-      } else {
-        targetUrl += `&preset=rilisan_terbaru`;
       }
 
       const response = await axios.get('/api/komikcast', {
@@ -121,14 +123,26 @@ export const getMangaList = async (params = {}) => {
         const rating = item.data?.rating;
         const totalChapters = item.data?.totalChapters;
 
+        // Parse latest chapter index and time from the chapters array (which is populated via takeChapter=3)
+        const latestChapter = item.chapters && item.chapters[0];
+        const latestChapterNumber = latestChapter
+          ? (typeof latestChapter.chapterIndex === 'number'
+              ? latestChapter.chapterIndex
+              : parseFloat(latestChapter.chapterIndex) || 0)
+          : (totalChapters ? parseFloat(totalChapters) || 0 : 0);
+
+        const latestChapterTime = latestChapter
+          ? latestChapter.updatedAt || latestChapter.createdAt
+          : (item.updatedAt || null);
+
         return {
           id: `komikcast-${slug}`,
           manga_id: `komikcast-${slug}`,
           title: item.data?.title || 'UNTITLED',
           cover_image_url: coverUrl ? `/api/proxy-image?url=${encodeURIComponent(coverUrl)}` : null,
           status: item.data?.status === 'ongoing' ? 1 : 2,
-          latest_chapter_number: totalChapters ? parseInt(totalChapters) || 0 : 0,
-          latest_chapter_time: item.updatedAt || null,
+          latest_chapter_number: latestChapterNumber,
+          latest_chapter_time: latestChapterTime,
           user_rate: rating ? String(rating) : null,
         };
       });
