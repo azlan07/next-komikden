@@ -103,7 +103,7 @@ export const getMangaList = async (params = {}) => {
       const page = params.page || 1;
       const take = params.page_size || 30;
       
-      // Construct parameters exactly matching the JSON data structure
+      // Build API URL matching be.komikcast.cc structure
       let targetUrl = `https://be.komikcast.cc/series?preset=rilisan_terbaru&take=${take}&takeChapter=3&page=${page}`;
       
       if (params.q) {
@@ -118,13 +118,14 @@ export const getMangaList = async (params = {}) => {
       const resData = response.data;
       
       const mappedData = (resData.data || []).map(item => {
-        const slug = item.data?.slug;
-        const coverUrl = item.data?.coverImage;
-        const rating = item.data?.rating;
-        const totalChapters = item.data?.totalChapters;
+        const seriesData = item.data || {};
+        const slug = seriesData.slug;
+        const coverUrl = seriesData.coverImage;
+        const rating = seriesData.rating;
+        const totalChapters = seriesData.totalChapters;
 
-        // Parse latest chapter index and time from the chapters array (which is populated via takeChapter=3)
-        const latestChapter = item.chapters && item.chapters[0];
+        // Latest chapter from the embedded chapters array (takeChapter=3 returns up to 3)
+        const latestChapter = item.chapters && item.chapters.length > 0 ? item.chapters[0] : null;
         const latestChapterNumber = latestChapter
           ? (typeof latestChapter.chapterIndex === 'number'
               ? latestChapter.chapterIndex
@@ -132,18 +133,19 @@ export const getMangaList = async (params = {}) => {
           : (totalChapters ? parseFloat(totalChapters) || 0 : 0);
 
         const latestChapterTime = latestChapter
-          ? latestChapter.updatedAt || latestChapter.createdAt
+          ? (latestChapter.updatedAt || latestChapter.createdAt)
           : (item.updatedAt || null);
 
         return {
           id: `komikcast-${slug}`,
           manga_id: `komikcast-${slug}`,
-          title: item.data?.title || 'UNTITLED',
+          title: seriesData.title || 'UNTITLED',
           cover_image_url: coverUrl ? `/api/proxy-image?url=${encodeURIComponent(coverUrl)}` : null,
-          status: item.data?.status === 'ongoing' ? 1 : 2,
+          status: seriesData.status === 'ongoing' ? 1 : 2,
           latest_chapter_number: latestChapterNumber,
           latest_chapter_time: latestChapterTime,
           user_rate: rating ? String(rating) : null,
+          format: seriesData.format || null,
         };
       });
 
@@ -201,28 +203,29 @@ export const getMangaDetail = async (mangaId) => {
         throw new Error('Manga not found');
       }
 
+      // API returns { status, message, data: { id, data: {...}, createdAt, updatedAt, dataMetadata, chapters } }
       const item = resData.data;
-      const data = item.data || {};
-      const coverUrl = data.coverImage;
+      const seriesData = item.data || {};
+      const coverUrl = seriesData.coverImage;
 
       const mappedDetail = {
         id: `komikcast-${slug}`,
         manga_id: `komikcast-${slug}`,
-        title: data.title || 'UNTITLED',
-        alternative_title: data.nativeTitle || null,
+        title: seriesData.title || 'UNTITLED',
+        alternative_title: seriesData.nativeTitle || null,
         cover_image_url: coverUrl ? `/api/proxy-image?url=${encodeURIComponent(coverUrl)}` : null,
-        status: data.status === 'ongoing' ? 1 : 2,
-        user_rate: data.rating ? String(data.rating) : null,
-        views: item.dataMetadata?.totalViewsComputed || 0,
-        author: data.author || null,
-        release_date: data.releaseDate || null,
-        latest_chapter_number: data.totalChapters ? parseInt(data.totalChapters) || 0 : 0,
+        status: seriesData.status === 'ongoing' ? 1 : 2,
+        user_rate: seriesData.rating ? String(seriesData.rating) : null,
+        views: item.dataMetadata?.totalViewsComputed || seriesData.totalViews || 0,
+        author: seriesData.author || null,
+        release_date: seriesData.releaseDate || null,
+        latest_chapter_number: seriesData.totalChapters ? parseInt(seriesData.totalChapters) || 0 : 0,
         updated_at: item.updatedAt || null,
-        description: data.synopsis || '',
+        description: seriesData.synopsis || '',
         taxonomy: {
-          Genre: data.genres?.map(g => ({ name: g.data?.name || g.name })) || [],
-          Format: data.format ? [{ name: data.format }] : [],
-          Type: data.type ? [{ name: data.type }] : []
+          Genre: seriesData.genres?.map(g => ({ name: g.data?.name || g.name })) || [],
+          Format: seriesData.format ? [{ name: seriesData.format }] : [],
+          Type: seriesData.type ? [{ name: seriesData.type }] : []
         }
       };
 
@@ -269,16 +272,21 @@ export const getChapterList = async (mangaId, params = {}) => {
       const resData = response.data;
       const list = resData.data || [];
       
+      // Map chapters using chapterIndex (the actual field from API)
+      // Each chapter: { id, data: { slug, title, images:[], ... }, createdAt, updatedAt, dataImages: {"0":"url",...}, seriesId, chapterIndex, isDraft }
       const mappedChapters = list.map(item => {
-        const chapterIdx = item.data?.index || 0;
+        const chapterIdx = item.chapterIndex ?? item.data?.index ?? 0;
         return {
           id: `komikcast-${slug}-${chapterIdx}`,
           chapter_id: `komikcast-${slug}-${chapterIdx}`,
-          chapter_number: chapterIdx,
+          chapter_number: typeof chapterIdx === 'number' ? chapterIdx : parseFloat(chapterIdx) || 0,
           title: item.data?.title || '',
           release_date: item.createdAt || null,
         };
       });
+
+      // Sort descending by chapter number (newest first)
+      mappedChapters.sort((a, b) => b.chapter_number - a.chapter_number);
 
       const page = params.page || 1;
       const pageSize = params.page_size || 24;
@@ -341,13 +349,20 @@ export const getChapterDetail = async (chapterId) => {
       }
 
       const item = resData.data;
-      const images = item.data?.images || [];
+      
+      // Images are in dataImages (object with numeric keys), NOT in data.images (always empty [])
+      // dataImages format: { "0": "https://cdn.../000.jpg", "1": "https://cdn.../001.jpg", ... }
+      const dataImages = item.dataImages || {};
+      const images = Object.keys(dataImages)
+        .sort((a, b) => parseInt(a) - parseInt(b))
+        .map(key => dataImages[key]);
 
       const mappedChapter = {
         id: chapterId,
         chapter_id: chapterId,
         chapter_number: parseFloat(chapterIndex) || 0,
         manga_id: `komikcast-${slug}`,
+        title: item.data?.title || null,
         images: images,
         is_komikcast: true
       };
