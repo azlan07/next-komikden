@@ -4,24 +4,42 @@ import axios from 'axios';
 import https from 'https';
 
 export const dynamic = 'force-dynamic';
-// Allow up to 30s on Vercel Pro, 10s on free plan (this tells Vercel the max we want)
 export const maxDuration = 30;
 
 const agent = new https.Agent({
   rejectUnauthorized: false
 });
 
-// Multiple CORS proxy fallbacks in case one is down or blocked
+// Cloudflare Worker proxy URL (set this in your .env / Vercel env vars)
+const CF_WORKER_URL = process.env.CF_WORKER_URL || '';
+
+// Fallback CORS proxies (most will fail due to Cloudflare blocking datacenter IPs)
 const CORS_PROXIES = [
   (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
   (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
   (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
 ];
 
-async function fetchViaProxy(targetUrl, proxies = CORS_PROXIES) {
+async function fetchViaCloudflareWorker(targetUrl) {
+  if (!CF_WORKER_URL) {
+    throw new Error('CF_WORKER_URL not configured');
+  }
+
+  const response = await axios.get(CF_WORKER_URL, {
+    params: { url: targetUrl },
+    timeout: 8000,
+    headers: {
+      'Accept': 'application/json, text/plain, */*',
+    }
+  });
+
+  return response.data;
+}
+
+async function fetchViaFallbackProxies(targetUrl) {
   let lastError = null;
 
-  for (const buildProxyUrl of proxies) {
+  for (const buildProxyUrl of CORS_PROXIES) {
     try {
       const proxyUrl = buildProxyUrl(targetUrl);
       const response = await axios.get(proxyUrl, {
@@ -76,26 +94,53 @@ export async function GET(request) {
     }
 
     let data;
-    try {
-      // 1. Try direct fetch first (works locally / on residential IPs)
-      // Reduced timeout to 5s to leave room for proxy fallback within Vercel's limit
-      const response = await axios.get(targetUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          'Referer': 'https://v3.komikcast.fit/',
-          'Origin': 'https://v3.komikcast.fit',
-          'Accept': 'application/json, text/plain, */*',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
-        httpsAgent: agent,
-        timeout: 5000,
-      });
-      data = response.data;
-    } catch (directError) {
-      console.warn('Direct fetch to Komikcast failed, trying fallback proxies:', directError.message);
-      
-      // 2. Try multiple CORS proxy fallbacks (cycles through them until one works)
-      data = await fetchViaProxy(targetUrl);
+
+    // Strategy order:
+    // 1. Cloudflare Worker (most reliable — CF won't block its own IPs)
+    // 2. Direct fetch (works on localhost / residential IPs)
+    // 3. Fallback CORS proxies (last resort, usually blocked too)
+
+    // --- 1. Cloudflare Worker ---
+    if (CF_WORKER_URL) {
+      try {
+        data = await fetchViaCloudflareWorker(targetUrl);
+      } catch (cfError) {
+        console.warn('Cloudflare Worker proxy failed:', cfError.message);
+      }
+    }
+
+    // --- 2. Direct fetch ---
+    if (!data) {
+      try {
+        const response = await axios.get(targetUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Referer': 'https://v3.komikcast.fit/',
+            'Origin': 'https://v3.komikcast.fit',
+            'Accept': 'application/json, text/plain, */*',
+            'Accept-Language': 'en-US,en;q=0.9',
+          },
+          httpsAgent: agent,
+          timeout: 5000,
+        });
+        data = response.data;
+      } catch (directError) {
+        console.warn('Direct fetch to Komikcast failed:', directError.message);
+      }
+    }
+
+    // --- 3. Fallback CORS proxies ---
+    if (!data) {
+      try {
+        data = await fetchViaFallbackProxies(targetUrl);
+      } catch (proxyError) {
+        console.warn('All fallback proxies failed:', proxyError.message);
+      }
+    }
+
+    // If nothing worked, throw
+    if (!data) {
+      throw new Error('All fetch strategies failed. Cloudflare is blocking datacenter IPs.');
     }
 
     const isChapterDetail = /\/chapters\/\d+(\.\d+)?$/.test(targetUrl);
