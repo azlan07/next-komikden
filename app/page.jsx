@@ -47,19 +47,23 @@ export default function Home() {
 
       <MobileBottomNav onSearchClick={() => setIsSearchModalOpen(true)} />
 
+      {/* TEMPORARILY HIDDEN - Hero Section
       {!searchQuery && (
         <div className="border-b-8 border-brutal-dark">
           <HeroSection />
         </div>
       )}
+      */}
 
       <main className="container mx-auto px-4 py-8 space-y-12 pb-24 md:pb-12">
+        {/* TEMPORARILY HIDDEN - Featured Comics Section
         <div className="hidden md:block">
           <div className="bg-brutal-cyan border-4 border-brutal-dark shadow-brutal p-4 mb-8">
              <h2 className="text-2xl font-black uppercase text-brutal-dark tracking-tighter">FEATURED COMICS</h2>
           </div>
           <TripleCarouselSection />
         </div>
+        */}
 
         <div className="bg-brutal-lime border-4 border-brutal-dark shadow-brutal p-4 mb-4">
            <h2 className="text-2xl font-black uppercase text-brutal-dark tracking-tighter">COMIC GRID</h2>

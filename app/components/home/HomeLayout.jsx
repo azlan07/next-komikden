@@ -34,16 +34,18 @@ const HomeLayout = ({ children, ...props }) => {
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav onSearchClick={handleOpenSearchModal} />
 
-      {/* Hero Section - Hidden when searching for better UX */}
+      {/* TEMPORARILY HIDDEN - Hero Section
       {!props.searchFilter?.searchQuery && (
         <HeroSection />
       )}
+      */}
 
       <main className="container mx-auto px-3 py-4 space-y-4 pb-24 md:pb-4">
-        {/* Triple Carousel - Hidden on mobile for cleaner experience */}
+        {/* TEMPORARILY HIDDEN - Triple Carousel / Featured Comics Section
         <div className="hidden md:block">
           <TripleCarouselSection />
         </div>
+        */}
 
         {/* Manga Grid */}
         <MangaGridSection {...props.mangaGrid} />

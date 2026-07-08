@@ -140,10 +140,12 @@ async function staleWhileRevalidate(request, cacheName) {
     const cachedResponse = await caches.match(request);
 
     const fetchPromise = fetch(request)
-        .then((networkResponse) => {
+        .then(async (networkResponse) => {
             if (networkResponse.ok) {
-                const cache = caches.open(cacheName);
-                cache.then((c) => c.put(request, networkResponse.clone()));
+                // Clone BEFORE the response body is consumed by the caller
+                const responseToCache = networkResponse.clone();
+                const cache = await caches.open(cacheName);
+                cache.put(request, responseToCache);
             }
             return networkResponse;
         })
