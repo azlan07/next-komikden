@@ -350,12 +350,16 @@ export const getChapterDetail = async (chapterId) => {
 
       const item = resData.data;
       
-      // Images are in dataImages (object with numeric keys), NOT in data.images (always empty [])
-      // dataImages format: { "0": "https://cdn.../000.jpg", "1": "https://cdn.../001.jpg", ... }
-      const dataImages = item.dataImages || {};
-      const images = Object.keys(dataImages)
-        .sort((a, b) => parseInt(a) - parseInt(b))
-        .map(key => dataImages[key]);
+      // Extract images: try item.data.images (array) first, fallback to item.dataImages (object)
+      let images = [];
+      if (item.data?.images && Array.isArray(item.data.images) && item.data.images.length > 0) {
+        images = item.data.images;
+      } else {
+        const dataImages = item.dataImages || {};
+        images = Object.keys(dataImages)
+          .sort((a, b) => parseInt(a) - parseInt(b))
+          .map(key => dataImages[key]);
+      }
 
       const mappedChapter = {
         id: chapterId,

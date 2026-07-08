@@ -27,7 +27,8 @@ export function useBookmarks() {
           setBookmarks([]);
           return;
         }
-        throw new Error(errorData.error || 'Failed to fetch bookmarks');
+        setError(errorData.error || 'Failed to fetch bookmarks');
+        return;
       }
 
       const data = await response.json();

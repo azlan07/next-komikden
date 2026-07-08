@@ -27,7 +27,7 @@ export default function ConfirmationModal({
 
   return (
     <div className="modal modal-open">
-      <div className="modal-box bg-gray-950 border border-purple-500/30 rounded-2xl shadow-2xl">
+      <div className="modal-box bg-gray-950 border border-brutal-dark rounded-2xl shadow-2xl">
         <div className="flex items-start gap-4">
           <div className="p-3 bg-red-500/10 rounded-full flex-shrink-0">
             <ExclamationTriangleIcon className="w-6 h-6 text-red-500" />

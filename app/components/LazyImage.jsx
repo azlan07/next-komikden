@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 
 const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = true, onDragStart, onContextMenu }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(index < 4);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -22,7 +22,7 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = tr
       },
       {
         threshold: 0.01, // Load lebih awal
-        rootMargin: '300px' // Preload 300px sebelum masuk viewport
+        rootMargin: '1500px' // Preload 1500px sebelum masuk viewport
       }
     );
 
@@ -60,10 +60,10 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = tr
   return (
     <div ref={imgRef} className="relative mb-1" data-chapter-page={index + 1}>
       {!isLoaded && !hasError && (
-        <div className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-900/50 animate-pulse flex items-center justify-center rounded-lg border border-purple-500/20">
-          <div className="text-purple-300/60 text-center">
+        <div className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-900/50 animate-pulse flex items-center justify-center rounded-lg border border-brutal-dark">
+          <div className="text-brutal-dark text-center">
             <div className="mb-2 text-sm sm:text-base">Loading page {index + 1}</div>
-            <div className="text-xs text-purple-400/40">Please wait...</div>
+            <div className="text-xs text-brutal-dark">Please wait...</div>
           </div>
         </div>
       )}
@@ -101,7 +101,7 @@ const LazyImage = ({ src, alt, index, onLoad, onError, className, draggable = tr
             } ${className || ''}`}
           onLoad={handleLoad}
           onError={handleError}
-          loading="lazy"
+          loading={index < 4 ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={index < 3 ? "high" : "auto"}
           draggable={draggable}

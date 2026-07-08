@@ -164,7 +164,7 @@ export default function Chapters() {
 
   if (loading && !chapterData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-brutal-cyan flex items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -172,7 +172,7 @@ export default function Chapters() {
 
   if (error && !chapterData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-purple-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-brutal-cyan flex items-center justify-center">
         <ErrorMessage
           message={error}
           onRetry={refetch}

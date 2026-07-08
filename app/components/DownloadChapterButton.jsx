@@ -49,11 +49,11 @@ export default function DownloadChapterButton({ mangaInfo, chapter }) {
     <button
       onClick={handleDownload}
       disabled={downloaded}
-      className={`p-2 rounded-xl transition-all flex items-center justify-center relative ${downloading ? '' : downloaded ? 'text-green-500/70 cursor-default opacity-80' : 'hover:bg-purple-500/20 text-gray-400 hover:text-purple-300'}`}
+      className={`p-2 rounded-xl transition-all flex items-center justify-center relative ${downloading ? '' : downloaded ? 'text-green-500/70 cursor-default opacity-80' : 'hover:bg-brutal-bg text-gray-400 hover:text-brutal-dark'}`}
       title={downloaded ? "Sudah diunduh" : "Unduh PDF"}
     >
       {downloading ? (
-        <div className="radial-progress text-purple-400" style={{"--value":downloadProgress, "--size": "1.2rem", "--thickness": "2px"}} role="progressbar">
+        <div className="radial-progress text-brutal-dark" style={{"--value":downloadProgress, "--size": "1.2rem", "--thickness": "2px"}} role="progressbar">
            <span className="text-[7px] font-semibold">{downloadProgress}%</span>
         </div>
       ) : success || downloaded ? (

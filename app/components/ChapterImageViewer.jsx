@@ -38,9 +38,9 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
         {[...Array(5)].map((_, index) => (
           <div
             key={index}
-            className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-900/50 animate-pulse flex items-center justify-center rounded-lg border border-purple-500/20"
+            className="w-full max-w-5xl mx-auto h-[500px] sm:h-[600px] bg-gray-900/50 animate-pulse flex items-center justify-center rounded-lg border border-brutal-dark"
           >
-            <div className="text-purple-300/60">Loading page {index + 1}...</div>
+            <div className="text-brutal-dark">Loading page {index + 1}...</div>
           </div>
         ))}
       </div>
@@ -55,7 +55,7 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <h3 className="text-xl font-bold mb-2">Gagal memuat chapter</h3>
-          <p className="text-purple-300/60">Terjadi kesalahan saat memuat gambar chapter</p>
+          <p className="text-brutal-dark">Terjadi kesalahan saat memuat gambar chapter</p>
         </div>
       </div>
     );
@@ -64,7 +64,7 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
   if (!chapterImages || chapterImages.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="text-purple-300/60">
+        <div className="text-brutal-dark">
           <p>Tidak ada gambar untuk ditampilkan</p>
         </div>
       </div>
@@ -88,11 +88,11 @@ const ChapterImageViewer = ({ chapterImages, loading, error }) => {
       ))}
 
       <div className="text-center py-6 sm:py-8">
-        <div className="bg-gradient-to-r from-purple-600/20 to-purple-500/20 border border-purple-500/30 rounded-lg p-4 max-w-md mx-auto">
-          <div className="text-purple-300 text-sm font-medium">
+        <div className="bg-brutal-lime border-2 border-brutal-dark shadow-brutal-sm border border-brutal-dark rounded-lg p-4 max-w-md mx-auto">
+          <div className="text-brutal-dark text-sm font-medium">
             End of Chapter
           </div>
-          <div className="text-purple-400/60 text-xs mt-1">
+          <div className="text-brutal-dark text-xs mt-1">
             {chapterImages.length} pages • {loadedImages.size} loaded
           </div>
         </div>
