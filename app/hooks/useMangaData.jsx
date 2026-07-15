@@ -33,7 +33,50 @@ export const useMangaData = () => {
     }
   }, []);
 
-  const handleSearch = useCallback(async (query) => {
+  const buildParams = useCallback((overrides = {}) => {
+    const params = {
+      type: overrides.type ?? currentType,
+      page: overrides.page ?? currentPage,
+      page_size: 24,
+      is_update: true,
+      sort: 'latest',
+      sort_order: 'desc'
+    };
+
+    const q = overrides.query ?? searchQuery;
+    if (q && q.trim().length >= 2) {
+      params.q = encodeURIComponent(q.trim());
+    }
+
+    return params;
+  }, [currentType, currentPage, searchQuery]);
+
+  const executeFetch = useCallback(async (params, signal) => {
+    setLoading(true);
+    setError(null);
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    abortControllerRef.current = new AbortController();
+
+    try {
+      const result = await fetchMangaData(params, abortControllerRef.current.signal);
+      if (result) {
+        setAllManga(result.data);
+        setTotalPage(result.totalPage);
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setError('Gagal mengambil data manga. Silakan coba lagi.');
+        setAllManga([]);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchMangaData]);
+
+  const handleSearch = useCallback((query) => {
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
@@ -41,46 +84,10 @@ export const useMangaData = () => {
     searchTimeoutRef.current = setTimeout(async () => {
       if (query.length >= 2 || query.length === 0) {
         setSearchQuery(query);
-        setCurrentPage(1);
-        setLoading(true);
-        setError(null);
-
-        if (abortControllerRef.current) {
-          abortControllerRef.current.abort();
-        }
-        abortControllerRef.current = new AbortController();
-
-        try {
-          const params = {
-            type: currentType,
-            page: 1,
-            page_size: 24,
-            is_update: true,
-            sort: 'latest',
-            sort_order: 'desc'
-          };
-
-          if (query.length >= 2) {
-            params.q = encodeURIComponent(query.trim());
-          }
-
-          const result = await fetchMangaData(params, abortControllerRef.current.signal);
-
-          if (result) {
-            setAllManga(result.data);
-            setTotalPage(result.totalPage);
-          }
-        } catch (err) {
-          if (err.name !== 'AbortError') {
-            setError('Failed to search manga. Please try again.');
-            setAllManga([]);
-          }
-        } finally {
-          setLoading(false);
-        }
+        await executeFetch(buildParams({ query, page: 1 }));
       }
     }, 500);
-  }, [currentType, fetchMangaData]);
+  }, [buildParams, executeFetch]);
 
   const handleTypeChange = useCallback(async (type) => {
     setCurrentType(type);
@@ -89,83 +96,13 @@ export const useMangaData = () => {
     } catch (e) {
       console.warn('Failed to save filter type to localStorage:', e);
     }
-    setCurrentPage(1);
-    setLoading(true);
-    setError(null);
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-
-    try {
-      const params = {
-        type: type,
-        page: 1,
-        page_size: 24,
-        is_update: true,
-        sort: 'latest',
-        sort_order: 'desc'
-      };
-
-      if (searchQuery && searchQuery.trim().length >= 2) {
-        params.q = encodeURIComponent(searchQuery.trim());
-      }
-
-      const result = await fetchMangaData(params, abortControllerRef.current.signal);
-
-      if (result) {
-        setAllManga(result.data);
-        setTotalPage(result.totalPage);
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError('Failed to change manga type. Please try again.');
-        setAllManga([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, fetchMangaData]);
+    await executeFetch(buildParams({ type, page: 1 }));
+  }, [buildParams, executeFetch]);
 
   const handlePageChange = useCallback(async (page) => {
     setCurrentPage(page);
-    setLoading(true);
-    setError(null);
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-
-    try {
-      const params = {
-        type: currentType,
-        page: page,
-        page_size: 24,
-        is_update: true,
-        sort: 'latest',
-        sort_order: 'desc'
-      };
-
-      if (searchQuery && searchQuery.trim().length >= 2) {
-        params.q = encodeURIComponent(searchQuery.trim());
-      }
-
-      const result = await fetchMangaData(params, abortControllerRef.current.signal);
-
-      if (result) {
-        setAllManga(result.data);
-        setTotalPage(result.totalPage);
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError('Failed to fetch manga data. Please try again.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, currentType, fetchMangaData]);
+    await executeFetch(buildParams({ page }));
+  }, [buildParams, executeFetch]);
 
   const resetFilters = useCallback(async () => {
     setSearchQuery('');
@@ -175,83 +112,17 @@ export const useMangaData = () => {
     } catch (e) {
       console.warn('Failed to reset filter type in localStorage:', e);
     }
-    setCurrentPage(1);
-    setLoading(true);
-    setError(null);
 
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-
-    try {
-      const params = {
-        type: 'project',
-        page: 1,
-        page_size: 24,
-        is_update: true,
-        sort: 'latest',
-        sort_order: 'desc'
-      };
-
-      const result = await fetchMangaData(params, abortControllerRef.current.signal);
-
-      if (result) {
-        setAllManga(result.data);
-        setTotalPage(result.totalPage);
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError('Failed to reset filters. Please try again.');
-        setAllManga([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchMangaData]);
+    await executeFetch(buildParams({ type: 'project', page: 1, query: '' }));
+  }, [buildParams, executeFetch]);
 
   const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-
-    try {
-      const params = {
-        type: currentType,
-        page: currentPage,
-        page_size: 24,
-        is_update: true,
-        sort: 'latest',
-        sort_order: 'desc'
-      };
-
-      if (searchQuery && searchQuery.trim().length >= 2) {
-        params.q = encodeURIComponent(searchQuery.trim());
-      }
-
-      const result = await fetchMangaData(params, abortControllerRef.current.signal);
-
-      if (result) {
-        setAllManga(result.data);
-        setTotalPage(result.totalPage);
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError('Failed to refetch data. Please try again.');
-        setAllManga([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [currentType, currentPage, searchQuery, fetchMangaData]);
+    await executeFetch(buildParams());
+  }, [buildParams, executeFetch]);
 
   useEffect(() => {
     const controller = new AbortController();

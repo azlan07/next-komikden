@@ -1,12 +1,7 @@
 import { NextResponse } from 'next/server';
 import axios from 'axios';
-import https from 'https';
 
 export const dynamic = 'force-dynamic';
-
-const agent = new https.Agent({
-  rejectUnauthorized: false
-});
 
 export async function GET(request) {
   try {
@@ -32,7 +27,6 @@ export async function GET(request) {
         'Accept-Language': 'en-US,en;q=0.9',
       },
       responseType: 'arraybuffer',
-      httpsAgent: agent,
       timeout: 20000, // 20s timeout
     });
 

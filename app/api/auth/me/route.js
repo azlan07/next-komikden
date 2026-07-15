@@ -34,7 +34,7 @@ export async function GET(request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365 * 10, // 10 tahun
+      maxAge: 60 * 60 * 24 * 7, // 7 hari (sliding window — setiap request /me perpanjang cookie)
       path: '/',
     });
 

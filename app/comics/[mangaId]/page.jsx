@@ -15,6 +15,7 @@ import ErrorMessage from '../../components/ErrorMessage.jsx';
 import DownloadChapterButton from '../../components/DownloadChapterButton.jsx';
 import BackButton from '../../components/BackButton.jsx';
 import ComicsPagination from '../../components/ComicsPagination.jsx';
+import DOMPurify from 'isomorphic-dompurify';
 
 export default function Comics() {
   const router = useRouter();
@@ -334,7 +335,7 @@ export default function Comics() {
                     <h3 className="text-2xl font-black text-brutal-lime mb-4 uppercase">SYNOPSIS</h3>
                     <div 
                       className="text-white font-mono font-bold leading-relaxed prose prose-sm max-w-none prose-invert"
-                      dangerouslySetInnerHTML={{ __html: mangaInfo.description }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(mangaInfo.description) }}
                     />
                   </div>
                 )}

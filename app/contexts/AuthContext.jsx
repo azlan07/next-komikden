@@ -118,7 +118,8 @@ export function AuthProvider({ children }) {
       // Hapus data sesi lokal (riwayat baca, dll)
       // IndexedDB (unduhan offline) dipertahankan agar tidak perlu unduh ulang
       if (typeof window !== 'undefined') {
-        localStorage.clear();
+        localStorage.removeItem('manga_filter_type');
+        localStorage.removeItem('readChapters_*');
       }
 
       setUser(null);

@@ -13,6 +13,7 @@ import {
   ChatBubbleOvalLeftIcon
 } from '@heroicons/react/24/outline';
 import LoadingSpinner from './LoadingSpinner.jsx';
+import DOMPurify from 'isomorphic-dompurify';
 
 /**
  * Comments Section Component dengan Load More Pattern sesuai dokumentasi
@@ -198,7 +199,7 @@ const CommentsSection = ({
                       </button>
                       {isSpoilerExpanded && (
                         <div className="mt-2 p-3 bg-white border-2 border-brutal-dark text-xs font-mono">
-                          <div dangerouslySetInnerHTML={{ __html: spoiler.content }} />
+                          <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(spoiler.content) }} />
                         </div>
                       )}
                     </div>

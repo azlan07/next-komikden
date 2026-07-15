@@ -2,12 +2,25 @@ import { NextResponse } from 'next/server';
 import prisma from '../../../utils/prisma';
 import { verifyPassword, generateToken } from '../../../utils/auth';
 import { sanitizeUsername } from '../../../utils/sanitize';
+import { rateLimit } from '../../../utils/rateLimit';
+
+const loginLimiter = rateLimit({ windowMs: 60000, max: 5 });
 
 export async function POST(request) {
   try {
     const body = await request.json();
     const username = sanitizeUsername(body.username || '');
     const password = body.password || '';
+
+    // Rate limiting — 5 attempts per minute per IP
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+    const limiterResult = loginLimiter(ip);
+    if (!limiterResult.success) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan. Coba lagi dalam ${limiterResult.retryAfter} detik.` },
+        { status: 429, headers: { 'Retry-After': String(limiterResult.retryAfter) } }
+      );
+    }
 
     // Validasi input
     if (!username || !password) {
@@ -79,7 +92,7 @@ export async function POST(request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365 * 10, // 10 tahun (login sekali, tidak perlu login ulang)
+      maxAge: 60 * 60 * 24 * 7, // 7 hari, sliding window via /api/auth/me
       path: '/',
     });
 

@@ -73,7 +73,10 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch('/api/admin/users/reset-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
           userId: selectedUser.id,
           newPassword: newPassword,
@@ -216,7 +219,7 @@ export default function AdminUsersPage() {
                 <div className="space-y-2 mb-8">
                   <label className="text-xl font-black text-brutal-dark uppercase">MASUKKAN PASSWORD BARU</label>
                   <input
-                    type="text"
+                    type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="MINIMAL 6 KARAKTER"

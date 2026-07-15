@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import prisma from '../../../utils/prisma';
 import { hashPassword, generateToken } from '../../../utils/auth';
 import { sanitizeUsername, sanitizeString } from '../../../utils/sanitize';
+import { rateLimit } from '../../../utils/rateLimit';
+
+const registerLimiter = rateLimit({ windowMs: 300000, max: 3 });
 
 export async function POST(request) {
   try {
@@ -10,6 +13,16 @@ export async function POST(request) {
     const nama = sanitizeString(body.nama || '');
     const password = body.password || '';
     const confirmPassword = body.confirmPassword || '';
+
+    // Rate limiting — 3 registrations per 5 minutes per IP
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+    const limiterResult = registerLimiter(ip);
+    if (!limiterResult.success) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan registrasi. Coba lagi dalam ${limiterResult.retryAfter} detik.` },
+        { status: 429, headers: { 'Retry-After': String(limiterResult.retryAfter) } }
+      );
+    }
 
     // Validasi input
     if (!username || !password || !nama || !confirmPassword) {

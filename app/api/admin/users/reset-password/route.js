@@ -4,6 +4,12 @@ import { getUserFromToken, hashPassword } from '../../../../utils/auth';
 
 export async function POST(request) {
   try {
+    // CSRF protection — custom header must be present (cannot be sent by cross-origin HTML forms)
+    const requestedWith = request.headers.get('x-requested-with');
+    if (requestedWith !== 'XMLHttpRequest') {
+      return NextResponse.json({ error: 'Request tidak valid' }, { status: 403 });
+    }
+
     const authUser = await getUserFromToken(request);
 
     // Verifikasi admin

@@ -1,14 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getCachedData, setCachedData } from '../../utils/redis';
 import axios from 'axios';
-import https from 'https';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
-
-const agent = new https.Agent({
-  rejectUnauthorized: false
-});
 
 // Cloudflare Worker proxy URL (set this in your .env / Vercel env vars)
 const CF_WORKER_URL = process.env.CF_WORKER_URL || '';
@@ -77,8 +72,8 @@ export async function GET(request) {
       return NextResponse.json({ error: 'URL parameter is required' }, { status: 400 });
     }
 
-    // Dynamic URL validation to support any TLD of be.komikcast.xxx
-    const isValidUrl = /^https:\/\/be\.komikcast\.[a-z]+(\/|$)/.test(targetUrl) || targetUrl.includes('komikcast');
+    // Strict URL validation — only allow be.komikcast.{TLD} (prevent SSRF)
+    const isValidUrl = /^https:\/\/be\.komikcast\.[a-z]+(\/|$)/.test(targetUrl);
     if (!isValidUrl) {
       return NextResponse.json({ error: 'Invalid target URL' }, { status: 400 });
     }
@@ -120,7 +115,6 @@ export async function GET(request) {
             'Accept': 'application/json, text/plain, */*',
             'Accept-Language': 'en-US,en;q=0.9',
           },
-          httpsAgent: agent,
           timeout: 5000,
         });
         data = response.data;
