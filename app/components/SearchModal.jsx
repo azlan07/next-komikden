@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { isLocalhost } from '../utils/isLocalhost';
+import { useIsLocalhost } from '../utils/isLocalhost';
 
 const SearchModal = ({
   isOpen,
@@ -16,6 +16,7 @@ const SearchModal = ({
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery || '');
   const [localCurrentType, setLocalCurrentType] = useState(currentType || 'project');
   const inputRef = useRef(null);
+  const isLocal = useIsLocalhost();
 
   useEffect(() => {
     setLocalSearchQuery(searchQuery || '');
@@ -112,7 +113,7 @@ const SearchModal = ({
             >
               MIRROR
             </button>
-            {isLocalhost() && (
+            {isLocal && (
               <button
                 onClick={() => handleTypeChange('komikcast')}
                 className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'komikcast'

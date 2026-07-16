@@ -8,7 +8,7 @@ import {
   BookmarkIcon,
   HomeIcon
 } from '@heroicons/react/24/outline';
-import { isLocalhost } from '../utils/isLocalhost';
+import { useIsLocalhost } from '../utils/isLocalhost';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -19,6 +19,7 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout, isAdmin } = useAuth();
+  const isLocal = useIsLocalhost();
 
   const handleTypeFilter = (type) => {
     if (onTypeChange) {
@@ -86,7 +87,7 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   >
                     Mirror
                   </button>
-                  {isLocalhost() && (
+                  {isLocal && (
                     <button
                       onClick={() => handleTypeFilter('komikcast')}
                       className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'komikcast'

@@ -1,11 +1,12 @@
 import { BookOpenIcon, GlobeAltIcon, SparklesIcon } from '@heroicons/react/24/outline';
-import { isLocalhost } from '../utils/isLocalhost';
+import { useIsLocalhost } from '../utils/isLocalhost';
 
 /**
  * FilterButtons component untuk filter type dengan Dark Purple Theme
- * Redesigned untuk UX yang lebih baik
  */
 const FilterButtons = ({ currentType, onTypeChange }) => {
+  const isLocal = useIsLocalhost();
+
   const filterTypes = [
     { 
       value: 'project', 
@@ -23,7 +24,7 @@ const FilterButtons = ({ currentType, onTypeChange }) => {
       count: 'Archive',
       color: 'from-brutal-lime to-brutal-cyan'
     },
-    ...(isLocalhost() ? [{
+    ...(isLocal ? [{
       value: 'komikcast', 
       label: 'KomikCast', 
       description: 'Content from KomikCast source (local only)',
