@@ -8,6 +8,7 @@ import {
   BookmarkIcon,
   HomeIcon
 } from '@heroicons/react/24/outline';
+import { isLocalhost } from '../utils/isLocalhost';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -85,15 +86,17 @@ const Navbar = memo(({ currentType, onTypeChange, onSearchClick }) => {
                   >
                     Mirror
                   </button>
-                  <button
-                    onClick={() => handleTypeFilter('komikcast')}
-                    className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'komikcast'
-                      ? 'bg-brutal-lime text-brutal-dark'
-                      : 'bg-white text-brutal-dark hover:bg-brutal-gray'
-                      }`}
-                  >
-                    KomikCast
-                  </button>
+                  {isLocalhost() && (
+                    <button
+                      onClick={() => handleTypeFilter('komikcast')}
+                      className={`px-4 py-2 font-mono font-bold text-sm uppercase transition-all ${currentType === 'komikcast'
+                        ? 'bg-brutal-lime text-brutal-dark'
+                        : 'bg-white text-brutal-dark hover:bg-brutal-gray'
+                        }`}
+                    >
+                      KomikCast
+                    </button>
+                  )}
                 </div>
               </>
             )}

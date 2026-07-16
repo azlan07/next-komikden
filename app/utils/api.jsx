@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isLocalhost } from './isLocalhost';
 
 const BASE_URL = 'https://api.shngm.io/v1';
 const COMMENT_BASE_URL = 'https://commento.shngm.io/api';
@@ -99,6 +100,9 @@ const fetchWithFallback = async (url, options = {}) => {
 
 export const getMangaList = async (params = {}) => {
   if (params.type === 'komikcast') {
+    if (!isLocalhost()) {
+      throw new Error('Komikcast hanya tersedia di mode offline/local');
+    }
     try {
       const page = params.page || 1;
       const take = params.page_size || 30;
@@ -190,6 +194,9 @@ export const getMangaList = async (params = {}) => {
 
 export const getMangaDetail = async (mangaId) => {
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
+    if (!isLocalhost()) {
+      throw new Error('Komikcast hanya tersedia di mode offline/local');
+    }
     try {
       const slug = mangaId.replace('komikcast-', '');
       const targetUrl = `https://be.komikcast.cc/series/${slug}?includeMeta=true`;
@@ -261,6 +268,9 @@ export const getMangaDetail = async (mangaId) => {
 
 export const getChapterList = async (mangaId, params = {}) => {
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
+    if (!isLocalhost()) {
+      throw new Error('Komikcast hanya tersedia di mode offline/local');
+    }
     try {
       const slug = mangaId.replace('komikcast-', '');
       const targetUrl = `https://be.komikcast.cc/series/${slug}/chapters`;
@@ -329,6 +339,9 @@ export const getChapterList = async (mangaId, params = {}) => {
 
 export const getChapterDetail = async (chapterId) => {
   if (typeof chapterId === 'string' && chapterId.startsWith('komikcast-')) {
+    if (!isLocalhost()) {
+      throw new Error('Komikcast hanya tersedia di mode offline/local');
+    }
     try {
       const match = chapterId.match(/^komikcast-(.+)-([^-]+)$/);
       if (!match) {

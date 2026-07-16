@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { isLocalhost } from '../utils/isLocalhost';
 
 const SearchModal = ({
   isOpen,
@@ -111,15 +112,17 @@ const SearchModal = ({
             >
               MIRROR
             </button>
-            <button
-              onClick={() => handleTypeChange('komikcast')}
-              className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'komikcast'
-                  ? 'bg-brutal-cyan text-brutal-dark translate-y-1 translate-x-1 shadow-none'
-                  : 'bg-white text-brutal-dark hover:bg-brutal-lime shadow-brutal-sm active:translate-y-1 active:translate-x-1 active:shadow-none'
-                }`}
-            >
-              KOMIKCAST
-            </button>
+            {isLocalhost() && (
+              <button
+                onClick={() => handleTypeChange('komikcast')}
+                className={`flex-1 py-3 text-lg font-black uppercase border-4 border-brutal-dark transition-all ${localCurrentType === 'komikcast'
+                    ? 'bg-brutal-cyan text-brutal-dark translate-y-1 translate-x-1 shadow-none'
+                    : 'bg-white text-brutal-dark hover:bg-brutal-lime shadow-brutal-sm active:translate-y-1 active:translate-x-1 active:shadow-none'
+                  }`}
+              >
+                KOMIKCAST
+              </button>
+            )}
           </div>
         </div>
 
