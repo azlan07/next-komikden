@@ -168,7 +168,7 @@ const LatestUpdateSection = memo(({
       </div>
     </section>
   );
-};
+});
 
 LatestUpdateSection.displayName = 'LatestUpdateSection';
 
