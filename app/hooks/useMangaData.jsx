@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getMangaList } from '../utils/api.jsx';
+import { getMangaList } from '../utils/api.js';
 
 export const useMangaData = () => {
   const [currentPage, setCurrentPage] = useState(1);

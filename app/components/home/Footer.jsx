@@ -1,6 +1,8 @@
 'use client';
 
-const Footer = () => {
+import { memo } from 'react';
+
+const Footer = memo(() => {
   return (
     <footer className="bg-brutal-dark">
       <div className="container mx-auto px-4 py-12">
@@ -24,5 +26,7 @@ const Footer = () => {
     </footer>
   );
 };
+
+Footer.displayName = 'Footer';
 
 export default Footer;

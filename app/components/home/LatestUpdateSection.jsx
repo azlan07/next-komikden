@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { FireIcon, ClockIcon } from '@heroicons/react/24/outline';
 import MangaCard from '../MangaCard.jsx';
 import LoadingSpinner from '../LoadingSpinner.jsx';
@@ -7,9 +8,8 @@ import ErrorMessage from '../ErrorMessage.jsx';
 
 /**
  * Latest Update Section Component with Dark Purple Theme
- * Menampilkan latest update dengan layout khusus: 5 vertical + 10 grid = 15 total
  */
-const LatestUpdateSection = ({
+const LatestUpdateSection = memo(({
   latestManga = [],
   loading = false,
   error = null,
@@ -169,5 +169,7 @@ const LatestUpdateSection = ({
     </section>
   );
 };
+
+LatestUpdateSection.displayName = 'LatestUpdateSection';
 
 export default LatestUpdateSection;

@@ -1,13 +1,9 @@
 'use client';
 
+import { memo } from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
-/**
- * Standard dynamic back button with consistent premium styling.
- * @param {Function} onClick - Custom back handler
- * @param {string} label - Text label (default: "Kembali")
- */
-export default function BackButton({ onClick, label = 'Kembali' }) {
+const BackButton = memo(({ onClick, label = 'Kembali' }) => {
   return (
     <button
       onClick={onClick}
@@ -17,4 +13,8 @@ export default function BackButton({ onClick, label = 'Kembali' }) {
       <span>{label}</span>
     </button>
   );
-}
+});
+
+BackButton.displayName = 'BackButton';
+
+export default BackButton;

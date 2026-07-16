@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getChapterDetail } from '../utils/api.jsx';
+import { getChapterDetail } from '../utils/api.js';
 import { downloadChapterToPDF } from '../utils/pdfDownloader.js';
 import { useDownloads } from '../hooks/useDownloads.jsx';
 import { useToast } from '../contexts/ToastContext';

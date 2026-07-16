@@ -4,6 +4,25 @@ import { isLocalhost } from './isLocalhost';
 const BASE_URL = 'https://api.shngm.io/v1';
 const COMMENT_BASE_URL = 'https://commento.shngm.io/api';
 
+/**
+ * Fetch komikcast — hanya bisa dari localhost (residential IP).
+ * Vercel/datacenter IPs diblokir Cloudflare.
+ */
+const fetchKomikcast = async (targetUrl) => {
+  if (!isLocalhost()) {
+    throw new Error('Komikcast hanya tersedia di mode offline/local');
+  }
+  const response = await axios.get(targetUrl, {
+    timeout: 10000,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      'Referer': 'https://v3.komikcast.fit/',
+      'Accept': 'application/json, text/plain, */*',
+    },
+  });
+  return response.data;
+};
+
 const apiClient = axios.create({
   baseURL: BASE_URL,
   timeout: 15000,
@@ -106,21 +125,16 @@ export const getMangaList = async (params = {}) => {
     try {
       const page = params.page || 1;
       const take = params.page_size || 30;
-      
-      // Build API URL matching be.komikcast.cc structure
+
       let targetUrl = `https://be.komikcast.cc/series?preset=rilisan_terbaru&take=${take}&takeChapter=3&page=${page}`;
-      
+
       if (params.q) {
         const cleanQuery = decodeURIComponent(params.q);
         targetUrl += `&title=${encodeURIComponent(cleanQuery)}`;
       }
 
-      const response = await axios.get('/api/komikcast', {
-        params: { url: targetUrl }
-      });
+      const resData = await fetchKomikcast(targetUrl);
 
-      const resData = response.data;
-      
       const mappedData = (resData.data || []).map(item => {
         const seriesData = item.data || {};
         const slug = seriesData.slug;
@@ -128,7 +142,6 @@ export const getMangaList = async (params = {}) => {
         const rating = seriesData.rating;
         const totalChapters = seriesData.totalChapters;
 
-        // Latest chapter from the embedded chapters array (takeChapter=3 returns up to 3)
         const latestChapter = item.chapters && item.chapters.length > 0 ? item.chapters[0] : null;
         const latestChapterNumber = latestChapter
           ? (typeof latestChapter.chapterIndex === 'number'
@@ -200,17 +213,12 @@ export const getMangaDetail = async (mangaId) => {
     try {
       const slug = mangaId.replace('komikcast-', '');
       const targetUrl = `https://be.komikcast.cc/series/${slug}?includeMeta=true`;
-      
-      const response = await axios.get('/api/komikcast', {
-        params: { url: targetUrl }
-      });
-      
-      const resData = response.data;
+
+      const resData = await fetchKomikcast(targetUrl);
       if (!resData || !resData.data) {
         throw new Error('Manga not found');
       }
 
-      // API returns { status, message, data: { id, data: {...}, createdAt, updatedAt, dataMetadata, chapters } }
       const item = resData.data;
       const seriesData = item.data || {};
       const coverUrl = seriesData.coverImage;
@@ -236,9 +244,7 @@ export const getMangaDetail = async (mangaId) => {
         }
       };
 
-      return {
-        data: mappedDetail
-      };
+      return { data: mappedDetail };
     } catch (error) {
       console.error('Error fetching KomikCast detail:', error);
       throw new Error('Gagal memuat detail komik dari KomikCast.');
@@ -274,16 +280,10 @@ export const getChapterList = async (mangaId, params = {}) => {
     try {
       const slug = mangaId.replace('komikcast-', '');
       const targetUrl = `https://be.komikcast.cc/series/${slug}/chapters`;
-      
-      const response = await axios.get('/api/komikcast', {
-        params: { url: targetUrl }
-      });
-      
-      const resData = response.data;
+
+      const resData = await fetchKomikcast(targetUrl);
       const list = resData.data || [];
-      
-      // Map chapters using chapterIndex (the actual field from API)
-      // Each chapter: { id, data: { slug, title, images:[], ... }, createdAt, updatedAt, dataImages: {"0":"url",...}, seriesId, chapterIndex, isDraft }
+
       const mappedChapters = list.map(item => {
         const chapterIdx = item.chapterIndex ?? item.data?.index ?? 0;
         return {
@@ -295,7 +295,6 @@ export const getChapterList = async (mangaId, params = {}) => {
         };
       });
 
-      // Sort descending by chapter number (newest first)
       mappedChapters.sort((a, b) => b.chapter_number - a.chapter_number);
 
       const page = params.page || 1;
@@ -343,7 +342,7 @@ export const getChapterDetail = async (chapterId) => {
       throw new Error('Komikcast hanya tersedia di mode offline/local');
     }
     try {
-      const match = chapterId.match(/^komikcast-(.+)-([^-]+)$/);
+      const match = chapterId.match(/^komikcast-(.+)-(\d+(?:\.\d+)?)$/);
       if (!match) {
         throw new Error('Format ID chapter tidak valid.');
       }
@@ -351,19 +350,14 @@ export const getChapterDetail = async (chapterId) => {
       const chapterIndex = match[2];
 
       const targetUrl = `https://be.komikcast.cc/series/${slug}/chapters/${chapterIndex}`;
-      
-      const response = await axios.get('/api/komikcast', {
-        params: { url: targetUrl }
-      });
-      
-      const resData = response.data;
+
+      const resData = await fetchKomikcast(targetUrl);
       if (!resData || !resData.data) {
         throw new Error('Chapter not found');
       }
 
       const item = resData.data;
-      
-      // Extract images: try item.data.images (array) first, fallback to item.dataImages (object)
+
       let images = [];
       if (item.data?.images && Array.isArray(item.data.images) && item.data.images.length > 0) {
         images = item.data.images;
@@ -384,9 +378,7 @@ export const getChapterDetail = async (chapterId) => {
         is_komikcast: true
       };
 
-      return {
-        data: mappedChapter
-      };
+      return { data: mappedChapter };
     } catch (error) {
       console.error('Error fetching KomikCast chapter detail:', error);
       throw new Error('Gagal memuat detail chapter dari KomikCast.');

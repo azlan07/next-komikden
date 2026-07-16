@@ -1,20 +1,23 @@
-import Redis from 'ioredis';
-
 let redis = null;
 
 if (process.env.REDIS_URL) {
   try {
+    const Redis = (await import('ioredis')).default;
     redis = new Redis(process.env.REDIS_URL, {
       maxRetriesPerRequest: 3,
       connectTimeout: 5000,
-      lazyConnect: true // Prevent blocking Next.js startup
+      lazyConnect: true
     });
     
     redis.on('error', (err) => {
-      console.warn('⚠️ Redis connection error:', err.message);
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Redis connection error:', err.message);
+      }
     });
   } catch (error) {
-    console.warn('⚠️ Failed to initialize Redis client:', error.message);
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('Failed to initialize Redis client:', error.message);
+    }
   }
 }
 

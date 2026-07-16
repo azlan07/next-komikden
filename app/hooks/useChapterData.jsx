@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getChapterDetail, getMangaDetail, getChapterList } from '../utils/api.jsx';
+import { getChapterDetail, getMangaDetail, getChapterList } from '../utils/api.js';
 
 export const useChapterData = (chapterId) => {
   const [mangaInfo, setMangaInfo] = useState(null);

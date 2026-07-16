@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, ArrowDownIcon, Bars3Icon, ArrowDownTrayIcon, DocumentCheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import Navbar from '../../components/Navbar.jsx';
 import { useChapterData } from '../../hooks/useChapterData.jsx';
@@ -11,13 +11,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import LoadingSpinner from '../../components/LoadingSpinner.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
-import ChapterImageViewer from '../../components/ChapterImageViewer.jsx';
-import TouchGestures from '../../components/TouchGestures.jsx';
-import CommentsSection from '../../components/CommentsSection.jsx';
-import MobileChapterReader from '../../components/MobileChapterReader.jsx';
 import BackButton from '../../components/BackButton.jsx';
 import { downloadChapterToPDF } from '../../utils/pdfDownloader.js';
 import { useDownloads } from '../../hooks/useDownloads.jsx';
+
+const CommentsSection = lazy(() => import('../../components/CommentsSection.jsx'));
+const MobileChapterReader = lazy(() => import('../../components/MobileChapterReader.jsx'));
+const ChapterImageViewer = lazy(() => import('../../components/ChapterImageViewer.jsx'));
+const TouchGestures = lazy(() => import('../../components/TouchGestures.jsx'));
 
 export default function Chapters() {
   const router = useRouter();
