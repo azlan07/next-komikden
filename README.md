@@ -38,7 +38,7 @@ Instalasi PWA memakai HTTPS. Untuk mencoba di komputer sendiri, Chromium juga me
 
 1. Buka workflow [Build Android APK](https://github.com/azlan07/new-komikden/actions/workflows/android.yml).
 2. Pilih run yang berhasil, unduh artefak **KomikDen-Android**, lalu ekstrak `KomikDen-debug.apk`.
-3. Pasang di perangkat Android yang mengizinkan instalasi dari sumber tersebut. Build debug memakai sertifikat pengujian dan paket `app.komikden.android`.
+3. Pasang di perangkat Android 7 atau lebih baru yang mengizinkan instalasi dari sumber tersebut. Build debug memakai sertifikat pengujian dan paket `app.komikden.android`.
 
 APK memakai Trusted Web Activity (TWA), yaitu antarmuka Android yang membuka domain KomikDen lewat browser yang mendukungnya. Tombol launcher dan penandatanganan APK berasal dari proyek Android. Katalog tetap tersambung ke domain produksi.
 
