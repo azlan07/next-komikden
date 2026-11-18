@@ -1,3 +1,5 @@
+import { chapterHref } from './catalog.mjs';
+
 let downloadsStore = null;
 
 async function getDownloadsStore() {
@@ -57,7 +59,7 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
     } else if (cRawUrl) {
       // First download for this manga → fetch and convert
       try {
-        const proxyCoverUrl = `/api/proxy-image?url=${encodeURIComponent(cRawUrl)}`;
+        const proxyCoverUrl = imageRequestUrl(cRawUrl);
         const cRes = await fetch(proxyCoverUrl);
         if (cRes.ok) {
           const cBlob = await cRes.blob();
@@ -88,30 +90,18 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
   for (let i = 0; i < images.length; i++) {
     if (onProgress) onProgress(Math.round((i / images.length) * 100));
 
-    try {
-      const url = images[i].url || images[i];
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(url)}`;
-      const response = await fetch(proxyUrl);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const url = images[i].url || images[i];
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Gambar halaman ${i + 1} gagal dimuat.`);
 
-      const blob = await response.blob();
-      const base64data = await blobToBase64(blob);
+    const base64data = await blobToBase64(await response.blob());
+    const img = await loadImage(base64data);
+    const scaledHeight = (img.height / img.width) * pageWidth;
 
-      const img = await loadImage(base64data);
-      const scaledHeight = (img.height / img.width) * pageWidth;
-
-      if (i === 0) {
-        pdf.deletePage(1);
-        pdf.addPage([pageWidth, scaledHeight], 'portrait');
-      } else {
-        pdf.addPage([pageWidth, scaledHeight], 'portrait');
-      }
-
-      pdf.addImage(base64data, 'JPEG', 0, 0, pageWidth, scaledHeight);
-      imagesBase64.push(base64data);
-    } catch (err) {
-      console.warn(`Skipping page ${i + 1}:`, err.message);
-    }
+    if (i === 0) pdf.deletePage(1);
+    pdf.addPage([pageWidth, scaledHeight], 'portrait');
+    pdf.addImage(base64data, 'JPEG', 0, 0, pageWidth, scaledHeight);
+    imagesBase64.push(base64data);
   }
 
   if (onProgress) onProgress(100);
@@ -122,7 +112,7 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
     id: chapterId,
     mangaId,
     mangaTitle: mangaInfo.title,
-    chapterTitle: chapterData.title || `Chapter ${chapterData.chapter_number}`,
+    chapterTitle: chapterData.chapter_title || chapterData.title || `Chapter ${chapterData.chapter_number}`,
     chapterNumber: chapterData.chapter_number,
     coverUrl,
     blob: pdfBlob,
@@ -132,11 +122,40 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
   };
 
   await store.setItem(`chapter_${chapterId}`, downloadData);
+  try {
+    await cacheOfflineReader(chapterId);
+  } catch {
+    // The PDF is already stored even if the browser cannot cache the reader shell.
+  }
 
   return downloadData;
 }
 
 // ── Private helpers ──────────────────────────────────────────────────────────
+
+async function cacheOfflineReader(chapterId) {
+  if (!('caches' in window)) return;
+  const cache = await caches.open('komikden-offline-readers-v1');
+  const paths = [chapterHref(chapterId, true)];
+  if (!(await cache.match('/downloads/'))) paths.push('/downloads/');
+
+  for (const path of paths) {
+    const url = new URL(path, window.location.origin);
+    const response = await fetch(url, { cache: 'reload', headers: { accept: 'text/html' } });
+    if (!response.ok) throw new Error('Reader offline gagal disiapkan.');
+
+    const html = new DOMParser().parseFromString(await response.clone().text(), 'text/html');
+    const resources = [...html.querySelectorAll('script[src], link[rel="stylesheet"][href], link[rel="preload"][as="script"][href]')]
+      .map(node => new URL(node.getAttribute('src') || node.getAttribute('href'), url))
+      .filter(asset => asset.origin === url.origin && asset.pathname.startsWith('/_next/static/'));
+    const uncached = [];
+    for (const resource of new Set(resources.map(asset => asset.href))) {
+      if (!(await cache.match(resource))) uncached.push(resource);
+    }
+    await cache.addAll(uncached);
+    await cache.put(url, response);
+  }
+}
 
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {

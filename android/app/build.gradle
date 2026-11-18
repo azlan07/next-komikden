@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+def launcherResources = layout.buildDirectory.dir('generated/launcherResources')
+android {
+    namespace 'app.komikden.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.komikden.android'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    sourceSets.main.res.srcDir(launcherResources)
+}
+
+def copyLauncherIcon = tasks.register('copyLauncherIcon', Copy) {
+    from '../../public/icons/icon-192x192.png'
+    into launcherResources.map { it.dir('mipmap-xxxhdpi') }
+    rename { 'ic_launcher.png' }
+}
+tasks.named('preBuild') { dependsOn copyLauncherIcon }
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
+}

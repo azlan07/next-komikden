@@ -1,18 +1,12 @@
-import { Inter } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "./contexts/AuthContext";
+import "./komikden.css";
 import { ToastProvider } from "./contexts/ToastContext";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
-import { Analytics } from "@vercel/analytics/next";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata = {
-  title: "KomikDen - Platform Komik Terbaik",
-  description: "Platform terbaik untuk membaca manga, manhwa, dan manhua online dengan koleksi lengkap",
+  title: "KomikDen · Katalog dan pembaca komik",
+  manifest: "/manifest.json",
+  description: "Cari, simpan, dan baca manga, manhwa, serta manhua dalam bahasa Indonesia.",
   keywords: "manga, manhwa, manhua, komik, baca online, gratis, indonesia",
   authors: [{ name: "KomikDen Team" }],
   appleWebApp: {
@@ -24,8 +18,8 @@ export const metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "KomikDen - Platform Komik Terbaik",
-    description: "Platform terbaik untuk membaca manga, manhwa, dan manhua online",
+    title: "KomikDen · Katalog dan pembaca komik",
+    description: "Katalog dan pembaca manga, manhwa, serta manhua.",
     type: "website",
     locale: "id_ID",
   },
@@ -44,8 +38,8 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: "#030712",
+  viewportFit: "cover",
+  themeColor: "#141310",
 };
 
 export default function RootLayout({ children }) {
@@ -53,22 +47,14 @@ export default function RootLayout({ children }) {
     <html lang="id" className="dark">
       <head>
         {/* Preconnect Origins to reduce TBT, LCP, and handshake delays */}
-        <link rel="preconnect" href="https://api.shngm.io" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://cdn.shngm.io" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://commento.shngm.io" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://api.shinigami.io" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.shinigami.gg" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://be.komikcast.cc" crossOrigin="anonymous" />
 
-        {/* Load manifest asynchronously using use-credentials to prevent critical request chaining blocking */}
-        <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
       </head>
-      <body className={`${inter.variable} font-sans antialiased bg-gray-950 text-white`}>
+      <body className="antialiased bg-gray-950 text-white">
         <ServiceWorkerRegistration />
-        <AuthProvider>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
-        </AuthProvider>
-        <Analytics />
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

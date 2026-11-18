@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# KomikDen
 
-## Getting Started
+Katalog dan pembaca manga, manhwa, dan manhua berbahasa Indonesia. Katalog Shinigami memuat 24 judul per batch dan mendukung pencarian, pengurutan, filter Project/Mirror, dan taksonomi. Detail seri, reader, pustaka lokal, dan ekspor PDF tersedia di antarmuka yang sama. KomikDen dibangun sebagai frontend statis yang membaca API publik pihak ketiga.
 
-First, run the development server:
+[KomikDen produksi](https://new-komikden.vercel.app/) · [Audit teknis](docs/AUDIT.md) · [Build APK Android](https://github.com/azlan07/new-komikden/actions/workflows/android.yml)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+## Menjalankan secara lokal
+
+Gunakan Node.js 22 atau 24 dan pnpm 10.
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai sumber opsional pada localhost selama endpoint mendukung akses browser. Komentar seri dan chapter dibuka di Shinigami karena endpoint komentar mereka membatasi akses dari origin KomikDen.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Pemeriksaan dan deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+pnpm lint
+pnpm test
+pnpm audit --prod
+pnpm build
+python3 -m http.server --directory out 3000
+```
 
-## Learn More
+Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker serta memetakan tautan lama ke halaman viewer. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
 
-To learn more about Next.js, take a look at the following resources:
+## PWA dan baca offline
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Dari Chrome Android, buka [KomikDen](https://new-komikden.vercel.app/) lalu pilih **Pasang aplikasi** jika tombol tampil. Opsi **Tambahkan ke layar utama** atau **Instal aplikasi** juga bisa tersedia di menu browser. Pada iOS, gunakan **Bagikan → Tambahkan ke Layar Utama** di Safari.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Instalasi PWA memakai HTTPS. Untuk mencoba di komputer sendiri, Chromium juga menerima `localhost`. Simpan chapter saat online dengan **Unduh PDF**, lalu buka **Unduhan** untuk membaca salinannya tanpa koneksi. Katalog dan ulasan mengambil data dari layanan sumber. Data unduhan disimpan pada perangkat dan dapat ikut terhapus saat data situs dibersihkan.
 
-## Deploy on Vercel
+## APK Android
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Buka workflow [Build Android APK](https://github.com/azlan07/new-komikden/actions/workflows/android.yml).
+2. Pilih run yang berhasil, unduh artefak **KomikDen-Android**, lalu ekstrak `KomikDen-debug.apk`.
+3. Pasang di perangkat Android yang mengizinkan instalasi dari sumber tersebut. Build debug memakai sertifikat pengujian dan paket `app.komikden.android`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+APK memakai Trusted Web Activity (TWA), yaitu antarmuka Android yang membuka domain KomikDen lewat browser yang mendukungnya. Tombol launcher dan penandatanganan APK berasal dari proyek Android. Katalog tetap tersambung ke domain produksi.
+
+Untuk fullscreen TWA, ambil SHA-256 sertifikat build dari `signature.txt` dalam artefak. Isi `ANDROID_SHA256_FINGERPRINTS` pada deployment dengan fingerprint format `AA:BB:…` (lihat `assetlinks.json` dalam artefak), lalu deploy ulang. Periksa [Digital Asset Links](https://new-komikden.vercel.app/.well-known/assetlinks.json) dan pastikan paket serta fingerprint cocok. Tanpa asosiasi tersebut, APK membuka tampilan Custom Tab dengan toolbar browser. Gunakan keystore rilis yang sama untuk distribusi dan pembaruan Android jangka panjang. Simpan keystore serta sandinya di luar Git.
+
+Untuk build lokal Android, siapkan JDK 17, Gradle 8.13, Android SDK 36 dan Build Tools 36.0.0, lalu jalankan `gradle -p android assembleDebug`. Hasilnya ada di `android/app/build/outputs/apk/debug/app-debug.apk`.

@@ -1,66 +1,39 @@
+'use client';
+
 import { useState } from 'react';
-import { getChapterDetail } from '../utils/api.js';
-import { downloadChapterToPDF } from '../utils/pdfDownloader.js';
-import { useDownloads } from '../hooks/useDownloads.jsx';
-import { useToast } from '../contexts/ToastContext';
 import { ArrowDownTrayIcon, DocumentCheckIcon } from '@heroicons/react/24/outline';
+import { getChapterDetail } from '../utils/api.js';
+import { chapterIdOf, chapterImagesOf } from '../utils/catalog.mjs';
+import { downloadChapterToPDF } from '../utils/pdfDownloader.js';
+import { useToast } from '../contexts/ToastContext';
 
-export default function DownloadChapterButton({ mangaInfo, chapter }) {
-  const [downloading, setDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [success, setSuccess] = useState(false);
-
-  const { isDownloaded, markAsDownloaded } = useDownloads();
+export default function DownloadChapterButton({ mangaInfo, chapter, images, downloads }) {
+  const [progress, setProgress] = useState(null);
   const { showToast } = useToast();
-  const chapterId = chapter?.chapter_id || chapter?.id;
-  const downloaded = isDownloaded(chapterId);
+  const id = chapterIdOf(chapter);
+  const downloaded = downloads.isDownloaded(id);
+  const label = downloaded ? 'Sudah diunduh' : 'Unduh PDF';
+  const Icon = downloaded ? DocumentCheckIcon : ArrowDownTrayIcon;
 
-  const handleDownload = async (e) => {
-    e.stopPropagation(); // prevent triggering chapter navigation
-    if (downloading || success || downloaded) return;
-
+  async function handleDownload() {
+    if (progress != null || downloaded) return;
+    setProgress(0);
     try {
-      setDownloading(true);
-      const res = await getChapterDetail(chapterId);
-      const data = res?.data;
-      
-      let images;
-      if (data?.is_komikcast && Array.isArray(data.images)) {
-        images = data.images.map(url => `/api/proxy-image?url=${encodeURIComponent(url)}`);
-      } else {
-        if (!data || !data.chapter?.data) throw new Error("Invalid chapter data");
-        images = data.chapter.data.map(filename => `${data.base_url}${data.chapter.path}${filename}`);
-      }
-      
-      await downloadChapterToPDF(mangaInfo, data, images, (p) => setDownloadProgress(p));
-      markAsDownloaded(chapterId);
-      setSuccess(true);
-      showToast("CHAPTER BERHASIL DIUNDUH!", "success");
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      showToast("Gagal mengunduh chapter.", "error");
+      const data = images ? chapter : (await getChapterDetail(id)).data;
+      await downloadChapterToPDF(mangaInfo, data, images || chapterImagesOf(data), setProgress);
+      downloads.markAsDownloaded(id);
+      showToast('Chapter tersimpan di Unduhan.', 'success');
+    } catch {
+      showToast('Chapter gagal diunduh.', 'error');
     } finally {
-      setDownloading(false);
-      setDownloadProgress(0);
+      setProgress(null);
     }
-  };
+  }
 
   return (
-    <button
-      onClick={handleDownload}
-      disabled={downloaded}
-      className={`p-2 rounded-xl transition-all flex items-center justify-center relative ${downloading ? '' : downloaded ? 'text-green-500/70 cursor-default opacity-80' : 'hover:bg-brutal-bg text-gray-400 hover:text-brutal-dark'}`}
-      title={downloaded ? "Sudah diunduh" : "Unduh PDF"}
-    >
-      {downloading ? (
-        <div className="radial-progress text-brutal-dark" style={{"--value":downloadProgress, "--size": "1.2rem", "--thickness": "2px"}} role="progressbar">
-           <span className="text-[7px] font-semibold">{downloadProgress}%</span>
-        </div>
-      ) : success || downloaded ? (
-        <DocumentCheckIcon className="w-5 h-5" />
-      ) : (
-        <ArrowDownTrayIcon className="w-5 h-5" />
-      )}
+    <button type="button" className="kd-button kd-icon" title={label} aria-label={`${label} Chapter ${chapter.chapter_number}`}
+      disabled={downloaded || progress != null} aria-busy={progress != null} onClick={handleDownload}>
+      {progress != null ? <small>{progress}%</small> : <Icon aria-hidden="true" />}
     </button>
   );
 }

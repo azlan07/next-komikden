@@ -1,123 +1,34 @@
-import axios from 'axios';
 import { isLocalhost } from './isLocalhost';
 
-const BASE_URL = 'https://api.shngm.io/v1';
-const COMMENT_BASE_URL = 'https://commento.shngm.io/api';
+const BASE_URL = 'https://api.shinigami.io/v1';
 
 /**
  * Fetch komikcast — hanya bisa dari localhost (residential IP).
  * Vercel/datacenter IPs diblokir Cloudflare.
  */
-const fetchKomikcast = async (targetUrl) => {
-  if (!isLocalhost()) {
-    throw new Error('Komikcast hanya tersedia di mode offline/local');
-  }
-  const response = await axios.get(targetUrl, {
-    timeout: 10000,
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      'Referer': 'https://v3.komikcast.fit/',
-      'Accept': 'application/json, text/plain, */*',
-    },
-  });
-  return response.data;
+function requestSignal(signal) {
+  const timeout = AbortSignal.timeout(12000);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+const fetchKomikcast = async (targetUrl, signal) => {
+  if (!isLocalhost()) throw new Error('Komikcast hanya tersedia di mode lokal.');
+  const response = await fetch(targetUrl, { signal: requestSignal(signal) });
+  if (!response.ok) throw new Error('Sumber KomikCast gagal mengirim data.');
+  return response.json();
 };
 
-const apiClient = axios.create({
-  baseURL: BASE_URL,
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
-  validateStatus: (status) => status < 500,
-  maxRedirects: 5,
-});
+async function getData(path, params, signal) {
+  const url = new URL(BASE_URL + path);
+  if (params) url.search = new URLSearchParams(params).toString();
+  const response = await fetch(url, { signal: requestSignal(signal) });
+  if (!response.ok) throw new Error('Sumber komik gagal mengirim data.');
+  const data = await response.json();
+  if (data?.retcode !== 0) throw new Error('Sumber komik gagal mengirim data.');
+  return data;
+}
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.code === 'ECONNABORTED') {
-      error.message = 'Request timeout. Please check your connection.';
-    } else if (error.code === 'ERR_NETWORK') {
-      error.message = 'Network error. Please check your internet connection.';
-    } else if (error.response?.status >= 500) {
-      error.message = 'Server error. Please try again later.';
-    }
-    return Promise.reject(error);
-  }
-);
-
-const commentClient = axios.create({
-  baseURL: COMMENT_BASE_URL,
-  timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
-  validateStatus: (status) => status < 500,
-  maxRedirects: 3,
-});
-
-const retryRequest = async (requestFn, maxRetries = 2, delay = 1000) => {
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      return await requestFn();
-    } catch (error) {
-      if (attempt === maxRetries) {
-        throw error;
-      }
-
-      const shouldRetry =
-        error.code === 'ECONNABORTED' ||
-        error.code === 'ERR_NETWORK' ||
-        error.code === 'NETWORK_ERROR' ||
-        error.message.includes('timeout') ||
-        error.message.includes('Network Error') ||
-        error.response?.status >= 500;
-
-      if (shouldRetry) {
-        await new Promise(resolve => setTimeout(resolve, delay * attempt));
-        continue;
-      }
-
-      throw error;
-    }
-  }
-};
-
-const fetchWithFallback = async (url, options = {}) => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        ...options.headers
-      },
-      ...options
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    clearTimeout(timeoutId);
-    if (error.name === 'AbortError') {
-      throw new Error('Request timeout. Please check your connection.');
-    }
-    throw error;
-  }
-};
-
-export const getMangaList = async (params = {}) => {
+export const getMangaList = async (params = {}, signal) => {
   if (params.type === 'komikcast') {
     if (!isLocalhost()) {
       throw new Error('Komikcast hanya tersedia di mode offline/local');
@@ -129,11 +40,10 @@ export const getMangaList = async (params = {}) => {
       let targetUrl = `https://be.komikcast.cc/series?preset=rilisan_terbaru&take=${take}&takeChapter=3&page=${page}`;
 
       if (params.q) {
-        const cleanQuery = decodeURIComponent(params.q);
-        targetUrl += `&title=${encodeURIComponent(cleanQuery)}`;
+        targetUrl += `&title=${encodeURIComponent(params.q)}`;
       }
 
-      const resData = await fetchKomikcast(targetUrl);
+      const resData = await fetchKomikcast(targetUrl, signal);
 
       const mappedData = (resData.data || []).map(item => {
         const seriesData = item.data || {};
@@ -157,7 +67,7 @@ export const getMangaList = async (params = {}) => {
           id: `komikcast-${slug}`,
           manga_id: `komikcast-${slug}`,
           title: seriesData.title || 'UNTITLED',
-          cover_image_url: coverUrl ? `/api/proxy-image?url=${encodeURIComponent(coverUrl)}` : null,
+          cover_image_url: coverUrl || null,
           status: seriesData.status === 'ongoing' ? 1 : 2,
           latest_chapter_number: latestChapterNumber,
           latest_chapter_time: latestChapterTime,
@@ -180,41 +90,19 @@ export const getMangaList = async (params = {}) => {
     }
   }
 
-  try {
-    return await retryRequest(
-      () => apiClient.get('/manga/list', { params })
-    ).then(response => response.data);
-  } catch (error) {
-    try {
-      const queryString = new URLSearchParams(params).toString();
-      const url = `${BASE_URL}/manga/list${queryString ? `?${queryString}` : ''}`;
-
-      const fallbackData = await fetchWithFallback(url);
-      return fallbackData;
-    } catch (fallbackError) {
-      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-        throw new Error('Request timeout. Please check your connection and try again.');
-      } else if (error.code === 'ERR_NETWORK' || error.message.includes('Network Error')) {
-        throw new Error('Network error. Please check your internet connection.');
-      } else if (error.response?.status >= 500) {
-        throw new Error('Server is temporarily unavailable. Please try again later.');
-      }
-
-      throw new Error('Unable to connect to server. Please try again later.');
-    }
-  }
+  return getData('/manga/list', params, signal);
 };
 
-export const getMangaDetail = async (mangaId) => {
+export const getMangaDetail = async (mangaId, signal) => {
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
     if (!isLocalhost()) {
       throw new Error('Komikcast hanya tersedia di mode offline/local');
     }
     try {
-      const slug = mangaId.replace('komikcast-', '');
+      const slug = encodeURIComponent(mangaId.slice(10));
       const targetUrl = `https://be.komikcast.cc/series/${slug}?includeMeta=true`;
 
-      const resData = await fetchKomikcast(targetUrl);
+      const resData = await fetchKomikcast(targetUrl, signal);
       if (!resData || !resData.data) {
         throw new Error('Manga not found');
       }
@@ -228,7 +116,7 @@ export const getMangaDetail = async (mangaId) => {
         manga_id: `komikcast-${slug}`,
         title: seriesData.title || 'UNTITLED',
         alternative_title: seriesData.nativeTitle || null,
-        cover_image_url: coverUrl ? `/api/proxy-image?url=${encodeURIComponent(coverUrl)}` : null,
+        cover_image_url: coverUrl || null,
         status: seriesData.status === 'ongoing' ? 1 : 2,
         user_rate: seriesData.rating ? String(seriesData.rating) : null,
         views: item.dataMetadata?.totalViewsComputed || seriesData.totalViews || 0,
@@ -251,37 +139,19 @@ export const getMangaDetail = async (mangaId) => {
     }
   }
 
-  try {
-    return await retryRequest(
-      () => apiClient.get(`/manga/detail/${mangaId}`)
-    ).then(response => response.data);
-  } catch (error) {
-    try {
-      const url = `${BASE_URL}/manga/detail/${mangaId}`;
-      const fallbackData = await fetchWithFallback(url);
-      return fallbackData;
-    } catch (fallbackError) {
-      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-        throw new Error('Request timeout. Please check your connection and try again.');
-      } else if (error.response?.status === 404) {
-        throw new Error('Manga not found.');
-      }
-
-      throw new Error('Unable to load manga details. Please try again later.');
-    }
-  }
+  return getData(`/manga/detail/${encodeURIComponent(mangaId)}`, undefined, signal);
 };
 
-export const getChapterList = async (mangaId, params = {}) => {
+export const getChapterList = async (mangaId, params = {}, signal) => {
   if (typeof mangaId === 'string' && mangaId.startsWith('komikcast-')) {
     if (!isLocalhost()) {
       throw new Error('Komikcast hanya tersedia di mode offline/local');
     }
     try {
-      const slug = mangaId.replace('komikcast-', '');
+      const slug = encodeURIComponent(mangaId.slice(10));
       const targetUrl = `https://be.komikcast.cc/series/${slug}/chapters`;
 
-      const resData = await fetchKomikcast(targetUrl);
+      const resData = await fetchKomikcast(targetUrl, signal);
       const list = resData.data || [];
 
       const mappedChapters = list.map(item => {
@@ -295,7 +165,8 @@ export const getChapterList = async (mangaId, params = {}) => {
         };
       });
 
-      mappedChapters.sort((a, b) => b.chapter_number - a.chapter_number);
+      const direction = params.sort_order === 'asc' ? 1 : -1;
+      mappedChapters.sort((a, b) => direction * (a.chapter_number - b.chapter_number));
 
       const page = params.page || 1;
       const pageSize = params.page_size || 24;
@@ -316,27 +187,10 @@ export const getChapterList = async (mangaId, params = {}) => {
     }
   }
 
-  try {
-    return await retryRequest(
-      () => apiClient.get(`/chapter/${mangaId}/list`, { params })
-    ).then(response => response.data);
-  } catch (error) {
-    try {
-      const queryString = new URLSearchParams(params).toString();
-      const url = `${BASE_URL}/chapter/${mangaId}/list${queryString ? `?${queryString}` : ''}`;
-      const fallbackData = await fetchWithFallback(url);
-      return fallbackData;
-    } catch (fallbackError) {
-      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-        throw new Error('Request timeout. Please check your connection and try again.');
-      }
-
-      throw new Error('Unable to load chapters. Please try again later.');
-    }
-  }
+  return getData(`/chapter/${encodeURIComponent(mangaId)}/list`, params, signal);
 };
 
-export const getChapterDetail = async (chapterId) => {
+export const getChapterDetail = async (chapterId, signal) => {
   if (typeof chapterId === 'string' && chapterId.startsWith('komikcast-')) {
     if (!isLocalhost()) {
       throw new Error('Komikcast hanya tersedia di mode offline/local');
@@ -346,12 +200,12 @@ export const getChapterDetail = async (chapterId) => {
       if (!match) {
         throw new Error('Format ID chapter tidak valid.');
       }
-      const slug = match[1];
+      const slug = encodeURIComponent(match[1]);
       const chapterIndex = match[2];
 
       const targetUrl = `https://be.komikcast.cc/series/${slug}/chapters/${chapterIndex}`;
 
-      const resData = await fetchKomikcast(targetUrl);
+      const resData = await fetchKomikcast(targetUrl, signal);
       if (!resData || !resData.data) {
         throw new Error('Chapter not found');
       }
@@ -385,48 +239,15 @@ export const getChapterDetail = async (chapterId) => {
     }
   }
 
-  try {
-    return await retryRequest(
-      () => apiClient.get(`/chapter/detail/${chapterId}`)
-    ).then(response => response.data);
-  } catch (error) {
-    try {
-      const url = `${BASE_URL}/chapter/detail/${chapterId}`;
-      const fallbackData = await fetchWithFallback(url);
-      return fallbackData;
-    } catch (fallbackError) {
-      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-        throw new Error('Request timeout. Please check your connection and try again.');
-      } else if (error.response?.status === 404) {
-        throw new Error('Chapter not found.');
-      }
-
-      throw new Error('Unable to load chapter. Please try again later.');
-    }
-  }
+  return getData(`/chapter/detail/${encodeURIComponent(chapterId)}`, undefined, signal);
 };
 
-export const getComments = async (chapterId, params = {}) => {
-  try {
-    const defaultParams = {
-      path: `chapter/${chapterId}`,
-      pageSize: params.pageSize || 10,
-      page: params.page || 1,
-      lang: params.lang || 'en',
-      sortBy: params.sortBy || 'like_desc',
-      ...params
-    };
-
-    return await retryRequest(
-      () => commentClient.get('/comment', { params: defaultParams }),
-      2
-    ).then(response => response.data);
-  } catch (error) {
-    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-      throw new Error('Comments could not be loaded due to network timeout.');
-    }
-    throw error;
-  }
-};
-
-export { apiClient, commentClient };
+export const getTaxonomy = (type, signal) => getData('/taxonomy/list', { type }, signal);
+export const getSimilarManga = (id, signal) => getData(`/manga/${encodeURIComponent(id)}/similar`, undefined, signal);
+export const getReviews = (id, signal) => getData('/posts', { manga_id: id, kind: 'review', limit: 20 }, signal);
+export const addChapterView = (mangaId, chapterId) => fetch(`${BASE_URL}/chapter/add-view`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ manga_id: mangaId, chapter_id: chapterId }),
+  signal: requestSignal(),
+});

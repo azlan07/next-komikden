@@ -1,117 +1,97 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { getMangaDetail, getChapterList } from '../utils/api.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getChapterList, getMangaDetail } from '../utils/api.js';
+import { appendUnique, chapterIdOf } from '../utils/catalog.mjs';
+import { isKomikcast } from '../utils/comicDisplay.js';
 
-export const useComicsData = (mangaId) => {
-  const [mangaInfo, setMangaInfo] = useState(null);
-  const [chapters, setChapters] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPage, setTotalPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+const pending = { chapters: [], loading: true, error: null, next: null, hasMore: false };
 
-  const abortControllerRef = useRef(null);
-
-  const fetchData = useCallback(async (page = 1) => {
-    if (!mangaId) return;
-
-    // Cancel previous request
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-
-    setLoading(true);
-    setError(null);
-    setChapters([]);
-
-    try {
-      // Fetch manga info first
-      const mangaResponse = await getMangaDetail(mangaId);
-
-      if (abortControllerRef.current?.signal.aborted) return;
-
-      if (mangaResponse && mangaResponse.data) {
-        setMangaInfo(mangaResponse.data);
-      }
-
-      // Then fetch chapters with pagination
-      const chapterResponse = await getChapterList(mangaId, {
-        page,
-        page_size: 24,
-        sort_by: 'chapter_number',
-        sort_order: 'desc'
-      });
-
-      if (abortControllerRef.current?.signal.aborted) return;
-
-      if (chapterResponse && chapterResponse.data) {
-        setCurrentPage(chapterResponse.meta?.page || page);
-        setTotalPage(chapterResponse.meta?.total_page || 1);
-        setChapters(chapterResponse.data);
-      } else {
-        setChapters([]);
-        setCurrentPage(1);
-        setTotalPage(1);
-      }
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-
-      let errorMessage = 'Failed to fetch manga data';
-
-      if (err.message?.includes('timeout') || err.code === 'ECONNABORTED') {
-        errorMessage = 'Connection timeout. Please check your internet connection and try again.';
-      } else if (err.message?.includes('Network Error') || err.code === 'ERR_NETWORK') {
-        errorMessage = 'Network error. Please check your internet connection.';
-      } else if (err.response?.status === 404) {
-        errorMessage = 'Manga not found. It may have been removed or is temporarily unavailable.';
-      } else if (err.response?.status >= 500) {
-        errorMessage = 'Server error. Please try again later.';
-      } else if (err.message) {
-        errorMessage = err.message;
-      }
-
-      setError(errorMessage);
-      setMangaInfo(null);
-      setChapters([]);
-      setCurrentPage(1);
-      setTotalPage(1);
-    } finally {
-      setLoading(false);
-    }
-  }, [mangaId]);
-
-  const handlePageChange = useCallback((page) => {
-    fetchData(page);
-  }, [fetchData]);
-
-  const refetch = useCallback(() => {
-    fetchData(currentPage);
-  }, [fetchData, currentPage]);
+export default function useComicsData(mangaId, sortOrder) {
+  const [details, setDetails] = useState(null);
+  const [version, setVersion] = useState(0);
+  const [state, setState] = useState(null);
+  const chapterRequest = useRef(null);
+  const query = `${mangaId}:${sortOrder}`;
+  const local = isKomikcast(mangaId);
 
   useEffect(() => {
-    if (mangaId) {
-      fetchData(1);
-    }
+    const controller = new AbortController();
+    const options = local
+      ? { page: 1, page_size: 1, sort_order: 'asc' }
+      : { limit: 1, sort_by: 'chapter_number', sort_order: 'asc' };
 
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+    getMangaDetail(mangaId, controller.signal).then(
+      ({ data }) => {
+        if (!controller.signal.aborted) setDetails(previous => ({
+          ...(previous?.mangaId === mangaId ? previous : {}),
+          mangaId,
+          manga: data || null,
+          error: data ? null : 'Detail komik tidak tersedia.',
+        }));
+      },
+      () => {
+        if (!controller.signal.aborted) setDetails({ mangaId, error: 'Detail komik gagal dimuat.' });
+      },
+    );
+    getChapterList(mangaId, options, controller.signal).then(({ data }) => {
+      if (!controller.signal.aborted && data?.[0]) {
+        setDetails(previous => ({ ...(previous?.mangaId === mangaId ? previous : { mangaId }), first: data[0] }));
       }
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [mangaId, local, version]);
+
+  const load = useCallback(async (next) => {
+    chapterRequest.current?.abort();
+    const controller = new AbortController();
+    chapterRequest.current = controller;
+    setState(previous => ({
+      ...(next && previous?.query === query ? previous : pending),
+      query, loading: true, error: null,
+    }));
+    const sort = { sort_by: 'chapter_number', sort_order: sortOrder };
+    const params = local
+      ? { ...sort, page: next || 1, page_size: 100 }
+      : { ...sort, limit: 100, ...(next && { cursor: next }) };
+    try {
+      const { data, meta } = await getChapterList(mangaId, params, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(data)) throw new Error('Daftar chapter tidak valid.');
+      const token = local ? (meta?.page < meta?.total_page ? meta.page + 1 : null) : (meta?.has_next ? meta.next_cursor : null);
+      setState(previous => ({
+        query,
+        chapters: appendUnique(next ? previous.chapters : [], data, chapterIdOf),
+        loading: false,
+        error: null,
+        next: token,
+        hasMore: Boolean(token),
+      }));
+    } catch {
+      if (!controller.signal.aborted) setState(previous => ({
+        ...previous, loading: false, error: 'Daftar chapter gagal dimuat.',
+      }));
+    }
+  }, [mangaId, sortOrder, local, query]);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => { if (active) load(); });
+    return () => {
+      active = false;
+      chapterRequest.current?.abort();
     };
-  }, [mangaId, fetchData]);
+  }, [load, version]);
 
+  const detail = details?.mangaId === mangaId ? details : {};
+  const current = state?.query === query ? state : pending;
   return {
-    mangaInfo,
-    chapters,
-    currentPage,
-    totalPage,
-    loading,
-    error,
-    handlePageChange,
-    refetch
+    ...current,
+    manga: detail.manga,
+    mangaError: detail.error,
+    first: detail.first,
+    loadMore: () => load(current.next),
+    retryList: () => load(current.chapters.length ? current.next : undefined),
+    retryDetails: () => setVersion(value => value + 1),
   };
-};
-
-export default useComicsData;
+}

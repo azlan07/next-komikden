@@ -1,28 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 
-/**
- * Plain function — safe for async/non-rendering contexts (api.jsx).
- * Returns false during SSR.
- */
 export function isLocalhost() {
-  if (typeof window === 'undefined') return false;
-  return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  return typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 }
 
-/**
- * React hook — safe for rendering (avoids SSR hydration mismatch).
- * Returns false initially, updates after hydration.
- */
+const subscribe = () => () => {};
+const serverSnapshot = () => false;
 export function useIsLocalhost() {
-  const [isLocal, setIsLocal] = useState(false);
-
-  useEffect(() => {
-    setIsLocal(
-      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    );
-  }, []);
-
-  return isLocal;
+  return useSyncExternalStore(subscribe, isLocalhost, serverSnapshot);
 }

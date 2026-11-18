@@ -1,47 +1,25 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import localforage from 'localforage';
 
-export const useDownloads = () => {
-  const [downloadedChapters, setDownloadedChapters] = useState([]);
-
-  const store = useMemo(() => localforage.createInstance({
-    name: "komikden",
-    storeName: "downloads"
-  }), []);
-
-  const getDownloadedChapters = useCallback(async () => {
-    try {
-      const ids = [];
-      await store.iterate((value, key) => {
-        if (key.startsWith('chapter_')) {
-          ids.push(value.id);
-        }
-      });
-      setDownloadedChapters(ids);
-    } catch (e) {
-      console.warn("Failed to read downloads store", e);
-    }
-  }, [store]);
+export function useDownloads() {
+  const [ids, setIds] = useState([]);
+  const store = useMemo(() => localforage.createInstance({ name: 'komikden', storeName: 'downloads' }), []);
 
   useEffect(() => {
-    getDownloadedChapters();
-  }, [getDownloadedChapters]);
-
-  const isDownloaded = useCallback((chapterId) => {
-    if (!chapterId) return false;
-    return downloadedChapters.includes(chapterId.toString());
-  }, [downloadedChapters]);
-
-  const markAsDownloaded = useCallback((chapterId) => {
-    if (!chapterId) return;
-    setDownloadedChapters(prev => Array.from(new Set([...prev, chapterId.toString()])));
-  }, []);
+    let active = true;
+    store.keys().then(keys => {
+      if (active) setIds(previous => [...new Set([
+        ...previous,
+        ...keys.filter(key => key.startsWith('chapter_')).map(key => key.slice(8)),
+      ])]);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [store]);
 
   return {
-    isDownloaded,
-    markAsDownloaded,
-    refreshDownloads: getDownloadedChapters
+    isDownloaded: id => !!id && ids.includes(String(id)),
+    markAsDownloaded: id => { if (id) setIds(previous => [...new Set([...previous, String(id)])]); },
   };
-};
+}
