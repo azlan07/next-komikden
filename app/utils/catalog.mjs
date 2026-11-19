@@ -1,4 +1,12 @@
 export const PAGE_SIZE = 24;
+export const CHAPTERS_PER_PAGE = 20;
+
+export function chapterWindow(chapters, requestedPage) {
+  const loadedPages = Math.max(1, Math.ceil(chapters.length / CHAPTERS_PER_PAGE));
+  const page = Math.max(1, Math.min(requestedPage, loadedPages));
+  const start = (page - 1) * CHAPTERS_PER_PAGE;
+  return { page, loadedPages, items: chapters.slice(start, start + CHAPTERS_PER_PAGE) };
+}
 
 export const sortOptions = {
   latest: ['Update terbaru', 'latest', 'desc'],

@@ -6,6 +6,14 @@ Katalog dan pembaca manga, manhwa, dan manhua berbahasa Indonesia. Katalog Shini
 
 Clone by **utiedev**. [Shinigami](https://s1.shinigami.mx/)
 
+## Preview
+
+| Tinta Laut · Mode gelap | Kertas Biru · Mode terang |
+| --- | --- |
+| ![Detail komik KomikDen dalam mode gelap Tinta Laut](docs/previews/komikden-dark.webp) | ![Detail komik KomikDen dalam mode terang Kertas Biru](docs/previews/komikden-light.webp) |
+
+Tombol matahari dan bulan tersedia di header dan reader. Tema mengikuti pengaturan perangkat pada kunjungan pertama, lalu menyimpan pilihan di browser. Halaman detail menampilkan kartu bergambar dan paginasi hingga 20 chapter per halaman.
+
 ## Menjalankan secara lokal
 
 Gunakan Node.js 22 atau 24 dan pnpm 10.

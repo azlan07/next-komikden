@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowDownTrayIcon, BookOpenIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 import PwaInstallButton from './PwaInstallButton';
+import ThemeToggle from './ThemeToggle';
 
 const links = [
   { href: '/#komik', label: 'Katalog', Icon: BookOpenIcon },
@@ -17,7 +17,9 @@ export default function SiteHeader({ active = 'Katalog' }) {
       <a className="kd-skip" href="#main">Lewati ke konten</a>
       <div className="kd-wrap kd-header-inner">
         <Link href="/" className="kd-brand" aria-label="KomikDen v2 new, beranda">
-          <Image className="kd-brand-mark" src="/icons/komikden.svg" alt="" width={37} height={37} />
+          <svg className="kd-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <use href="/icons/komikden.svg?v=2#kd-mark" />
+          </svg>
           <span className="kd-brand-name">Komik<span>Den</span></span>
           <span className="du-badge kd-brand-version">v2 new</span>
         </Link>
@@ -28,7 +30,7 @@ export default function SiteHeader({ active = 'Katalog' }) {
             </Link>
           ))}
         </nav>
-        <div className="kd-header-actions"><PwaInstallButton /></div>
+        <div className="kd-header-actions"><PwaInstallButton /><ThemeToggle /></div>
       </div>
     </header>
   );

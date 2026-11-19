@@ -8,6 +8,7 @@ import CommentsPanel, { CommentsButton } from '../components/CommentsPanel';
 import DownloadChapterButton from '../components/DownloadChapterButton';
 import { LoadingState } from '../components/LoadingState';
 import PageReactions from '../components/PageReactions';
+import ThemeToggle from '../components/ThemeToggle';
 import TouchGestures from '../components/TouchGestures';
 import { useToast } from '../contexts/ToastContext';
 import { useChapterData } from '../hooks/useChapterData';
@@ -116,6 +117,7 @@ function Reader({ chapterId, offline }) {
           {manga && <p>{manga.title}</p>}
           <h1>{title}{chapter?.chapter_title ? ` · ${chapter.chapter_title}` : ''}</h1>
         </div>
+        <ThemeToggle />
         {!offline && chapter && (
           <>
             <button className="kd-button kd-icon" type="button" aria-label="Bagikan chapter" onClick={share}><ShareIcon aria-hidden="true" /></button>

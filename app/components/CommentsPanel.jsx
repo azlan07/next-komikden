@@ -144,12 +144,12 @@ function CommentsContent({ scope, reactions, close, titleId }) {
   );
 }
 
-export function CommentsButton({ onClick, sourceHref, iconOnly = false }) {
+export function CommentsButton({ onClick, sourceHref, iconOnly = false, compact = false }) {
   const className = `kd-button${iconOnly ? ' kd-icon' : ''}`;
   if (!DISCUSSION_ENABLED) {
     return <a className={className} href={sourceHref} target="_blank" rel="noopener noreferrer"
-      aria-label={iconOnly ? 'Komentar di Shinigami' : undefined} onClick={onClick}>
-      <ChatBubbleLeftRightIcon aria-hidden="true" />{!iconOnly && 'Komentar di Shinigami'}
+      aria-label={iconOnly || compact ? 'Komentar di Shinigami' : undefined} onClick={onClick}>
+      <ChatBubbleLeftRightIcon aria-hidden="true" />{!iconOnly && (compact ? 'Komentar' : 'Komentar di Shinigami')}
     </a>;
   }
   return <button className={className} type="button"

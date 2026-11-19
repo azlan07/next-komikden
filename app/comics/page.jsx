@@ -3,83 +3,51 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, MagnifyingGlassIcon, PlayIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, BookmarkIcon, PlayIcon } from '@heroicons/react/24/outline';
 import ComicArtwork from '../components/ComicArtwork';
-import CommentsPanel, { CommentsButton } from '../components/CommentsPanel';
-import DownloadChapterButton from '../components/DownloadChapterButton';
-import { LoadingState, Skeleton, Spinner } from '../components/LoadingState';
+import CommentsPanel from '../components/CommentsPanel';
+import { LoadingState, Skeleton } from '../components/LoadingState';
 import SiteHeader from '../components/SiteHeader';
 import { useToast } from '../contexts/ToastContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import useComicsData from '../hooks/useComicsData';
 import useDiscussion from '../hooks/useDiscussion';
-import { useDownloads } from '../hooks/useDownloads';
-import { useReadChapters } from '../hooks/useReadChapters';
-import { getReviews, getSimilarManga } from '../utils/api';
+import { getSimilarManga } from '../utils/api';
 import { chapterHref, chapterIdOf, mangaIdOf, seriesHref } from '../utils/catalog.mjs';
-import { coverOf, formatOf, formatStat, formatUpdate, isKomikcast, plainText, statusLabel } from '../utils/comicDisplay';
+import { coverOf, formatOf, formatStat, isKomikcast, plainText, statusLabel } from '../utils/comicDisplay';
+import SeriesSections from './SeriesSections';
 
-function SeriesExtras({ mangaId }) {
-  const [data, setData] = useState({});
+function SimilarSeries({ mangaId }) {
+  const [items, setItems] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
-    const requests = [
-      getSimilarManga(mangaId, controller.signal),
-      getReviews(mangaId, controller.signal),
-    ];
-    Promise.allSettled(requests).then(([similar, reviews]) => {
-      if (!controller.signal.aborted) setData({
-        similar: similar.value?.data?.mangas || [],
-        reviews: reviews.value?.data || [],
-        reviewError: reviews.status === 'rejected',
-      });
-    });
+    getSimilarManga(mangaId, controller.signal).then(({ data }) => {
+      if (!controller.signal.aborted && Array.isArray(data?.mangas)) setItems(data.mangas);
+    }).catch(() => {});
     return () => controller.abort();
   }, [mangaId]);
 
+  if (!items.length) return null;
   return (
-    <>
-      {data.similar?.length > 0 && (
-        <section className="kd-detail-section" aria-labelledby="similar-title">
-          <h2 id="similar-title">Komik serupa</h2>
-          <div className="kd-similar">
-            {data.similar.map(comic => (
-              <Link href={seriesHref(mangaIdOf(comic))} key={mangaIdOf(comic)}>
-                <ComicArtwork src={coverOf(comic)} />
-                <strong>{comic.title}</strong>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-      {data.reviews && (
-        <section className="kd-detail-section" aria-labelledby="review-title">
-          <h2 id="review-title">Ulasan pembaca</h2>
-          {data.reviewError ? <p className="kd-muted">Ulasan gagal dimuat.</p> : !data.reviews.length ? <p className="kd-muted">Belum ada ulasan.</p> : (
-            <ul className="kd-reviews">
-              {data.reviews.map(review => (
-                <li key={review.post_id}>
-                  <strong>{review.author_name || review.author_username}</strong>
-                  {review.review?.score != null && <span> · {review.review.score}</span>}
-                  {review.title && <h3>{review.title}</h3>}
-                  <p>{review.is_spoiler ? 'Ulasan ini mengandung spoiler.' : plainText(review.content)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-    </>
+    <section className="kd-detail-section" aria-labelledby="similar-title">
+      <h2 id="similar-title">Komik Serupa</h2>
+      <div className="kd-similar">
+        {items.map(comic => (
+          <Link href={seriesHref(mangaIdOf(comic))} key={mangaIdOf(comic)}>
+            <ComicArtwork src={coverOf(comic)} />
+            <strong>{comic.title}</strong>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
 function Series({ mangaId }) {
   const [sort, setSort] = useState('desc');
-  const [query, setQuery] = useState('');
   const [expandSynopsis, setExpandSynopsis] = useState(false);
-  const { manga, mangaError, first, chapters, loading, error, hasMore, loadMore, retryList, retryDetails } = useComicsData(mangaId, sort);
-  const { isChapterRead } = useReadChapters();
-  const downloads = useDownloads();
+  const chapterData = useComicsData(mangaId, sort);
+  const { manga, mangaError, first, retryDetails } = chapterData;
   const { showToast } = useToast();
   const { addBookmark, removeBookmark, isBookmarked } = useBookmarks();
   const bookmarked = isBookmarked(mangaId);
@@ -88,10 +56,6 @@ function Series({ mangaId }) {
   const firstId = chapterIdOf(first);
   const authors = manga?.taxonomy?.Author?.map(person => person.name).filter(Boolean).join(', ') || manga?.author;
   const artists = manga?.taxonomy?.Artist?.map(person => person.name).filter(Boolean).join(', ');
-  const visibleChapters = chapters.filter(chapter => {
-    const title = chapter.chapter_title || chapter.title || '';
-    return `chapter ${chapter.chapter_number} ${title}`.toLowerCase().includes(query.trim().toLowerCase());
-  });
 
   function toggleBookmark() {
     const result = bookmarked ? removeBookmark(mangaId) : addBookmark({
@@ -138,7 +102,6 @@ function Series({ mangaId }) {
                   <button type="button" className="kd-button" aria-pressed={bookmarked} onClick={toggleBookmark}>
                     <BookmarkIcon aria-hidden="true" />{bookmarked ? 'Tersimpan' : 'Simpan'}
                   </button>
-                  {discussion.scope && <CommentsButton onClick={discussion.openComments} sourceHref={discussion.scope.sourceHref} />}
                 </div>
                 {manga.description && (
                   <div className="kd-synopsis">
@@ -158,47 +121,9 @@ function Series({ mangaId }) {
                 </div>
               </div>
             </section>
-            <section className="kd-detail-section" aria-labelledby="chapter-title">
-              <div className="kd-section-heading">
-                <h2 id="chapter-title">Daftar chapter</h2>
-                <span>{chapters.length}{manga.total_chapters != null ? ` / ${manga.total_chapters}` : ''} chapter dimuat</span>
-              </div>
-              <div className="kd-toolbar">
-                <label className="kd-search"><MagnifyingGlassIcon aria-hidden="true" /><input aria-label="Cari chapter yang dimuat" placeholder="Cari chapter yang dimuat" value={query} onChange={event => setQuery(event.target.value)} /></label>
-                <select className="kd-button kd-sort" aria-label="Urutkan chapter" value={sort} onChange={event => setSort(event.target.value)}>
-                  <option value="desc">Terbaru dahulu</option><option value="asc">Terlama dahulu</option>
-                </select>
-              </div>
-              {loading && !chapters.length && <LoadingState label="Memuat daftar chapter…">
-                <div className="kd-chapter-skeletons">
-                  {[1, 2, 3].map(row => <Skeleton className="kd-chapter-skeleton" key={row} />)}
-                </div>
-              </LoadingState>}
-              {!loading && !error && !visibleChapters.length && <p className="kd-state">Tidak ada chapter yang cocok.</p>}
-              {!!visibleChapters.length && <ul className="kd-chapter-list" aria-busy={loading}>
-                {visibleChapters.map(chapter => {
-                  const id = chapterIdOf(chapter);
-                  const update = formatUpdate(chapter.release_date);
-                  const caption = chapter.chapter_title || chapter.title;
-                  return (
-                    <li key={id}>
-                      <Link href={chapterHref(id)}>
-                        <span><strong>Chapter {chapter.chapter_number}</strong>{caption && <small>{caption}</small>}</span>
-                        {isChapterRead(id) && <span className="kd-read-tag">Sudah dibaca</span>}
-                        {update && <small>{update}</small>}
-                        <ArrowRightIcon aria-hidden="true" />
-                      </Link>
-                      <DownloadChapterButton mangaInfo={manga} chapter={chapter} downloads={downloads} />
-                    </li>
-                  );
-                })}
-              </ul>}
-              {error && <div className="kd-state" role="alert"><p>{error}</p><button className="kd-button" onClick={retryList}>Coba lagi</button></div>}
-              {hasMore && !error && <div className="kd-more"><button className="kd-button" disabled={loading} onClick={loadMore}>
-                {loading ? <><Spinner />Memuat…</> : <>Muat lebih banyak<ArrowDownIcon aria-hidden="true" /></>}
-              </button></div>}
-            </section>
-            {!local && <SeriesExtras mangaId={mangaId} />}
+            <SeriesSections manga={manga} mangaId={mangaId} sort={sort} setSort={setSort}
+              chapterData={chapterData} discussion={discussion} showReviews={!local} />
+            {!local && <SimilarSeries mangaId={mangaId} />}
           </>
         )}
       </main>

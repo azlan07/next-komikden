@@ -1,4 +1,5 @@
 import "./globals.css";
+import "../public/theme.css";
 import "./komikden.css";
 import { ToastProvider } from "./contexts/ToastContext";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
@@ -12,7 +13,7 @@ export const metadata = {
   authors: [{ name: "utiedev" }],
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "KomikDen",
   },
   formatDetection: {
@@ -39,13 +40,16 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#151411",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content="#0d171d" suppressHydrationWarning />
+        {/* The startup script runs before the first paint to apply the stored theme. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme.js"></script>
         {/* Preconnect Origins to reduce TBT, LCP, and handshake delays */}
         <link rel="preconnect" href="https://api.shinigami.io" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://cdn.shinigami.gg" crossOrigin="anonymous" />

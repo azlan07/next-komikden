@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>KomikDen</title>
-  <rect width="64" height="64" rx="15" fill="#f6c777"/>
-  <path fill="#21180b" d="M9 18h6v10l10-10h7L19 31l15 15h-8L15 35v11H9z"/>
-  <path fill="#21180b" fill-rule="evenodd" d="M36 18h6c9 0 14 5 14 14s-5 14-14 14h-6zm6 5v18c5.3 0 8-3.2 8-9s-2.7-9-8-9z"/>
+  <g id="kd-mark" fill="var(--kd-on-accent, #0b2724)">
+    <rect width="64" height="64" rx="15" fill="var(--kd-accent, #56d7c2)"/>
+    <path d="M9 18h6v10l10-10h7L19 31l15 15h-8L15 35v11H9z"/>
+    <path fill-rule="evenodd" d="M36 18h6c9 0 14 5 14 14s-5 14-14 14h-6zm6 5v18c5.3 0 8-3.2 8-9s-2.7-9-8-9z"/>
+  </g>
 </svg>

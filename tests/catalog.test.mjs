@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendUnique, chapterHref, chapterImagesOf, getCatalogParams, mangaIdOf, seriesHref } from '../app/utils/catalog.mjs';
+import { appendUnique, chapterHref, chapterImagesOf, chapterWindow, getCatalogParams, mangaIdOf, seriesHref } from '../app/utils/catalog.mjs';
 
 test('the default requests the first 24 titles across all sources', () => {
   assert.deepEqual(getCatalogParams(new URLSearchParams()), {
@@ -44,4 +44,16 @@ test('chapter images follow manifest order and retain the downloaded source path
 test('series and offline chapter links work with static entry pages', () => {
   assert.equal(seriesHref('manga 1'), '/comics/?id=manga%201');
   assert.equal(chapterHref('chapter 1', true), '/chapters/?id=chapter%201&offline=true');
+});
+
+test('chapter pagination caps card count and waits at the last loaded page', () => {
+  const chapters = Array.from({ length: 125 }, (_, index) => index + 1);
+  assert.deepEqual(chapterWindow(chapters.slice(0, 100), 6), {
+    page: 5, loadedPages: 5, items: chapters.slice(80, 100),
+  });
+  assert.deepEqual(chapterWindow(chapters, 6), {
+    page: 6, loadedPages: 7, items: chapters.slice(100, 120),
+  });
+  assert.deepEqual(chapterWindow(chapters, 7).items, [121, 122, 123, 124, 125]);
+  assert.deepEqual(chapterWindow([], 1), { page: 1, loadedPages: 1, items: [] });
 });

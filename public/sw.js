@@ -1,13 +1,14 @@
-const SHELL_CACHE = 'komikden-shell-v5';
-const ASSET_CACHE = 'komikden-assets-v5';
+const SHELL_CACHE = 'komikden-shell-v6';
+const ASSET_CACHE = 'komikden-assets-v6';
 const OFFLINE_READERS = 'komikden-offline-readers-v1';
 const SHELLS = new Set(['/', '/downloads/']);
+const SHELL_ASSETS = new Set(['/offline.html', '/icons/komikden.svg', '/icons/komikden.svg?v=2', '/theme.css', '/theme.js']);
 const MAX_STATIC_ASSETS = 120;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    await cache.addAll([...SHELLS, '/offline.html', '/icons/komikden.svg']);
+    await cache.addAll([...SHELLS, ...SHELL_ASSETS]);
     await self.skipWaiting();
   })());
 });
@@ -29,7 +30,7 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith(navigate(request, url));
-  } else if (url.pathname === '/icons/komikden.svg') {
+  } else if (SHELL_ASSETS.has(url.pathname + url.search)) {
     event.respondWith(caches.match(request, { cacheName: SHELL_CACHE }).then(cached => cached || fetch(request)));
   } else if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(loadAsset(request, event));

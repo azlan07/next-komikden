@@ -5,8 +5,8 @@
   "description": "Katalog dan pembaca manga, manhwa, serta manhua.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#151411",
-  "theme_color": "#151411",
+  "background_color": "#0d171d",
+  "theme_color": "#0d171d",
   "scope": "/",
   "lang": "id",
   "categories": [
