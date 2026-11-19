@@ -11,7 +11,7 @@
 | Tinggi | Cache runtime service worker sebelumnya terlalu luas dan dapat membuang shell reader pada pembaruan. | API pihak ketiga tetap melalui jaringan. Cache aset statis Next.js dibatasi. Cache reader yang sengaja dibuat saat mengunduh dipertahankan saat aktivasi worker. |
 | Menengah | Manifest menunjuk screenshot yang tidak tersedia. | Manifest sekarang menunjuk ikon yang tersedia. Instalasi memakai scope root dan mode standalone. |
 | Menengah | Penggunaan reader dan Unduhan di layar kecil perlu ruang untuk kontrol dan safe area. | Panel Unduhan serta Pustaka menggunakan sistem tampilan yang sama. Navigasi bawah memberi ruang untuk indikator sistem. Link dan tombol memiliki nama yang dapat dibaca teknologi bantu. |
-| Menengah | API komentar menanggapi request HTTP, tetapi tidak mengizinkan origin KomikDen lewat CORS. | Tombol komentar membawa pengguna ke halaman seri atau chapter di Shinigami. Renderer KomikDen tetap mengakses katalog dan chapter lewat API publik yang mengizinkan browser. |
+| Menengah | API komentar dan reaksi tidak mengizinkan origin KomikDen lewat CORS. | Panel komentar menampilkan tautan `Buka di Shinigami` saat request langsung gagal. Katalog dan chapter memakai endpoint publik yang mengizinkan browser. |
 | Rendah | Katalog membawa pustaka HTTP tambahan dan worker menahan gambar dari jaringan. | Katalog memakai Fetch bawaan dengan timeout dan pembatalan. Cache runtime gambar umum dihapus. Ekspor PDF dimuat saat pengguna memintanya. |
 
 ## Hasil verifikasi
@@ -27,3 +27,11 @@
 - Instalasi dan layout diuji pada Chromium yang menjalankan viewport mobile. Perilaku fullscreen TWA memerlukan Android fisik dan sertifikat domain yang sesuai.
 - Hasil pencarian, gambar, dan ketersediaan KomikCast bergantung pada upstream. Kegagalan request ditampilkan di UI.
 - Pengujian tidak menekan layanan pihak ketiga dengan uji beban. Statistik jaringan hanya mewakili perangkat emulasi, build, dan koneksi saat pemeriksaan.
+
+## Rilis v2.0.0
+
+- Header, favicon, ikon PWA, dan launcher Android memakai monogram KD. Label `v2 new` tampil di header. Footer memberi kredit kepada utiedev dan menautkan Shinigami.
+- Tema brutalism, warna ungu pada fokus dan seleksi, latar biru tua global, ikon logo lama, dan aset template tanpa pemakai dihapus. Loading, skeleton, notifikasi, badge dan panel memakai token KomikDen.
+- Komentar seri dan chapter memakai panel baca saja yang sama. Reaksi tamu berbagi state per halaman dengan bagian akhir reader, dan enam PNG asli disajikan sebagai aset statis. Pembaruan service worker mempertahankan cache reader offline.
+- Lint, delapan tes unit, dan ekspor statis lulus. Audit dependensi tidak menemukan advisori yang diketahui.
+- Playwright memeriksa panel pada lebar 320, 390, 768, 1024, dan 1440 px. Paginasi, sortir, spoiler, serta aksi pilih, ganti, dan hapus reaksi diuji dengan respons lokal. Uji terpisah mengonfirmasi fallback CORS dengan API live, manifest PWA, dan cache unduhan yang tetap tersimpan setelah worker baru aktif.

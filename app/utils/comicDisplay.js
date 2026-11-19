@@ -3,7 +3,6 @@ const dateLabel = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'sho
 const relative = new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' });
 
 export const formatStat = value => value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : compact.format(Number(value));
-export const formatRelease = value => value && Number.isFinite(Date.parse(value)) ? dateLabel.format(new Date(value)) : '';
 
 export function formatUpdate(value) {
   if (!value || !Number.isFinite(Date.parse(value))) return '';
@@ -11,7 +10,7 @@ export function formatUpdate(value) {
   if (!minutes) return 'Baru saja';
   if (minutes < 60) return relative.format(-minutes, 'minute');
   if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), 'hour');
-  return formatRelease(value);
+  return dateLabel.format(new Date(value));
 }
 
 export const statusLabel = status => ({ 1: 'Ongoing', 2: 'Tamat', 3: 'Hiatus' })[status];

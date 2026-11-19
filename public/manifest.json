@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "KomikDen",
+  "name": "KomikDen v2 new",
   "short_name": "KomikDen",
   "description": "Katalog dan pembaca manga, manhwa, serta manhua.",
   "start_url": "/",
@@ -42,8 +42,8 @@
       "url": "/favorit/",
       "icons": [
         {
-          "src": "/icons/shortcut-favorit.png",
-          "sizes": "96x96",
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
           "type": "image/png"
         }
       ]

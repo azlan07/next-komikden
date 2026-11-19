@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { AdjustmentsHorizontalIcon, ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, BookmarkIcon, MagnifyingGlassIcon, StarIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import SiteHeader from './components/SiteHeader';
 import ComicArtwork from './components/ComicArtwork';
+import { LoadingState, Skeleton, Spinner } from './components/LoadingState';
 import { useMangaData } from './hooks/useMangaData';
 import { useIsLocalhost } from './utils/isLocalhost';
 import { getTaxonomy } from './utils/api';
@@ -214,10 +215,23 @@ function Catalog() {
         <div className="kd-results" aria-busy={loading}>
           {items.map(comic => <ComicCard key={mangaIdOf(comic)} comic={comic} />)}
         </div>
-        {loading && items.length === 0 && <p className="kd-state" role="status">Memuat katalog…</p>}
+        {loading && items.length === 0 && <LoadingState label="Memuat katalog…">
+          <div className="kd-results">
+            {[1, 2, 3, 4, 5, 6].map(key => <div className="kd-comic-card kd-card-skeleton" key={key}>
+              <Skeleton className="kd-card-cover" />
+              <div className="kd-card-body">
+                <Skeleton className="kd-skeleton-line kd-skeleton-short" />
+                <Skeleton className="kd-skeleton-line" />
+                <Skeleton className="kd-skeleton-line kd-skeleton-mid" />
+              </div>
+            </div>)}
+          </div>
+        </LoadingState>}
         {error && <div className="kd-state" role="alert"><p>{error}</p><button className="kd-button" onClick={retry}>Coba lagi</button></div>}
         {!loading && !error && items.length === 0 && <p className="kd-state">Tidak ada komik yang cocok.</p>}
-        {hasMore && !error && <div className="kd-more"><button className="kd-button" disabled={loading} onClick={loadMore}>{loading ? 'Memuat…' : 'Muat lainnya'} <ArrowDownIcon aria-hidden="true" /></button></div>}
+        {hasMore && !error && <div className="kd-more"><button className="kd-button" disabled={loading} onClick={loadMore}>
+          {loading ? <><Spinner />Memuat…</> : <>Muat lainnya<ArrowDownIcon aria-hidden="true" /></>}
+        </button></div>}
         <a className="kd-link kd-back-top" href="#main"><ArrowLeftIcon aria-hidden="true" />Kembali ke atas</a>
       </section>
     </main>
@@ -228,7 +242,7 @@ export default function Home() {
   return (
     <div className="kd-app">
       <SiteHeader />
-      <Suspense fallback={<main id="main" tabIndex={-1} className="kd-wrap kd-state" role="status">Memuat katalog…</main>}>
+      <Suspense fallback={<main id="main" tabIndex={-1} className="kd-wrap"><LoadingState label="Memuat katalog…" /></main>}>
         <Catalog />
       </Suspense>
     </div>

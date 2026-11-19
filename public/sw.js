@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'komikden-shell-v4';
-const ASSET_CACHE = 'komikden-assets-v4';
+const SHELL_CACHE = 'komikden-shell-v5';
+const ASSET_CACHE = 'komikden-assets-v5';
 const OFFLINE_READERS = 'komikden-offline-readers-v1';
 const SHELLS = new Set(['/', '/downloads/']);
 const MAX_STATIC_ASSETS = 120;
@@ -7,7 +7,7 @@ const MAX_STATIC_ASSETS = 120;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    await cache.addAll([...SHELLS, '/offline.html', '/icons/icon-192x192.png']);
+    await cache.addAll([...SHELLS, '/offline.html', '/icons/komikden.svg']);
     await self.skipWaiting();
   })());
 });
@@ -29,6 +29,8 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith(navigate(request, url));
+  } else if (url.pathname === '/icons/komikden.svg') {
+    event.respondWith(caches.match(request, { cacheName: SHELL_CACHE }).then(cached => cached || fetch(request)));
   } else if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(loadAsset(request, event));
   }

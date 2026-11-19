@@ -3,16 +3,19 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon, ChatBubbleLeftRightIcon, ChevronUpDownIcon, PauseIcon, PlayIcon, ShareIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronUpDownIcon, PauseIcon, PlayIcon, ShareIcon } from '@heroicons/react/24/outline';
+import CommentsPanel, { CommentsButton } from '../components/CommentsPanel';
 import DownloadChapterButton from '../components/DownloadChapterButton';
+import { LoadingState } from '../components/LoadingState';
+import PageReactions from '../components/PageReactions';
 import TouchGestures from '../components/TouchGestures';
 import { useToast } from '../contexts/ToastContext';
 import { useChapterData } from '../hooks/useChapterData';
 import { useDownloads } from '../hooks/useDownloads';
+import useDiscussion from '../hooks/useDiscussion';
 import { useReadChapters } from '../hooks/useReadChapters';
 import { addChapterView } from '../utils/api';
 import { chapterHref, chapterIdOf, seriesHref } from '../utils/catalog.mjs';
-import { isKomikcast } from '../utils/comicDisplay';
 
 /* eslint-disable @next/next/no-img-element */
 function ReaderImage({ url, index }) {
@@ -34,14 +37,16 @@ function Reader({ chapterId, offline }) {
   const router = useRouter();
   const [auto, setAuto] = useState(false);
   const reported = useRef(false);
+  const endCard = useRef(null);
 
   const mangaId = chapter?.manga_id;
-  const canDiscuss = Boolean(mangaId && !offline && !isKomikcast(mangaId));
+  const discussion = useDiscussion(offline ? null : mangaId, chapterId);
+  const canDiscuss = Boolean(discussion.scope);
+  const { enableReactions } = discussion;
   const chapterUrl = id => chapterHref(id, offline);
   const ChapterLink = offline ? 'a' : Link;
   const previousId = chapterIdOf(previous);
   const nextId = chapterIdOf(next);
-  const originDiscussion = `https://s1.shinigami.mx/chapter/${encodeURIComponent(chapterId)}#mode=strip`;
   const title = chapter ? `Chapter ${chapter.chapter_number}` : 'Reader';
 
   useEffect(() => {
@@ -54,6 +59,17 @@ function Reader({ chapterId, offline }) {
     reported.current = true;
     addChapterView(mangaId, chapterId).catch(() => {});
   }, [canDiscuss, mangaId, chapterId, images.length]);
+
+  useEffect(() => {
+    if (!canDiscuss || !images.length || !endCard.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      enableReactions(true);
+      observer.disconnect();
+    }, { rootMargin: '200px' });
+    observer.observe(endCard.current);
+    return () => observer.disconnect();
+  }, [canDiscuss, images.length, enableReactions]);
 
   useEffect(() => {
     if (!auto) return;
@@ -83,6 +99,11 @@ function Reader({ chapterId, offline }) {
     }
   }
 
+  function openComments(event) {
+    setAuto(false);
+    discussion.openComments(event);
+  }
+
   return (
     <div className="kd-app kd-reader">
       <a className="kd-skip" href="#main">Lewati ke halaman baca</a>
@@ -104,18 +125,19 @@ function Reader({ chapterId, offline }) {
       </header>
       <div className="kd-reader-content">
         <main id="main" tabIndex={-1} className="kd-reader-main">
-          {loading && <p className="kd-state" role="status">Memuat chapter…</p>}
+          {loading && <LoadingState label="Memuat chapter…" />}
           {error && <div className="kd-state" role="alert"><p>{error}</p><button className="kd-button" onClick={retry}>Coba lagi</button></div>}
           {chapter && images.length === 0 && <p className="kd-state">Chapter ini belum memiliki gambar.</p>}
           <TouchGestures onPrevChapter={() => navigate(previousId)} onNextChapter={() => navigate(nextId)}>
             {images.map(({ url, index }) => <ReaderImage key={index} url={url} index={index} />)}
           </TouchGestures>
           {chapter && images.length > 0 && (
-            <section className="kd-reader-end">
+            <section className="kd-reader-end" ref={endCard}>
               <h2>Selesai baca {title}</h2>
+              {canDiscuss && <PageReactions reactions={discussion.reactions} sourceHref={discussion.scope.sourceHref} />}
               <div className="kd-actions">
                 {nextId && <ChapterLink className="kd-button kd-primary" href={chapterUrl(nextId)}>Chapter {next.chapter_number}<ArrowRightIcon aria-hidden="true" /></ChapterLink>}
-                {canDiscuss && <a className="kd-button" href={originDiscussion} target="_blank" rel="noopener"><ChatBubbleLeftRightIcon aria-hidden="true" />Komentar di Shinigami</a>}
+                {canDiscuss && <CommentsButton onClick={openComments} />}
               </div>
             </section>
           )}
@@ -135,13 +157,14 @@ function Reader({ chapterId, offline }) {
             {images.length > 0 && <button className="kd-button kd-icon" type="button" aria-label="Gulir otomatis" aria-pressed={auto} onClick={() => setAuto(!auto)}>
               {auto ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
             </button>}
-            {canDiscuss && <a className="kd-button kd-icon" href={originDiscussion} target="_blank" rel="noopener" aria-label="Komentar di Shinigami"><ChatBubbleLeftRightIcon aria-hidden="true" /></a>}
+            {canDiscuss && <CommentsButton onClick={openComments} iconOnly />}
             {nextId
               ? <ChapterLink className="kd-button kd-icon" href={chapterUrl(nextId)} aria-label="Chapter selanjutnya"><ArrowRightIcon aria-hidden="true" /></ChapterLink>
               : <button className="kd-button kd-icon" type="button" disabled aria-label="Chapter selanjutnya"><ArrowRightIcon aria-hidden="true" /></button>}
           </nav>
         )}
       </div>
+      <CommentsPanel discussion={discussion} />
     </div>
   );
 }
@@ -158,7 +181,7 @@ function ReaderRoute() {
 
 export default function Chapters() {
   return (
-    <Suspense fallback={<main className="kd-state" role="status">Memuat reader…</main>}>
+    <Suspense fallback={<main className="kd-app"><LoadingState label="Memuat reader…" /></main>}>
       <ReaderRoute />
     </Suspense>
   );

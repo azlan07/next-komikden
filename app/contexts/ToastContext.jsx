@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback } from 'react';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 const ToastContext = createContext(null);
 
@@ -23,25 +24,14 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      
       {toasts.length > 0 && (
-        <div className="toast toast-top toast-end z-[9999] p-4 gap-2 mt-16 max-w-sm w-full">
+        <div className="du-toast du-toast-top du-toast-end kd-toast z-50">
           {toasts.map((toast) => (
-            <div
-              key={toast.id}
-              onClick={() => removeToast(toast.id)}
-              className={`alert shadow-brutal border-4 border-brutal-dark rounded-none cursor-pointer flex items-center justify-between transition-all duration-300 font-mono font-bold uppercase text-xs sm:text-sm ${
-                toast.type === 'success'
-                  ? 'bg-brutal-lime text-brutal-dark'
-                  : toast.type === 'error'
-                  ? 'bg-brutal-pink text-white border-brutal-dark'
-                  : toast.type === 'warning'
-                  ? 'bg-yellow-400 text-brutal-dark'
-                  : 'bg-brutal-cyan text-brutal-dark'
-              }`}
-            >
-              <span>{toast.message}</span>
-              <button className="ml-4 font-black hover:text-red-500 text-lg">×</button>
+            <div key={toast.id} className="du-alert" data-kind={toast.type}>
+              <span role={toast.type === 'error' ? 'alert' : 'status'}>{toast.message}</span>
+              <button type="button" className="kd-button kd-icon" aria-label="Tutup notifikasi" onClick={() => removeToast(toast.id)}>
+                <XMarkIcon aria-hidden="true" />
+              </button>
             </div>
           ))}
         </div>
@@ -57,4 +47,3 @@ export const useToast = () => {
   }
   return context;
 };
-export default ToastContext;

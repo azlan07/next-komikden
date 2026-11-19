@@ -1,3 +1,5 @@
+import { LoadingState } from '../components/LoadingState';
+
 export default function Loading() {
-  return <main className="kd-app kd-state" role="status">Memuat…</main>;
+  return <main className="kd-app"><LoadingState label="Memuat reader…" /></main>;
 }

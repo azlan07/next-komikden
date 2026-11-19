@@ -1,8 +1,10 @@
-# KomikDen
+# KomikDen v2 new
 
 Katalog dan pembaca manga, manhwa, dan manhua berbahasa Indonesia. Katalog Shinigami memuat 24 judul per batch dan mendukung pencarian, pengurutan, filter Project/Mirror, dan taksonomi. Detail seri, reader, pustaka lokal, dan ekspor PDF tersedia di antarmuka yang sama. KomikDen dibangun sebagai frontend statis yang membaca API publik pihak ketiga.
 
 [KomikDen produksi](https://new-komikden.vercel.app/) · [Audit teknis](docs/AUDIT.md) · [Build APK Android](https://github.com/azlan07/new-komikden/actions/workflows/android.yml)
+
+Clone by **utiedev**. [Shinigami](https://s1.shinigami.mx/)
 
 ## Menjalankan secara lokal
 
@@ -14,7 +16,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai sumber opsional pada localhost selama endpoint mendukung akses browser. Komentar seri dan chapter dibuka di Shinigami karena endpoint komentar mereka membatasi akses dari origin KomikDen.
+Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai sumber opsional pada localhost selama endpoint mendukung akses browser.
+
+Tombol **Komentar** di detail seri dan reader membuka panel baca saja. Panel mengambil komentar dan reaksi tamu langsung dari API publik Shinigami. Aksi reaksi memakai kredensial tamu dari Shinigami. Jika API tidak dapat diakses dari origin KomikDen, panel menampilkan **Buka di Shinigami**. Loading, skeleton, badge, dan alert daisyUI memakai token tema KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
 
 ## Pemeriksaan dan deployment
 

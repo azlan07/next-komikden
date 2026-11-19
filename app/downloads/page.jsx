@@ -5,6 +5,7 @@ import { ArrowDownTrayIcon, TrashIcon } from '@heroicons/react/24/outline';
 import localforage from 'localforage';
 import SiteHeader from '../components/SiteHeader';
 import ComicArtwork from '../components/ComicArtwork';
+import { LoadingState } from '../components/LoadingState';
 import { useToast } from '../contexts/ToastContext';
 import { chapterHref } from '../utils/catalog.mjs';
 
@@ -72,7 +73,7 @@ export default function Downloads() {
       <SiteHeader active="Unduhan" />
       <main id="main" className="kd-wrap kd-main" tabIndex={-1}>
         <div className="kd-section-heading"><h1>Unduhan</h1><span>Disimpan di perangkat</span></div>
-        {!items && <p className="kd-state" role="status">Memuat unduhan…</p>}
+        {!items && <LoadingState label="Memuat unduhan…" />}
         {error && <p className="kd-state" role="alert">Penyimpanan unduhan tidak bisa dibuka.</p>}
         {items?.length === 0 && !error && <p className="kd-state">Belum ada chapter unduhan.</p>}
         <ul className="kd-library">

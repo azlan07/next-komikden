@@ -3,13 +3,16 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, ChatBubbleLeftRightIcon, MagnifyingGlassIcon, PlayIcon } from '@heroicons/react/24/outline';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, MagnifyingGlassIcon, PlayIcon } from '@heroicons/react/24/outline';
 import ComicArtwork from '../components/ComicArtwork';
+import CommentsPanel, { CommentsButton } from '../components/CommentsPanel';
 import DownloadChapterButton from '../components/DownloadChapterButton';
+import { LoadingState, Skeleton, Spinner } from '../components/LoadingState';
 import SiteHeader from '../components/SiteHeader';
 import { useToast } from '../contexts/ToastContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import useComicsData from '../hooks/useComicsData';
+import useDiscussion from '../hooks/useDiscussion';
 import { useDownloads } from '../hooks/useDownloads';
 import { useReadChapters } from '../hooks/useReadChapters';
 import { getReviews, getSimilarManga } from '../utils/api';
@@ -81,6 +84,7 @@ function Series({ mangaId }) {
   const { addBookmark, removeBookmark, isBookmarked } = useBookmarks();
   const bookmarked = isBookmarked(mangaId);
   const local = isKomikcast(mangaId);
+  const discussion = useDiscussion(mangaId);
   const firstId = chapterIdOf(first);
   const authors = manga?.taxonomy?.Author?.map(person => person.name).filter(Boolean).join(', ') || manga?.author;
   const artists = manga?.taxonomy?.Artist?.map(person => person.name).filter(Boolean).join(', ');
@@ -104,7 +108,16 @@ function Series({ mangaId }) {
       <main id="main" tabIndex={-1} className="kd-wrap kd-detail">
         <Link href="/" className="kd-link kd-return"><ArrowLeftIcon aria-hidden="true" />Kembali ke katalog</Link>
         {mangaError && !manga && <div className="kd-state" role="alert"><p>{mangaError}</p><button className="kd-button" onClick={retryDetails}>Coba lagi</button></div>}
-        {!manga && !mangaError && <p className="kd-state" role="status">Memuat detail komik…</p>}
+        {!manga && !mangaError && <LoadingState label="Memuat detail komik…">
+          <div className="kd-series kd-series-skeleton">
+            <Skeleton className="kd-series-cover" />
+            <div className="kd-series-copy">
+              <Skeleton className="kd-skeleton-line kd-skeleton-mid" />
+              <Skeleton className="kd-skeleton-line kd-skeleton-short" />
+              <Skeleton className="kd-skeleton-line" />
+            </div>
+          </div>
+        </LoadingState>}
         {manga && (
           <>
             <section className="kd-series">
@@ -125,7 +138,7 @@ function Series({ mangaId }) {
                   <button type="button" className="kd-button" aria-pressed={bookmarked} onClick={toggleBookmark}>
                     <BookmarkIcon aria-hidden="true" />{bookmarked ? 'Tersimpan' : 'Simpan'}
                   </button>
-                  {!local && <a className="kd-button" href={`https://s1.shinigami.mx/series/${encodeURIComponent(mangaId)}`} target="_blank" rel="noopener"><ChatBubbleLeftRightIcon aria-hidden="true" />Komentar di Shinigami</a>}
+                  {discussion.scope && <CommentsButton onClick={discussion.openComments} />}
                 </div>
                 {manga.description && (
                   <div className="kd-synopsis">
@@ -156,7 +169,11 @@ function Series({ mangaId }) {
                   <option value="desc">Terbaru dahulu</option><option value="asc">Terlama dahulu</option>
                 </select>
               </div>
-              {loading && !chapters.length && <p className="kd-state" role="status">Memuat daftar chapter…</p>}
+              {loading && !chapters.length && <LoadingState label="Memuat daftar chapter…">
+                <div className="kd-chapter-skeletons">
+                  {[1, 2, 3].map(row => <Skeleton className="kd-chapter-skeleton" key={row} />)}
+                </div>
+              </LoadingState>}
               {!loading && !error && !visibleChapters.length && <p className="kd-state">Tidak ada chapter yang cocok.</p>}
               {!!visibleChapters.length && <ul className="kd-chapter-list" aria-busy={loading}>
                 {visibleChapters.map(chapter => {
@@ -178,13 +195,14 @@ function Series({ mangaId }) {
               </ul>}
               {error && <div className="kd-state" role="alert"><p>{error}</p><button className="kd-button" onClick={retryList}>Coba lagi</button></div>}
               {hasMore && !error && <div className="kd-more"><button className="kd-button" disabled={loading} onClick={loadMore}>
-                {loading ? 'Memuat…' : 'Muat lebih banyak'}<ArrowDownIcon aria-hidden="true" />
+                {loading ? <><Spinner />Memuat…</> : <>Muat lebih banyak<ArrowDownIcon aria-hidden="true" /></>}
               </button></div>}
             </section>
             {!local && <SeriesExtras mangaId={mangaId} />}
           </>
         )}
       </main>
+      <CommentsPanel discussion={discussion} />
     </div>
   );
 }
@@ -200,5 +218,5 @@ function SeriesRoute() {
 }
 
 export default function Comics() {
-  return <Suspense fallback={<main className="kd-app kd-state" role="status">Memuat detail komik…</main>}><SeriesRoute /></Suspense>;
+  return <Suspense fallback={<main className="kd-app"><LoadingState label="Memuat detail komik…" /></main>}><SeriesRoute /></Suspense>;
 }

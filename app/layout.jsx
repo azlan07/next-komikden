@@ -2,13 +2,14 @@ import "./globals.css";
 import "./komikden.css";
 import { ToastProvider } from "./contexts/ToastContext";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
+import SiteFooter from "./components/SiteFooter";
 
 export const metadata = {
-  title: "KomikDen · Katalog dan pembaca komik",
+  title: "KomikDen v2 new · Katalog dan pembaca komik",
   manifest: "/manifest.json",
   description: "Cari, simpan, dan baca manga, manhwa, serta manhua dalam bahasa Indonesia.",
   keywords: "manga, manhwa, manhua, komik, baca online, gratis, indonesia",
-  authors: [{ name: "KomikDen Team" }],
+  authors: [{ name: "utiedev" }],
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -25,8 +26,7 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/komikden.svg", sizes: "any", type: "image/svg+xml" },
     ],
     apple: [
       { url: "/icons/icon-152x152.png", sizes: "152x152", type: "image/png" },
@@ -39,12 +39,12 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#141310",
+  themeColor: "#151411",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className="dark">
+    <html lang="id">
       <head>
         {/* Preconnect Origins to reduce TBT, LCP, and handshake delays */}
         <link rel="preconnect" href="https://api.shinigami.io" crossOrigin="anonymous" />
@@ -52,9 +52,9 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://be.komikcast.cc" crossOrigin="anonymous" />
 
       </head>
-      <body className="antialiased bg-gray-950 text-white">
+      <body className="antialiased kd-shell">
         <ServiceWorkerRegistration />
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>{children}<SiteFooter /></ToastProvider>
       </body>
     </html>
   );

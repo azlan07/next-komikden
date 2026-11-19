@@ -1,6 +1,8 @@
 import { isLocalhost } from './isLocalhost';
+import { COMMENT_LIMIT, REACTIONS } from './discussion.mjs';
 
 const BASE_URL = 'https://api.shinigami.io/v1';
+const DISCUSSION_URL = 'https://api.shinigami.io/comment/api/v2';
 
 /**
  * Fetch komikcast — hanya bisa dari localhost (residential IP).
@@ -9,6 +11,63 @@ const BASE_URL = 'https://api.shinigami.io/v1';
 function requestSignal(signal) {
   const timeout = AbortSignal.timeout(12000);
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+async function discussionRequest(path, { params, body, guest, signal } = {}) {
+  const url = new URL(DISCUSSION_URL + path);
+  if (params) url.search = new URLSearchParams(params);
+  const headers = {};
+  if (guest) headers['X-Komentar-Guest'] = guest;
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch(url, {
+    method: body ? 'POST' : 'GET',
+    body: body ? JSON.stringify(body) : undefined,
+    headers,
+    credentials: 'omit',
+    cache: 'no-store',
+    signal: requestSignal(signal),
+  });
+  if (!response.ok) {
+    const error = new Error('API diskusi gagal mengirim data.');
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+
+export async function getComments(pageKey, sort, offset, signal) {
+  const params = { page_key: pageKey, offset, limit: COMMENT_LIMIT };
+  if (sort) params.sort_by = sort;
+  const response = await discussionRequest('/comments', { params, signal });
+  if (!Array.isArray(response?.comments) || !Number.isSafeInteger(response.roots_count) || response.roots_count < 0) {
+    throw new Error('Daftar komentar tidak valid.');
+  }
+  return response;
+}
+
+function checkReactions(response) {
+  if (!response?.reactions || typeof response.reactions !== 'object'
+      || (response.my_reaction !== null && !REACTIONS.some(({ id }) => id === response.my_reaction))) {
+    throw new Error('Data reaksi tidak valid.');
+  }
+  return response;
+}
+
+export async function getPageReactions(pageKey, guest, signal) {
+  return checkReactions(await discussionRequest('/pages/reactions', { params: { page_key: pageKey }, guest, signal }));
+}
+
+export async function createGuestReaction(signal) {
+  const { credential } = await discussionRequest('/pages/reactions/guest', { body: {}, signal });
+  if (typeof credential !== 'string' || !credential) throw new Error('Kredensial reaksi tamu tidak valid.');
+  return credential;
+}
+
+export async function savePageReaction(pageKey, reactionId, guest, signal) {
+  const body = reactionId === null
+    ? { action: 'clear', page_key: pageKey }
+    : { action: 'set', page_key: pageKey, reaction_id: reactionId };
+  return checkReactions(await discussionRequest('/pages/reactions', { body, guest, signal }));
 }
 
 const fetchKomikcast = async (targetUrl, signal) => {
