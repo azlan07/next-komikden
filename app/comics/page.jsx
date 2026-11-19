@@ -138,7 +138,7 @@ function Series({ mangaId }) {
                   <button type="button" className="kd-button" aria-pressed={bookmarked} onClick={toggleBookmark}>
                     <BookmarkIcon aria-hidden="true" />{bookmarked ? 'Tersimpan' : 'Simpan'}
                   </button>
-                  {discussion.scope && <CommentsButton onClick={discussion.openComments} />}
+                  {discussion.scope && <CommentsButton onClick={discussion.openComments} sourceHref={discussion.scope.sourceHref} />}
                 </div>
                 {manga.description && (
                   <div className="kd-synopsis">

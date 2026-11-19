@@ -1,4 +1,5 @@
 export const COMMENT_LIMIT = 20;
+export const DISCUSSION_ENABLED = process.env.NEXT_PUBLIC_SHINIGAMI_DISCUSSION_ENABLED === 'true';
 
 export const REACTIONS = [
   { id: 1, label: 'Upvote', artwork: 'upvote-BkbCRSLb.png' },

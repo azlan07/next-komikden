@@ -18,7 +18,9 @@ pnpm dev
 
 Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai sumber opsional pada localhost selama endpoint mendukung akses browser.
 
-Tombol **Komentar** di detail seri dan reader membuka panel baca saja. Di Vercel, request diskusi memakai jalur same-origin `/api/discussion/` yang dipetakan ke endpoint publik Shinigami. Aksi reaksi memakai kredensial tamu yang diterbitkan Shinigami. Preview lokal dengan `pnpm dev` dan host statis tanpa routing tersebut menampilkan **Buka di Shinigami**. Loading, skeleton, badge, dan alert daisyUI memakai token tema KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
+Di detail seri dan reader, **Komentar di Shinigami** membuka halaman sumber yang sesuai. Shinigami belum mengizinkan origin KomikDen membaca API diskusi lewat browser. Routing eksternal Vercel juga mendapat HTTP 403 dari Cloudflare Shinigami.
+
+Setelah penyedia mengizinkan origin deployment untuk endpoint komentar dan reaksi tamu, atur `NEXT_PUBLIC_SHINIGAMI_DISCUSSION_ENABLED=true` lalu build ulang. Konfigurasi ini mengaktifkan panel baca saja, sortir, paginasi, dan reaksi tamu. Loading, skeleton, badge, dan alert daisyUI memakai token KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
 
 ## Pemeriksaan dan deployment
 
@@ -30,7 +32,7 @@ pnpm build
 python3 -m http.server --directory out 3000
 ```
 
-Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker, memetakan tautan lama ke viewer, dan meneruskan request diskusi dengan path serta metode yang ditentukan. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
+Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker serta memetakan tautan lama ke halaman viewer. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
 
 ## PWA dan baca offline
 

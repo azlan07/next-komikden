@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createGuestReaction, getComments, getPageReactions, savePageReaction } from '../utils/api';
 import { appendUnique } from '../utils/catalog.mjs';
-import { COMMENT_LIMIT, discussionScope } from '../utils/discussion.mjs';
+import { COMMENT_LIMIT, DISCUSSION_ENABLED, discussionScope } from '../utils/discussion.mjs';
 
 const guestKey = 'komikden-shinigami-reaction-guest';
 let guestCredential;
@@ -73,7 +73,7 @@ export default function useDiscussion(mangaId, chapterId) {
   const data = loaded && loaded.pageKey === pageKey && loaded.attempt === loadAttempt ? loaded.data : undefined;
 
   useEffect(() => {
-    if (!pageKey || !enabled) return;
+    if (!DISCUSSION_ENABLED || !pageKey || !enabled) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
@@ -134,6 +134,7 @@ export default function useDiscussion(mangaId, chapterId) {
   }
 
   function openComments(event) {
+    if (!DISCUSSION_ENABLED) return;
     opener.current = event.currentTarget;
     setEnabled(true);
     setOpen(true);
@@ -145,10 +146,10 @@ export default function useDiscussion(mangaId, chapterId) {
   }
 
   return {
-    scope, open, openComments, closeComments,
+    scope, open, openComments, closeComments, available: DISCUSSION_ENABLED,
     enableReactions: setEnabled,
     reactions: {
-      data, enabled, pending, saveError, select,
+      data, enabled: DISCUSSION_ENABLED && enabled, pending, saveError, select,
       retry: () => setLoadAttempt(attempt => attempt + 1),
     },
   };

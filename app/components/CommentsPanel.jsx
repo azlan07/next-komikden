@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { ChatBubbleLeftRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useCommentThread } from '../hooks/useDiscussion';
-import { commentThreads } from '../utils/discussion.mjs';
+import { DISCUSSION_ENABLED, commentThreads } from '../utils/discussion.mjs';
 import { LoadingState, Skeleton, Spinner } from './LoadingState';
 import PageReactions, { ShinigamiLink } from './PageReactions';
 
@@ -144,8 +144,15 @@ function CommentsContent({ scope, reactions, close, titleId }) {
   );
 }
 
-export function CommentsButton({ onClick, iconOnly = false }) {
-  return <button className={`kd-button${iconOnly ? ' kd-icon' : ''}`} type="button"
+export function CommentsButton({ onClick, sourceHref, iconOnly = false }) {
+  const className = `kd-button${iconOnly ? ' kd-icon' : ''}`;
+  if (!DISCUSSION_ENABLED) {
+    return <a className={className} href={sourceHref} target="_blank" rel="noopener noreferrer"
+      aria-label={iconOnly ? 'Komentar di Shinigami' : undefined} onClick={onClick}>
+      <ChatBubbleLeftRightIcon aria-hidden="true" />{!iconOnly && 'Komentar di Shinigami'}
+    </a>;
+  }
+  return <button className={className} type="button"
     aria-label={iconOnly ? 'Komentar' : undefined} aria-haspopup="dialog" onClick={onClick}>
     <ChatBubbleLeftRightIcon aria-hidden="true" />{!iconOnly && 'Komentar'}
   </button>;
@@ -158,7 +165,7 @@ export default function CommentsPanel({ discussion }) {
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
   }, [open]);
-  if (!scope) return null;
+  if (!DISCUSSION_ENABLED || !scope) return null;
   return (
     <dialog className="kd-comments-dialog" ref={dialog} aria-labelledby={titleId} onClose={closeComments}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

@@ -11,7 +11,7 @@
 | Tinggi | Cache runtime service worker sebelumnya terlalu luas dan dapat membuang shell reader pada pembaruan. | API pihak ketiga tetap melalui jaringan. Cache aset statis Next.js dibatasi. Cache reader yang sengaja dibuat saat mengunduh dipertahankan saat aktivasi worker. |
 | Menengah | Manifest menunjuk screenshot yang tidak tersedia. | Manifest sekarang menunjuk ikon yang tersedia. Instalasi memakai scope root dan mode standalone. |
 | Menengah | Penggunaan reader dan Unduhan di layar kecil perlu ruang untuk kontrol dan safe area. | Panel Unduhan serta Pustaka menggunakan sistem tampilan yang sama. Navigasi bawah memberi ruang untuk indikator sistem. Link dan tombol memiliki nama yang dapat dibaca teknologi bantu. |
-| Menengah | API komentar dan reaksi mengembalikan 200 untuk request publik, tetapi header CORS hanya tersedia untuk origin Shinigami. | Browser KomikDen menggunakan path same-origin di Vercel. Jalur komentar menerima GET. Jalur reaksi meneruskan metode yang dipakai fitur tamu. Respons diskusi memakai `no-store`, dan fallback tetap tersedia saat upstream gagal. |
+| Menengah | Browser KomikDen tidak menerima `Access-Control-Allow-Origin` untuk API diskusi. Routing eksternal Vercel mendapat HTTP 403 dari Cloudflare Shinigami. | Produksi membuka diskusi di halaman Shinigami yang sesuai tanpa memanggil API diskusi yang diblokir. Panel inline tersedia setelah penyedia mengizinkan origin deployment dan konfigurasi diaktifkan saat build. |
 | Rendah | Katalog membawa pustaka HTTP tambahan dan worker menahan gambar dari jaringan. | Katalog memakai Fetch bawaan dengan timeout dan pembatalan. Cache runtime gambar umum dihapus. Ekspor PDF dimuat saat pengguna memintanya. |
 
 ## Hasil verifikasi
@@ -35,3 +35,9 @@
 - Komentar seri dan chapter memakai panel baca saja yang sama. Reaksi tamu berbagi state per halaman dengan bagian akhir reader, dan enam PNG asli disajikan sebagai aset statis. Pembaruan service worker mempertahankan cache reader offline.
 - Lint, delapan tes unit, dan ekspor statis lulus. Audit dependensi tidak menemukan advisori yang diketahui.
 - Playwright memeriksa panel pada lebar 320, 390, 768, 1024, dan 1440 px. Paginasi, sortir, spoiler, serta aksi pilih, ganti, dan hapus reaksi diuji dengan respons lokal. Uji terpisah mengonfirmasi fallback CORS dengan API live, manifest PWA, dan cache unduhan yang tetap tersimpan setelah worker baru aktif.
+
+## Audit akses diskusi
+
+Pada sampel **Immortal's Way Of Life**, Chapter 38, endpoint Shinigami mengembalikan HTTP 200 dengan 65 komentar utama saat audit. Origin resmi Shinigami menerima header CORS yang sesuai, sedangkan origin produksi KomikDen tidak menerimanya. Percobaan routing eksternal di produksi mendapat HTTP 403 dengan halaman blokir Cloudflare. Dua endpoint lama yang tercatat di dokumentasi lokal juga mendapat HTTP 403.
+
+Setelan default memakai tautan ke seri atau chapter Shinigami. Untuk mengaktifkan panel inline, verifikasi izin origin pada `GET /comment/api/v2/comments`, `GET /comment/api/v2/pages/reactions`, dan preflight POST reaksi tamu. Build tetap memakai ekspor statis.

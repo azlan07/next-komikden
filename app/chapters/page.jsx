@@ -42,7 +42,7 @@ function Reader({ chapterId, offline }) {
   const mangaId = chapter?.manga_id;
   const discussion = useDiscussion(offline ? null : mangaId, chapterId);
   const canDiscuss = Boolean(discussion.scope);
-  const { enableReactions } = discussion;
+  const { available: inlineDiscussion, enableReactions } = discussion;
   const chapterUrl = id => chapterHref(id, offline);
   const ChapterLink = offline ? 'a' : Link;
   const previousId = chapterIdOf(previous);
@@ -61,7 +61,7 @@ function Reader({ chapterId, offline }) {
   }, [canDiscuss, mangaId, chapterId, images.length]);
 
   useEffect(() => {
-    if (!canDiscuss || !images.length || !endCard.current) return;
+    if (!inlineDiscussion || !canDiscuss || !images.length || !endCard.current) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       enableReactions(true);
@@ -69,7 +69,7 @@ function Reader({ chapterId, offline }) {
     }, { rootMargin: '200px' });
     observer.observe(endCard.current);
     return () => observer.disconnect();
-  }, [canDiscuss, images.length, enableReactions]);
+  }, [inlineDiscussion, canDiscuss, images.length, enableReactions]);
 
   useEffect(() => {
     if (!auto) return;
@@ -137,7 +137,7 @@ function Reader({ chapterId, offline }) {
               {canDiscuss && <PageReactions reactions={discussion.reactions} sourceHref={discussion.scope.sourceHref} />}
               <div className="kd-actions">
                 {nextId && <ChapterLink className="kd-button kd-primary" href={chapterUrl(nextId)}>Chapter {next.chapter_number}<ArrowRightIcon aria-hidden="true" /></ChapterLink>}
-                {canDiscuss && <CommentsButton onClick={openComments} />}
+                {canDiscuss && <CommentsButton onClick={openComments} sourceHref={discussion.scope.sourceHref} />}
               </div>
             </section>
           )}
@@ -157,7 +157,7 @@ function Reader({ chapterId, offline }) {
             {images.length > 0 && <button className="kd-button kd-icon" type="button" aria-label="Gulir otomatis" aria-pressed={auto} onClick={() => setAuto(!auto)}>
               {auto ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
             </button>}
-            {canDiscuss && <CommentsButton onClick={openComments} iconOnly />}
+            {canDiscuss && <CommentsButton onClick={openComments} sourceHref={discussion.scope.sourceHref} iconOnly />}
             {nextId
               ? <ChapterLink className="kd-button kd-icon" href={chapterUrl(nextId)} aria-label="Chapter selanjutnya"><ArrowRightIcon aria-hidden="true" /></ChapterLink>
               : <button className="kd-button kd-icon" type="button" disabled aria-label="Chapter selanjutnya"><ArrowRightIcon aria-hidden="true" /></button>}
