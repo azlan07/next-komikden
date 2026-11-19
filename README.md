@@ -18,7 +18,7 @@ pnpm dev
 
 Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai sumber opsional pada localhost selama endpoint mendukung akses browser.
 
-Tombol **Komentar** di detail seri dan reader membuka panel baca saja. Panel mengambil komentar dan reaksi tamu langsung dari API publik Shinigami. Aksi reaksi memakai kredensial tamu dari Shinigami. Jika API tidak dapat diakses dari origin KomikDen, panel menampilkan **Buka di Shinigami**. Loading, skeleton, badge, dan alert daisyUI memakai token tema KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
+Tombol **Komentar** di detail seri dan reader membuka panel baca saja. Di Vercel, request diskusi memakai jalur same-origin `/api/discussion/` yang dipetakan ke endpoint publik Shinigami. Aksi reaksi memakai kredensial tamu yang diterbitkan Shinigami. Preview lokal dengan `pnpm dev` dan host statis tanpa routing tersebut menampilkan **Buka di Shinigami**. Loading, skeleton, badge, dan alert daisyUI memakai token tema KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
 
 ## Pemeriksaan dan deployment
 
@@ -30,7 +30,7 @@ pnpm build
 python3 -m http.server --directory out 3000
 ```
 
-Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker serta memetakan tautan lama ke halaman viewer. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
+Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker, memetakan tautan lama ke viewer, dan meneruskan request diskusi dengan path serta metode yang ditentukan. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
 
 ## PWA dan baca offline
 

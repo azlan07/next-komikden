@@ -2,7 +2,7 @@ import { isLocalhost } from './isLocalhost';
 import { COMMENT_LIMIT, REACTIONS } from './discussion.mjs';
 
 const BASE_URL = 'https://api.shinigami.io/v1';
-const DISCUSSION_URL = 'https://api.shinigami.io/comment/api/v2';
+const DISCUSSION_PATH = '/api/discussion';
 
 /**
  * Fetch komikcast — hanya bisa dari localhost (residential IP).
@@ -14,17 +14,17 @@ function requestSignal(signal) {
 }
 
 async function discussionRequest(path, { params, body, guest, signal } = {}) {
-  const url = new URL(DISCUSSION_URL + path);
-  if (params) url.search = new URLSearchParams(params);
+  const query = params ? `?${new URLSearchParams(params)}` : '';
   const headers = {};
   if (guest) headers['X-Komentar-Guest'] = guest;
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(url, {
+  const response = await fetch(DISCUSSION_PATH + path + query, {
     method: body ? 'POST' : 'GET',
     body: body ? JSON.stringify(body) : undefined,
     headers,
     credentials: 'omit',
     cache: 'no-store',
+    redirect: 'error',
     signal: requestSignal(signal),
   });
   if (!response.ok) {

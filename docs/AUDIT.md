@@ -11,7 +11,7 @@
 | Tinggi | Cache runtime service worker sebelumnya terlalu luas dan dapat membuang shell reader pada pembaruan. | API pihak ketiga tetap melalui jaringan. Cache aset statis Next.js dibatasi. Cache reader yang sengaja dibuat saat mengunduh dipertahankan saat aktivasi worker. |
 | Menengah | Manifest menunjuk screenshot yang tidak tersedia. | Manifest sekarang menunjuk ikon yang tersedia. Instalasi memakai scope root dan mode standalone. |
 | Menengah | Penggunaan reader dan Unduhan di layar kecil perlu ruang untuk kontrol dan safe area. | Panel Unduhan serta Pustaka menggunakan sistem tampilan yang sama. Navigasi bawah memberi ruang untuk indikator sistem. Link dan tombol memiliki nama yang dapat dibaca teknologi bantu. |
-| Menengah | API komentar dan reaksi tidak mengizinkan origin KomikDen lewat CORS. | Panel komentar menampilkan tautan `Buka di Shinigami` saat request langsung gagal. Katalog dan chapter memakai endpoint publik yang mengizinkan browser. |
+| Menengah | API komentar dan reaksi mengembalikan 200 untuk request publik, tetapi header CORS hanya tersedia untuk origin Shinigami. | Browser KomikDen menggunakan path same-origin di Vercel. Jalur komentar menerima GET. Jalur reaksi meneruskan metode yang dipakai fitur tamu. Respons diskusi memakai `no-store`, dan fallback tetap tersedia saat upstream gagal. |
 | Rendah | Katalog membawa pustaka HTTP tambahan dan worker menahan gambar dari jaringan. | Katalog memakai Fetch bawaan dengan timeout dan pembatalan. Cache runtime gambar umum dihapus. Ekspor PDF dimuat saat pengguna memintanya. |
 
 ## Hasil verifikasi

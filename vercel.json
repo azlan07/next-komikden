@@ -3,12 +3,51 @@
   "framework": null,
   "buildCommand": "pnpm build",
   "outputDirectory": "out",
-  "headers": [
-    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/manifest.json", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
-  ],
-  "rewrites": [
-    { "source": "/comics/:id", "destination": "/comics/" },
-    { "source": "/chapters/:id", "destination": "/chapters/" }
+  "routes": [
+    { "src": "^/sw\\.js$", "headers": { "Cache-Control": "no-cache" }, "continue": true },
+    { "src": "^/manifest\\.json$", "headers": { "Content-Type": "application/manifest+json" }, "continue": true },
+    {
+      "src": "^/api/discussion/(?:comments|pages/reactions(?:/guest)?)/?$",
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "Vercel-CDN-Cache-Control": "no-store",
+        "Content-Security-Policy": "sandbox; default-src 'none'; frame-ancestors 'none'",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "transforms": [
+        { "type": "request.headers", "op": "delete", "target": { "key": "authorization" } },
+        { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
+        { "type": "response.headers", "op": "delete", "target": { "key": "set-cookie" } }
+      ],
+      "continue": true
+    },
+    {
+      "src": "^/api/discussion/comments/?$",
+      "methods": ["GET"],
+      "dest": "https://api.shinigami.io/comment/api/v2/comments"
+    },
+    {
+      "src": "^/api/discussion/pages/reactions/?$",
+      "methods": ["GET"],
+      "dest": "https://api.shinigami.io/comment/api/v2/pages/reactions"
+    },
+    {
+      "src": "^/api/discussion/pages/reactions/?$",
+      "methods": ["POST"],
+      "has": [{ "type": "header", "key": "content-type", "value": "application/json" }],
+      "dest": "https://api.shinigami.io/comment/api/v2/pages/reactions"
+    },
+    {
+      "src": "^/api/discussion/pages/reactions/guest/?$",
+      "methods": ["POST"],
+      "has": [{ "type": "header", "key": "content-type", "value": "application/json" }],
+      "dest": "https://api.shinigami.io/comment/api/v2/pages/reactions/guest"
+    },
+    { "src": "^/api/discussion/comments/?$", "status": 405, "headers": { "Allow": "GET" } },
+    { "src": "^/api/discussion/pages/reactions/?$", "status": 405, "headers": { "Allow": "GET, POST" } },
+    { "src": "^/api/discussion/pages/reactions/guest/?$", "status": 405, "headers": { "Allow": "POST" } },
+    { "handle": "filesystem" },
+    { "src": "^/comics/[^/]+/?$", "dest": "/comics/" },
+    { "src": "^/chapters/[^/]+/?$", "dest": "/chapters/" }
   ]
 }
