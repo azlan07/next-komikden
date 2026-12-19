@@ -20,9 +20,10 @@ export default function DownloadChapterButton({ mangaInfo, chapter, images, down
     setProgress(0);
     try {
       const data = images ? chapter : (await getChapterDetail(id)).data;
-      await downloadChapterToPDF(mangaInfo, data, images || chapterImagesOf(data), setProgress);
+      const { offlineReady } = await downloadChapterToPDF(mangaInfo, data, images || chapterImagesOf(data), setProgress);
       downloads.markAsDownloaded(id);
-      showToast('Chapter tersimpan di Unduhan.', 'success');
+      if (offlineReady) showToast('Chapter tersimpan di Unduhan.', 'success');
+      else showToast('Chapter tersimpan, tetapi reader offline belum siap. Buka Unduhan saat online.', 'error', 6000);
     } catch {
       showToast('Chapter gagal diunduh.', 'error');
     } finally {

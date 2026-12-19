@@ -2,7 +2,7 @@
 
 Katalog dan pembaca manga, manhwa, dan manhua berbahasa Indonesia. Katalog Shinigami memuat 24 judul per batch dan mendukung pencarian, pengurutan, filter Project/Mirror, dan taksonomi. Detail seri, reader, pustaka lokal, dan ekspor PDF tersedia di antarmuka yang sama. KomikDen dibangun sebagai frontend statis yang membaca API publik pihak ketiga.
 
-[KomikDen produksi](https://new-komikden.vercel.app/) · [Audit teknis](docs/AUDIT.md) · [Build APK Android](https://github.com/azlan07/new-komikden/actions/workflows/android.yml)
+[KomikDen produksi](https://new-komikden.vercel.app/) · [Audit teknis](docs/AUDIT.md)
 
 Clone by **utiedev**. [Shinigami](https://s1.shinigami.mx/)
 
@@ -47,15 +47,3 @@ Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. K
 Dari Chrome Android, buka [KomikDen](https://new-komikden.vercel.app/) lalu pilih **Pasang aplikasi** jika tombol tampil. Opsi **Tambahkan ke layar utama** atau **Instal aplikasi** juga bisa tersedia di menu browser. Pada iOS, gunakan **Bagikan → Tambahkan ke Layar Utama** di Safari.
 
 Instalasi PWA memakai HTTPS. Untuk mencoba di komputer sendiri, Chromium juga menerima `localhost`. Simpan chapter saat online dengan **Unduh PDF**, lalu buka **Unduhan** untuk membaca salinannya tanpa koneksi. Katalog dan ulasan mengambil data dari layanan sumber. Data unduhan disimpan pada perangkat dan dapat ikut terhapus saat data situs dibersihkan.
-
-## APK Android
-
-1. Buka workflow [Build Android APK](https://github.com/azlan07/new-komikden/actions/workflows/android.yml).
-2. Pilih run yang berhasil, unduh artefak **KomikDen-Android**, lalu ekstrak `KomikDen-debug.apk`.
-3. Pasang di perangkat Android 7 atau lebih baru yang mengizinkan instalasi dari sumber tersebut. Build debug memakai sertifikat pengujian dan paket `app.komikden.android`.
-
-APK memakai Trusted Web Activity (TWA), yaitu antarmuka Android yang membuka domain KomikDen lewat browser yang mendukungnya. Tombol launcher dan penandatanganan APK berasal dari proyek Android. Katalog tetap tersambung ke domain produksi.
-
-Untuk fullscreen TWA, ambil SHA-256 sertifikat build dari `signature.txt` dalam artefak. Isi `ANDROID_SHA256_FINGERPRINTS` pada deployment dengan fingerprint format `AA:BB:…` (lihat `assetlinks.json` dalam artefak), lalu deploy ulang. Periksa [Digital Asset Links](https://new-komikden.vercel.app/.well-known/assetlinks.json) dan pastikan paket serta fingerprint cocok. Tanpa asosiasi tersebut, APK membuka tampilan Custom Tab dengan toolbar browser. Gunakan keystore rilis yang sama untuk distribusi dan pembaruan Android jangka panjang. Simpan keystore serta sandinya di luar Git.
-
-Untuk build lokal Android, siapkan JDK 17, Gradle 8.13, Android SDK 36 dan Build Tools 36.0.0, lalu jalankan `gradle -p android assembleDebug`. Hasilnya ada di `android/app/build/outputs/apk/debug/app-debug.apk`.

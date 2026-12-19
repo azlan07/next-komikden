@@ -8,6 +8,7 @@ import CommentsPanel, { CommentsButton } from '../components/CommentsPanel';
 import DownloadChapterButton from '../components/DownloadChapterButton';
 import { LoadingState } from '../components/LoadingState';
 import PageReactions from '../components/PageReactions';
+import RefreshButton from '../components/RefreshButton';
 import ThemeToggle from '../components/ThemeToggle';
 import TouchGestures from '../components/TouchGestures';
 import { useToast } from '../contexts/ToastContext';
@@ -31,7 +32,7 @@ function ReaderImage({ url, index }) {
 }
 
 function Reader({ chapterId, offline }) {
-  const { manga, chapter, images, list, previous, next, loading, error, retry } = useChapterData(chapterId, offline);
+  const { manga, chapter, images, list, previous, next, loading, error, listError, retry } = useChapterData(chapterId, offline);
   const { markChapterAsRead } = useReadChapters();
   const downloads = useDownloads();
   const { showToast } = useToast();
@@ -51,9 +52,13 @@ function Reader({ chapterId, offline }) {
   const title = chapter ? `Chapter ${chapter.chapter_number}` : 'Reader';
 
   useEffect(() => {
-    if (!chapter || offline) return;
+    if (listError) showToast('Daftar chapter gagal dimuat.', 'error');
+  }, [listError, showToast]);
+
+  useEffect(() => {
+    if (!chapter) return;
     markChapterAsRead(chapterId);
-  }, [chapterId, chapter, offline, markChapterAsRead]);
+  }, [chapterId, chapter, markChapterAsRead]);
 
   useEffect(() => {
     if (!canDiscuss || !images.length || reported.current) return;
@@ -117,6 +122,7 @@ function Reader({ chapterId, offline }) {
           {manga && <p>{manga.title}</p>}
           <h1>{title}{chapter?.chapter_title ? ` · ${chapter.chapter_title}` : ''}</h1>
         </div>
+        <RefreshButton />
         <ThemeToggle />
         {!offline && chapter && (
           <>

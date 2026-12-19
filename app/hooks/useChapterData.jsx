@@ -7,7 +7,7 @@ import { isKomikcast } from '../utils/comicDisplay.js';
 
 const empty = { chapter: null, manga: null, images: [], list: [], loading: true, error: null };
 
-async function loadOffline(chapterId) {
+async function loadOffline(chapterId, urls) {
   const { default: localforage } = await import('localforage');
   const store = localforage.createInstance({ name: 'komikden', storeName: 'downloads' });
   const saved = await store.getItem(`chapter_${chapterId}`);
@@ -22,7 +22,12 @@ async function loadOffline(chapterId) {
   return {
     chapter: { id: saved.id, manga_id: saved.mangaId, chapter_number: saved.chapterNumber, title: saved.chapterTitle },
     manga: { id: saved.mangaId, title: saved.mangaTitle },
-    images: (saved.images || []).map((url, index) => ({ url, index })),
+    images: (saved.images || []).map((image, index) => {
+      if (typeof image === 'string') return { url: image, index };
+      const url = URL.createObjectURL(image);
+      urls.push(url);
+      return { url, index };
+    }),
     list, loading: false, error: null,
   };
 }
@@ -34,12 +39,14 @@ export function useChapterData(chapterId, offline) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    const urls = [];
     const set = updater => {
       if (!signal.aborted) setState(updater);
     };
     const run = async () => {
       if (offline) {
-        set(await loadOffline(chapterId));
+        set(await loadOffline(chapterId, urls));
+        if (signal.aborted) urls.forEach(url => URL.revokeObjectURL(url));
         return;
       }
       const { data: chapter } = await getChapterDetail(chapterId, signal);
@@ -54,13 +61,16 @@ export function useChapterData(chapterId, offline) {
       }).catch(() => {});
       getChapterList(chapter.manga_id, listParams, signal).then(({ data }) => {
         if (Array.isArray(data)) set(previous => ({ ...previous, list: data }));
-      }).catch(() => {});
+      }).catch(() => set(previous => ({ ...previous, listError: true })));
     };
 
     run().catch(() => set({ ...empty, loading: false, error: offline
       ? 'Unduhan chapter tidak ditemukan.'
       : 'Chapter gagal dimuat. Coba lagi.' }));
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      urls.forEach(url => URL.revokeObjectURL(url));
+    };
   }, [chapterId, offline, version]);
 
   const index = state.list.findIndex(chapter => chapterIdOf(chapter) === chapterId);

@@ -20,6 +20,7 @@ export const isKomikcast = id => typeof id === 'string' && id.startsWith('komikc
 
 export function plainText(value) {
   if (typeof value !== 'string') return '';
-  return value.replace(/<[^>]*>/g, '').replace(/&(?:#x20|#32|nbsp);/gi, ' ')
+  // Only real tags: titles such as <The Great Demon> are part of the text.
+  return value.replace(/<\/?(p|br|b|i|em|strong|span|div|ul|ol|li)(\s[^>]*)?\/?>/g, '').replace(/&(?:#x20|#32|nbsp);/gi, ' ')
     .replace(/&amp;/g, '&').replace(/&#(?:39|x27);/gi, "'").replace(/&quot;/g, '"').trim();
 }

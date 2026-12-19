@@ -1,6 +1,8 @@
 import { chapterHref } from './catalog.mjs';
+import { requestSignal } from './requestSignal.mjs';
 
 let downloadsStore = null;
+const running = new Map();
 
 async function getDownloadsStore() {
   if (!downloadsStore) {
@@ -14,25 +16,30 @@ async function getDownloadsStore() {
 }
 
 /**
- * Download chapter images, compile to PDF, and store in localforage.
- * Cover image is only fetched if not already cached from a previous download
- * of the same manga.
+ * Store chapter images as blobs for offline reading. The PDF is built on export.
  *
  * @param {Object} mangaInfo  - Information about the manga.
  * @param {Object} chapterData - Information about the chapter.
  * @param {Array}  images     - Array of image objects or URL strings.
  * @param {Function} onProgress - Callback for progress updates (0-100).
- * @returns {Promise<Object>} downloadData
+ * @returns {Promise<{offlineReady: boolean}>}
  */
 export async function downloadChapterToPDF(mangaInfo, chapterData, images, onProgress) {
+  // A remounted button must join the running download instead of starting another.
+  const key = chapterData?.id || chapterData?.chapter_id || chapterData?._id;
+  if (!running.has(key)) {
+    running.set(key, saveChapter(mangaInfo, chapterData, images, onProgress).finally(() => running.delete(key)));
+  }
+  return running.get(key);
+}
+
+async function saveChapter(mangaInfo, chapterData, images, onProgress) {
   if (!images || images.length === 0) throw new Error('No images to download.');
   if (!mangaInfo || !chapterData) throw new Error('Missing manga or chapter metadata.');
 
-  // Dynamically load heavy dependencies on-demand to improve initial bundle sizes and JS compilation times
-  const [ { default: jsPDF }, store ] = await Promise.all([
-    import('jspdf'),
-    getDownloadsStore()
-  ]);
+  const store = await getDownloadsStore();
+  // Ask the browser not to evict downloads; refusal is fine.
+  navigator.storage?.persist?.().catch(() => {});
 
   const idValue = chapterData.id || chapterData.chapter_id || chapterData._id;
   const chapterId = idValue ? idValue.toString() : `ch_${Date.now()}`;
@@ -40,100 +47,93 @@ export async function downloadChapterToPDF(mangaInfo, chapterData, images, onPro
   const mangaIdValue = mangaInfo.id || mangaInfo.manga_id || mangaInfo._id;
   const mangaId = mangaIdValue ? mangaIdValue.toString() : `mg_${Date.now()}`;
 
-  // ── Cover: reuse cached base64 from a sibling chapter of the same manga ──
+  // ── Cover: reuse the thumbnail of a sibling chapter of the same manga ──
   let coverUrl = '';
   try {
     const cRawUrl = mangaInfo.cover_image_url || mangaInfo.cover_url || mangaInfo.coverUrl || '';
-    // Try to find a previously cached cover for this manga
-    let cachedCover = null;
     await store.iterate((value, key) => {
-      if (key.startsWith('chapter_') && value.mangaId === mangaId && value.coverUrl) {
-        cachedCover = value.coverUrl;
+      if (key.startsWith('chapter_') && value.mangaId === mangaId && value.coverUrl?.startsWith('data:')) {
+        coverUrl = value.coverUrl;
         return false; // break
       }
     });
-
-    if (cachedCover) {
-      // Reuse the already-downloaded base64 cover
-      coverUrl = cachedCover;
-    } else if (cRawUrl) {
-      // First download for this manga → fetch and convert
-      try {
-        const proxyCoverUrl = imageRequestUrl(cRawUrl);
-        const cRes = await fetch(proxyCoverUrl);
-        if (cRes.ok) {
-          const cBlob = await cRes.blob();
-          coverUrl = await blobToBase64(cBlob);
-        } else {
-          coverUrl = cRawUrl; // fallback to URL
-        }
-      } catch (e) {
-        console.warn('Failed to fetch cover image, using URL fallback:', e);
-        coverUrl = cRawUrl;
-      }
-    }
+    if (!coverUrl && cRawUrl) coverUrl = await coverThumbnail(cRawUrl).catch(() => cRawUrl);
   } catch (e) {
     console.warn('Cover cache lookup failed:', e);
-    coverUrl = mangaInfo.cover_url || mangaInfo.coverUrl || '';
   }
 
-  // ── PDF compilation ──
-  const pdf = new jsPDF({
-    orientation: 'portrait',
-    unit: 'px',
-    format: 'a4',
-  });
-
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const imagesBase64 = [];
-
+  const pages = [];
   for (let i = 0; i < images.length; i++) {
     if (onProgress) onProgress(Math.round((i / images.length) * 100));
 
-    const url = images[i].url || images[i];
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Gambar halaman ${i + 1} gagal dimuat.`);
-
-    const base64data = await blobToBase64(await response.blob());
-    const img = await loadImage(base64data);
-    const scaledHeight = (img.height / img.width) * pageWidth;
-
-    if (i === 0) pdf.deletePage(1);
-    pdf.addPage([pageWidth, scaledHeight], 'portrait');
-    pdf.addImage(base64data, 'JPEG', 0, 0, pageWidth, scaledHeight);
-    imagesBase64.push(base64data);
+    const blob = await fetchImage(images[i].url || images[i]).catch(() => {
+      throw new Error(`Gambar halaman ${i + 1} gagal dimuat.`);
+    });
+    (await createImageBitmap(blob)).close(); // rejects a response that is not a readable image
+    pages.push(blob);
   }
 
   if (onProgress) onProgress(100);
 
-  const pdfBlob = pdf.output('blob');
-
-  const downloadData = {
+  await store.setItem(`chapter_${chapterId}`, {
     id: chapterId,
     mangaId,
     mangaTitle: mangaInfo.title,
     chapterTitle: chapterData.chapter_title || chapterData.title || `Chapter ${chapterData.chapter_number}`,
     chapterNumber: chapterData.chapter_number,
     coverUrl,
-    blob: pdfBlob,
-    images: imagesBase64,
+    images: pages,
     downloadedAt: new Date().toISOString(),
-    sizeBytes: pdfBlob.size,
-  };
+    sizeBytes: pages.reduce((total, page) => total + page.size, 0),
+  });
 
-  await store.setItem(`chapter_${chapterId}`, downloadData);
   try {
     await cacheOfflineReader(chapterId);
+    return { offlineReady: true };
   } catch {
-    // The PDF is already stored even if the browser cannot cache the reader shell.
+    // The images are stored; the downloads page retries the reader shell.
+    return { offlineReady: false };
   }
+}
 
-  return downloadData;
+/** Records written before blobs were stored already carry `blob` and base64 images. */
+export async function buildPdfBlob(item) {
+  if (item.blob) return item.blob;
+  const { default: jsPDF } = await import('jspdf');
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: 'a4' });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+
+  for (let i = 0; i < item.images.length; i++) {
+    const data = typeof item.images[i] === 'string' ? item.images[i] : await blobToBase64(item.images[i]);
+    const img = await loadImage(data);
+    const height = (img.height / img.width) * pageWidth;
+    if (i === 0) pdf.deletePage(1);
+    pdf.addPage([pageWidth, height], 'portrait');
+    pdf.addImage(data, 'JPEG', 0, 0, pageWidth, height, undefined, 'FAST');
+  }
+  return pdf.output('blob');
 }
 
 // ── Private helpers ──────────────────────────────────────────────────────────
 
-async function cacheOfflineReader(chapterId) {
+async function fetchImage(url) {
+  const response = await fetch(url, { signal: requestSignal(undefined, 30000) });
+  if (!response.ok) throw new Error('Gambar gagal dimuat.');
+  return response.blob();
+}
+
+// Full-size covers reach several MB; the library only shows a thumbnail.
+async function coverThumbnail(url) {
+  const bitmap = await createImageBitmap(await fetchImage(url));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(240, bitmap.width);
+  canvas.height = Math.round((bitmap.height / bitmap.width) * canvas.width);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
+export async function cacheOfflineReader(chapterId) {
   if (!('caches' in window)) return;
   const cache = await caches.open('komikden-offline-readers-v1');
   const paths = [chapterHref(chapterId, true)];

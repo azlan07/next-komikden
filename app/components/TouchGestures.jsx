@@ -6,14 +6,20 @@ const TouchGestures = ({ onPrevChapter, onNextChapter, children }) => {
   const startX = useRef(0);
   const startY = useRef(0);
   const touchStartTime = useRef(0);
+  const multiTouch = useRef(false);
 
   const handleTouchStart = (e) => {
+    multiTouch.current = e.touches.length > 1;
+    if (multiTouch.current) return;
     startX.current = e.touches[0].clientX;
     startY.current = e.touches[0].clientY;
     touchStartTime.current = Date.now();
   };
 
   const handleTouchEnd = (e) => {
+    // Pinching, or panning a zoomed page, must not change chapter.
+    if (multiTouch.current || window.visualViewport?.scale > 1.01) return;
+
     const endX = e.changedTouches[0].clientX;
     const endY = e.changedTouches[0].clientY;
     const diffX = startX.current - endX;
@@ -41,7 +47,7 @@ const TouchGestures = ({ onPrevChapter, onNextChapter, children }) => {
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="touch-pan-y"
+      className="touch-pan-y touch-pinch-zoom"
     >
       {children}
     </div>

@@ -371,3 +371,8 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
   .kd-comments-header { padding-inline: 12px; }
   .kd-comments-scroll { padding-inline: 12px; }
 }
+
+@media (max-width: 400px) {
+  .kd-reader-header { gap: 4px; padding-inline: 6px; }
+  .kd-reader-header .kd-icon { width: 38px; }
+}

@@ -92,7 +92,7 @@ function Series({ mangaId }) {
                 {manga.alternative_title && <p className="kd-series-alt line-clamp-2">{manga.alternative_title}</p>}
                 {(authors || artists) && <p className="kd-series-credits">{[authors && `Penulis · ${authors}`, artists && `Artis · ${artists}`].filter(Boolean).join(' / ')}</p>}
                 <dl className="kd-stats">
-                  <div><dt>Rating</dt><dd>{formatStat(manga.user_rate)}</dd></div>
+                  <div><dt>Rating</dt><dd>{manga.user_rate > 0 ? formatStat(manga.user_rate) : '—'}</dd></div>
                   <div><dt>Bookmark</dt><dd>{formatStat(manga.bookmark_count)}</dd></div>
                   <div><dt>Dibaca</dt><dd>{formatStat(manga.view_count ?? manga.views)}</dd></div>
                   <div><dt>Peringkat</dt><dd>{manga.rank ? `#${manga.rank}` : '—'}</dd></div>

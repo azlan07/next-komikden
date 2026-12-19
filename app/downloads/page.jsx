@@ -8,14 +8,24 @@ import ComicArtwork from '../components/ComicArtwork';
 import { LoadingState } from '../components/LoadingState';
 import { useToast } from '../contexts/ToastContext';
 import { chapterHref } from '../utils/catalog.mjs';
+import { buildPdfBlob, cacheOfflineReader } from '../utils/pdfDownloader.js';
 
-function savePdf(item) {
-  const url = URL.createObjectURL(item.blob);
+function savePdf(item, blob) {
+  const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = `${item.mangaTitle} - ${item.chapterTitle}.pdf`;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Retries reader pages that could not be cached while downloading.
+async function repairOfflineReaders(ids) {
+  if (!navigator.onLine || !('caches' in window)) return;
+  const cache = await caches.open('komikden-offline-readers-v1');
+  for (const id of ids) {
+    if (!(await cache.match(chapterHref(id, true), { ignoreVary: true }))) await cacheOfflineReader(id);
+  }
 }
 
 export default function Downloads() {
@@ -31,10 +41,12 @@ export default function Downloads() {
     store.iterate((item, key) => {
       if (key.startsWith('chapter_')) entries.push({
         id: item.id, mangaTitle: item.mangaTitle, chapterTitle: item.chapterTitle,
-        coverUrl: item.coverUrl, downloadedAt: item.downloadedAt, hasPdf: Boolean(item.blob),
+        coverUrl: item.coverUrl, downloadedAt: item.downloadedAt, hasPdf: Boolean(item.blob || item.images?.length),
       });
     }).then(() => {
-      if (active) setItems(entries.sort((a, b) => Date.parse(b.downloadedAt) - Date.parse(a.downloadedAt)));
+      if (!active) return;
+      setItems(entries.sort((a, b) => Date.parse(b.downloadedAt) - Date.parse(a.downloadedAt)));
+      repairOfflineReaders(entries.map(entry => entry.id)).catch(() => {});
     }).catch(() => {
       if (active) { setItems([]); setError(true); }
     });
@@ -44,8 +56,8 @@ export default function Downloads() {
   async function exportPdf(id) {
     try {
       const item = await store.getItem(`chapter_${id}`);
-      if (!item?.blob) throw new Error('PDF tidak ditemukan.');
-      savePdf(item);
+      if (!item) throw new Error('Unduhan tidak ditemukan.');
+      savePdf(item, await buildPdfBlob(item));
     } catch {
       showToast('PDF gagal disimpan.', 'error');
     }

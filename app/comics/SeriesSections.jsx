@@ -43,7 +43,12 @@ function SeriesReviews({ mangaId }) {
               <strong>{review.author_name || review.author_username}</strong>
               {review.review?.score != null && <span> · {review.review.score}</span>}
               {review.title && <h3>{review.title}</h3>}
-              <p>{review.is_spoiler ? 'Ulasan ini mengandung spoiler.' : plainText(review.content)}</p>
+              {review.is_spoiler ? (
+                  <details className="kd-comment-spoiler">
+                    <summary className="kd-link">Tampilkan spoiler</summary>
+                    <p>{plainText(review.content)}</p>
+                  </details>
+                ) : <p>{plainText(review.content)}</p>}
             </li>
           ))}
         </ul>

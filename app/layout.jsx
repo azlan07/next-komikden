@@ -27,7 +27,7 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/komikden.svg", sizes: "any", type: "image/svg+xml" },
+      { url: "/icons/komikden.svg?v=3", sizes: "any", type: "image/svg+xml" },
     ],
     apple: [
       { url: "/icons/icon-152x152.png", sizes: "152x152", type: "image/png" },

@@ -112,7 +112,8 @@ function Catalog() {
   const { items, loading, error, hasMore, loadMore, retry } = useMangaData(queryString);
   const isLocal = useIsLocalhost();
   const [draft, setDraft] = useState({ query, value: query });
-  const input = draft.query === query ? draft.value : query;
+  // The URL holds the trimmed value; keep the typed spaces.
+  const input = draft.query === query || draft.value.trim() === query ? draft.value : query;
   const [open, setOpen] = useState(false);
   const [taxonomies, setTaxonomies] = useState({});
   const [taxonomyError, setTaxonomyError] = useState(false);

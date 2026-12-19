@@ -36,10 +36,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Favorit",
-      "short_name": "Favorit",
-      "description": "Lihat daftar komik favorit",
+      "name": "Pustaka",
+      "short_name": "Pustaka",
+      "description": "Komik yang disimpan",
       "url": "/favorit/",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Unduhan",
+      "short_name": "Unduhan",
+      "description": "Chapter untuk dibaca offline",
+      "url": "/downloads/",
       "icons": [
         {
           "src": "/icons/icon-192x192.png",

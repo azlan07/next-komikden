@@ -1,5 +1,6 @@
 import { isLocalhost } from './isLocalhost';
 import { COMMENT_LIMIT, REACTIONS } from './discussion.mjs';
+import { requestSignal } from './requestSignal.mjs';
 
 const BASE_URL = 'https://api.shinigami.io/v1';
 const DISCUSSION_URL = 'https://api.shinigami.io/comment/api/v2';
@@ -8,11 +9,6 @@ const DISCUSSION_URL = 'https://api.shinigami.io/comment/api/v2';
  * Fetch komikcast — hanya bisa dari localhost (residential IP).
  * Vercel/datacenter IPs diblokir Cloudflare.
  */
-function requestSignal(signal) {
-  const timeout = AbortSignal.timeout(12000);
-  return signal ? AbortSignal.any([signal, timeout]) : timeout;
-}
-
 async function discussionRequest(path, { params, body, guest, signal } = {}) {
   const url = new URL(DISCUSSION_URL + path);
   if (params) url.search = new URLSearchParams(params);

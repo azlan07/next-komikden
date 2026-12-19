@@ -1,5 +1,7 @@
 # Audit KomikDen
 
+> Catatan 20 Desember 2026: angka advisory di bawah berlaku pada tanggalnya. Audit terbaru ada di [docs/audits/](audits/).
+
 19 November 2026 WIB. KomikDen adalah frontend statis untuk membaca katalog dan chapter dari API pihak ketiga. Pustaka serta riwayat baca disimpan di perangkat. Chapter yang diunduh tersimpan di IndexedDB dan shell pembaca offline disimpan oleh service worker. Beban yang diasumsikan adalah kunjungan publik dengan pembacaan dan unduhan oleh pengguna per perangkat. Kapasitas layanan pihak ketiga berada di luar kendali KomikDen.
 
 ## Temuan dan tindakan
