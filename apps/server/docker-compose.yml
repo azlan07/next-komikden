@@ -1,0 +1,13 @@
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:stable
+    ports:
+      # Localhost only. Enable basic_auth before exposing this to a network.
+      - "127.0.0.1:4567:4567"
+    environment:
+      AUTH_MODE: ${AUTH_MODE:-none}
+      AUTH_USERNAME: ${AUTH_USERNAME:-}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+    volumes:
+      - ./data:/home/suwayomi/.local/share/Tachidesk
+    restart: unless-stopped
