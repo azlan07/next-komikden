@@ -14,6 +14,13 @@ Clone by **utiedev**. [Shinigami](https://s1.shinigami.mx/)
 
 Tombol matahari dan bulan tersedia di header dan reader. Tema mengikuti pengaturan perangkat pada kunjungan pertama, lalu menyimpan pilihan di browser. Halaman detail menampilkan kartu bergambar dan paginasi hingga 20 chapter per halaman.
 
+## Struktur monorepo
+
+- `apps/web`: KomikDen dan Dentachiyomi (Next.js, ekspor statis).
+- `apps/server`: Suwayomi-Server lewat Docker Compose.
+
+Perintah di bawah dijalankan dari root. Di Vercel, **Root Directory** proyek harus diganti menjadi `apps/web`.
+
 ## Menjalankan secara lokal
 
 Gunakan Node.js 22 atau 24 dan pnpm 10.
@@ -28,7 +35,7 @@ Buka [http://localhost:3000](http://localhost:3000/). KomikCast tersedia sebagai
 
 Di detail seri dan reader, **Komentar di Shinigami** membuka halaman sumber yang sesuai. Shinigami belum mengizinkan origin KomikDen membaca API diskusi lewat browser. Routing eksternal Vercel juga mendapat HTTP 403 dari Cloudflare Shinigami.
 
-Setelah penyedia mengizinkan origin deployment untuk endpoint komentar dan reaksi tamu, atur `NEXT_PUBLIC_SHINIGAMI_DISCUSSION_ENABLED=true` lalu build ulang. Konfigurasi ini mengaktifkan panel baca saja, sortir, paginasi, dan reaksi tamu. Loading, skeleton, badge, dan alert daisyUI memakai token KomikDen. Enam PNG di `public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
+Setelah penyedia mengizinkan origin deployment untuk endpoint komentar dan reaksi tamu, atur `NEXT_PUBLIC_SHINIGAMI_DISCUSSION_ENABLED=true` lalu build ulang. Konfigurasi ini mengaktifkan panel baca saja, sortir, paginasi, dan reaksi tamu. Loading, skeleton, badge, dan alert daisyUI memakai token KomikDen. Enam PNG di `apps/web/public/reactions/` berasal dari [aset reaksi Shinigami](https://s1.shinigami.mx/).
 
 ## Pemeriksaan dan deployment
 
@@ -37,10 +44,10 @@ pnpm lint
 pnpm test
 pnpm audit --prod
 pnpm build
-python3 -m http.server --directory out 3000
+python3 -m http.server --directory apps/web/out 3000
 ```
 
-Build menghasilkan situs statis di `out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker serta memetakan tautan lama ke halaman viewer. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
+Build menghasilkan situs statis di `apps/web/out/`. Deploy direktori itu ke host HTTPS. Konfigurasi Vercel menyediakan header manifest dan service worker serta memetakan tautan lama ke halaman viewer. Pustaka, riwayat baca, dan chapter unduhan tersimpan di perangkat.
 
 ## PWA dan baca offline
 
