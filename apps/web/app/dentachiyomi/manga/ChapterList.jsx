@@ -23,7 +23,8 @@ export default function ChapterList({ chapters, onChange, emptyText }) {
     .filter(chapter => FILTERS.every(([key, , wanted]) => !filters[key] || chapter[key] === wanted))
     .sort((a, b) => (ascending ? 1 : -1) * (Number(a[sort]) - Number(b[sort])));
   const { page, loadedPages, items } = chapterWindow(shown, requestedPage);
-  const ids = [...selected];
+  // Actions never touch chapters that a filter has hidden.
+  const ids = shown.filter(chapter => selected.has(chapter.id)).map(chapter => chapter.id);
 
   const toggle = id => setSelected(previous => {
     const next = new Set(previous);
@@ -37,9 +38,10 @@ export default function ChapterList({ chapters, onChange, emptyText }) {
       onChange();
     }
   }
+  // Never send lastPageRead here: the server would stamp the chapters as just read.
   const mark = patch => apply(UPDATE_CHAPTERS, { ids, patch });
   // "Previous" means every chapter older than the oldest selected one.
-  const oldest = Math.min(...chapters.filter(chapter => selected.has(chapter.id)).map(chapter => chapter.sourceOrder));
+  const oldest = Math.min(...shown.filter(chapter => selected.has(chapter.id)).map(chapter => chapter.sourceOrder));
   const earlier = chapters.filter(chapter => chapter.sourceOrder < oldest).map(chapter => chapter.id);
 
   return (
@@ -54,12 +56,12 @@ export default function ChapterList({ chapters, onChange, emptyText }) {
         </select>
         <button className="kd-button" type="button" aria-label={ascending ? 'Terlama dulu' : 'Terbaru dulu'} onClick={() => setAscending(!ascending)}>{ascending ? '↑' : '↓'}</button>
       </div>
-      {selected.size > 0 && (
+      {ids.length > 0 && (
         <div className="kd-chips kd-selection" role="group" aria-label="Aksi chapter terpilih">
-          <span>{selected.size} dipilih</span>
-          <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isRead: true, lastPageRead: 0 })}>Tandai dibaca</button>
-          <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isRead: false, lastPageRead: 0 })}>Belum dibaca</button>
-          <button className="kd-button" type="button" disabled={busy || !earlier.length} onClick={() => apply(UPDATE_CHAPTERS, { ids: earlier, patch: { isRead: true, lastPageRead: 0 } })}>Sebelumnya dibaca</button>
+          <span>{ids.length} dipilih</span>
+          <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isRead: true })}>Tandai dibaca</button>
+          <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isRead: false })}>Belum dibaca</button>
+          <button className="kd-button" type="button" disabled={busy || !earlier.length} onClick={() => apply(UPDATE_CHAPTERS, { ids: earlier, patch: { isRead: true } })}>Sebelumnya dibaca</button>
           <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isBookmarked: true })}><BookmarkIcon aria-hidden="true" />Tandai</button>
           <button className="kd-button" type="button" disabled={busy} onClick={() => mark({ isBookmarked: false })}>Lepas tanda</button>
           <button className="kd-button" type="button" disabled={busy} onClick={() => apply(ENQUEUE, { ids })}><ArrowDownTrayIcon aria-hidden="true" />Unduh</button>

@@ -7,6 +7,7 @@ import { ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, Cog6ToothIcon } from '@her
 import { BookmarkIcon as BookmarkSolidIcon } from '@heroicons/react/24/solid';
 import { LoadingState } from '../../components/LoadingState';
 import ThemeToggle from '../../components/ThemeToggle';
+import { useToast } from '../../contexts/ToastContext';
 import ClientOnly from '../components/ClientOnly';
 import ServerImage from '../components/ServerImage';
 import ServerProblem from '../components/ServerProblem';
@@ -71,15 +72,28 @@ function Content({ chapter, images, mangaTitle, chapters }) {
     change({ manga });
   };
 
-  const update = useCallback(patch => gql(UPDATE_CHAPTERS, { ids: [id], patch }).catch(() => {}), [id]);
+  const { showToast } = useToast();
+  const update = useCallback(patch => gql(UPDATE_CHAPTERS, { ids: [id], patch }).then(
+    () => true,
+    failure => { showToast(failure.message, 'error'); return false; },
+  ), [id, showToast]);
+  const pending = useRef(null);
 
   // Save progress; reaching the last page marks the chapter read.
   useEffect(() => {
     if (!images.length) return undefined;
-    const last = index === images.length - 1;
-    const timer = setTimeout(() => update(last ? { isRead: true, lastPageRead: index } : { lastPageRead: index }), 700);
+    if (index === images.length - 1) {
+      pending.current = null;
+      update({ isRead: true, lastPageRead: index });
+      return undefined;
+    }
+    pending.current = { lastPageRead: index };
+    const timer = setTimeout(() => { pending.current = null; update({ lastPageRead: index }); }, 700);
     return () => clearTimeout(timer);
   }, [index, images.length, update]);
+
+  // Leaving the chapter before the delay ran out must not lose the position.
+  useEffect(() => () => { if (pending.current) update(pending.current); }, [update]);
 
   // In continuous modes the page crossing the middle of the viewport is the current one.
   useEffect(() => {
@@ -133,7 +147,7 @@ function Content({ chapter, images, mangaTitle, chapters }) {
 
   async function toggleBookmark() {
     setBookmarked(!bookmarked);
-    await update({ isBookmarked: !bookmarked });
+    if (!await update({ isBookmarked: !bookmarked })) setBookmarked(bookmarked);
   }
 
   return (

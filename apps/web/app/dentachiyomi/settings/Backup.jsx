@@ -19,7 +19,8 @@ export default function Backup() {
     link.href = URL.createObjectURL(await response.blob());
     link.download = createBackup.url.split('/').pop();
     link.click();
-    URL.revokeObjectURL(link.href);
+    // Revoking at once can cancel the download in Safari.
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   });
 
   async function restore(event) {
