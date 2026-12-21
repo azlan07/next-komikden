@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { assetUrl, authHeaders, gql, loadSettings, normalizeServerUrl } from '../app/dentachiyomi/lib/client.mjs';
 
 const settings = { url: 'http://h', username: '', password: '' };
+// A short timeout keeps the request timer from holding the test process open.
+const timeout = 10;
 const reply = (status, body) => async () => new Response(body ? JSON.stringify(body) : 'Not Found', { status });
 
 test('server address is normalized', () => {
@@ -24,14 +26,14 @@ test('settings default without a browser', () => {
 test('gql posts to the server and returns data', async () => {
   let seen;
   const fetchImpl = async (url, init) => { seen = { url, init }; return new Response('{"data":{"ok":1}}'); };
-  assert.deepEqual(await gql('q', { id: '9223372036854775807' }, { settings, fetchImpl }), { ok: 1 });
+  assert.deepEqual(await gql('q', { id: '9223372036854775807' }, { settings, fetchImpl, timeout }), { ok: 1 });
   assert.equal(seen.url, 'http://h/api/graphql');
   assert.equal(JSON.parse(seen.init.body).variables.id, '9223372036854775807');
   assert.equal(seen.init.headers.Authorization, undefined);
 });
 
 test('gql reports failures by kind', async () => {
-  const run = fetchImpl => gql('q', {}, { settings, fetchImpl });
+  const run = fetchImpl => gql('q', {}, { settings, fetchImpl, timeout });
   await assert.rejects(run(reply(200, { errors: [{ message: 'boom' }] })), { kind: 'graphql', message: 'boom' });
   await assert.rejects(run(reply(401)), { kind: 'auth' });
   // Suwayomi answers unauthorized GraphQL calls with 404.
@@ -43,7 +45,7 @@ test('gql reports failures by kind', async () => {
 test('an aborted request stays an abort', async () => {
   const controller = new AbortController();
   controller.abort();
-  await assert.rejects(gql('q', {}, { settings, signal: controller.signal, fetchImpl: async (url, { signal }) => { throw signal.reason; } }), { name: 'AbortError' });
+  await assert.rejects(gql('q', {}, { settings, timeout, signal: controller.signal, fetchImpl: async (url, { signal }) => { throw signal.reason; } }), { name: 'AbortError' });
 });
 
 test('basic auth is sent only with a username, non-ASCII included', () => {
