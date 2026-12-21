@@ -41,14 +41,27 @@ export function assetUrl(path, settings) {
   return /^https?:\/\//i.test(path) ? path : settings.url + path;
 }
 
-export async function gql(query, variables, { signal, settings = loadSettings(), fetchImpl = fetch, timeout = 60000 } = {}) {
+export function gql(query, variables, options) {
+  return send(JSON.stringify({ query, variables }), { 'Content-Type': 'application/json' }, options);
+}
+
+// https://github.com/jaydenseric/graphql-multipart-request-spec
+export function gqlUpload(query, name, file, variables, options) {
+  const form = new FormData();
+  form.append('operations', JSON.stringify({ query, variables: { ...variables, [name]: null } }));
+  form.append('map', JSON.stringify({ 0: [`variables.${name}`] }));
+  form.append('0', file, file.name || name);
+  return send(form, {}, { timeout: 600000, ...options });
+}
+
+async function send(payload, headers, { signal, settings = loadSettings(), fetchImpl = fetch, timeout = 60000 } = {}) {
   let response;
   let body;
   try {
     response = await fetchImpl(`${settings.url}/api/graphql`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders(settings) },
-      body: JSON.stringify({ query, variables }),
+      headers: { ...headers, ...authHeaders(settings) },
+      body: payload,
       credentials: 'omit',
       cache: 'no-store',
       signal: requestSignal(signal, timeout),

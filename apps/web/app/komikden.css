@@ -389,3 +389,8 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
 .kd-ext-icon.kd-ext-icon { width: 40px; height: 40px; flex: none; object-fit: contain; border-radius: 6px; }
 .kd-manga-grid { margin-block: 14px; }
 .kd-manga-grid.kd-similar { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); overflow: visible; }
+.kd-filters, .kd-selection { margin-block: 10px; align-items: center; }
+.kd-selection { position: sticky; top: 0; z-index: 5; padding: 8px; background: var(--kd-recess); border: 1px solid var(--kd-line); border-radius: 10px; font-size: .85rem; }
+.kd-check { width: 20px; height: 20px; flex: none; accent-color: var(--kd-accent); }
+.kd-cover-wrap { display: block; position: relative; }
+.kd-cover-badge { position: absolute; top: 6px; left: 6px; padding: 1px 7px; border-radius: 6px; background: var(--kd-accent); color: var(--kd-on-accent); font-size: .72rem; font-weight: 700; }
