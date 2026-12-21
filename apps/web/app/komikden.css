@@ -386,3 +386,6 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
 .kd-form > .kd-button { justify-self: start; }
 .kd-input { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--kd-control); border-radius: 10px; background: var(--kd-recess); color: var(--kd-text); }
 @media (max-width: 360px) { .kd-nav a { font-size: .66rem; } }
+.kd-ext-icon.kd-ext-icon { width: 40px; height: 40px; flex: none; object-fit: contain; border-radius: 6px; }
+.kd-manga-grid { margin-block: 14px; }
+.kd-manga-grid.kd-similar { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); overflow: visible; }
