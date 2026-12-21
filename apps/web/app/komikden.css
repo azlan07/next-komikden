@@ -376,3 +376,13 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
   .kd-reader-header { gap: 4px; padding-inline: 6px; }
   .kd-reader-header .kd-icon { width: 38px; }
 }
+
+.kd-subnav { margin-bottom: 18px; }
+.kd-subnav .kd-chip { display: inline-flex; align-items: center; }
+.kd-center { justify-content: center; }
+.kd-grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kd-form { display: grid; gap: 10px; max-width: 520px; margin-block: 12px; }
+.kd-form label { display: grid; gap: 5px; color: var(--kd-muted); font-size: .84rem; }
+.kd-form > .kd-button { justify-self: start; }
+.kd-input { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--kd-control); border-radius: 10px; background: var(--kd-recess); color: var(--kd-text); }
+@media (max-width: 360px) { .kd-nav a { font-size: .66rem; } }

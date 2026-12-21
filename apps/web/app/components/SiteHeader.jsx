@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowDownTrayIcon, BookOpenIcon, BookmarkIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon, BookOpenIcon, BookmarkIcon, PuzzlePieceIcon } from '@heroicons/react/24/outline';
 import PwaInstallButton from './PwaInstallButton';
 import RefreshButton from './RefreshButton';
 import ThemeToggle from './ThemeToggle';
@@ -10,6 +10,7 @@ const links = [
   { href: '/#komik', label: 'Katalog', Icon: BookOpenIcon },
   { href: '/favorit/', label: 'Pustaka', Icon: BookmarkIcon },
   { href: '/downloads/', label: 'Unduhan', Icon: ArrowDownTrayIcon },
+  { href: '/dentachiyomi/', label: 'Dentachiyomi', Icon: PuzzlePieceIcon },
 ];
 
 export default function SiteHeader({ active = 'Katalog' }) {
