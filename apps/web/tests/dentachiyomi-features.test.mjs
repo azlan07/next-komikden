@@ -74,3 +74,8 @@ test('uploads follow the GraphQL multipart request spec', async () => {
   assert.deepEqual(JSON.parse(body.get('map')), { 0: ['variables.backup'] });
   assert.equal(await body.get('0').text(), 'x');
 });
+
+test('a rejected upload under basic auth explains itself', async () => {
+  const fetchImpl = async () => new Response('CSRF mismatch', { status: 401 });
+  await assert.rejects(gqlUpload('q', 'backup', new Blob(['x']), {}, { settings: { url: 'http://h', username: 'a', password: 'b' }, fetchImpl, timeout: 10 }), { kind: 'graphql', message: /WebUI/ });
+});

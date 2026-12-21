@@ -1,7 +1,7 @@
 import { requestSignal } from '../../utils/requestSignal.mjs';
 
 const KEY = 'dentachiyomi.server';
-const DEFAULTS = { url: 'http://localhost:4567', username: '', password: '' };
+const DEFAULTS = { url: process.env.NEXT_PUBLIC_SUWAYOMI_URL || 'https://suwayomi.utiedev.web.id', username: '', password: '' };
 
 export class ServerError extends Error {
   constructor(kind, message) {
@@ -70,6 +70,10 @@ async function send(payload, headers, { signal, settings = loadSettings(), fetch
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ServerError('offline', 'Server tidak bisa dihubungi.');
+  }
+  // With basic auth, Suwayomi wants a CSRF cookie on uploads, which its CORS policy never allows cross-origin.
+  if (response.status === 401 && (await response.text()).includes('CSRF')) {
+    throw new ServerError('graphql', 'Server menolak unggahan saat password aktif. Pulihkan lewat WebUI server.');
   }
   // Suwayomi answers unauthorized GraphQL calls with 404 and hides WWW-Authenticate from CORS.
   if (response.status === 401 || response.status === 404) {

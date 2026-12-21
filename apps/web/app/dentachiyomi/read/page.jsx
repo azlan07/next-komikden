@@ -123,7 +123,7 @@ function Content({ chapter, images, mangaTitle, chapters }) {
   }, [paged, horizontal, rtl, move]);
 
   function tap(event) {
-    if (event.target.closest('a, button, input, select, label')) return;
+    if (event.target.closest('a, button, input, select, label, nav')) return;
     let action = tapAction(prefs.layout, event.clientX / window.innerWidth, event.clientY / window.innerHeight, prefs.invert);
     if (!action) return;
     // In right-to-left reading the left side moves forward.
@@ -152,9 +152,9 @@ function Content({ chapter, images, mangaTitle, chapters }) {
         <ThemeToggle />
       </header>
       {settingsOpen && <div className="kd-wrap"><ReaderSettings prefs={prefs} onChange={change} mangaMode={prefs.manga[chapter.mangaId]} onMode={setMangaMode} /></div>}
-      <div className="kd-reader-content">
-        {/* Keyboard users navigate with the arrow keys and the buttons below. */}
-        <main id="main" tabIndex={-1} className="kd-reader-main" onClick={tap} style={{ paddingInline: `${prefs.padding}%` }}>
+      {/* Tap zones span the whole width. Keyboard users have the arrow keys and the buttons below. */}
+      <div className="kd-reader-content" onClick={tap}>
+        <main id="main" tabIndex={-1} className="kd-reader-main" style={{ paddingInline: `${prefs.padding}%` }}>
           {!images.length && <p className="kd-state">Chapter ini belum memiliki gambar.</p>}
           {paged ? images.length > 0 && <>
             <Page key={images[index]} path={images[index]} index={index} eager />

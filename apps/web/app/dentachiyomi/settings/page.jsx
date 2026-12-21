@@ -7,6 +7,11 @@ import { useToast } from '../../contexts/ToastContext';
 import DentaShell from '../components/DentaShell';
 import ServerProblem from '../components/ServerProblem';
 import useQuery from '../components/useQuery';
+import ReaderSettings from '../read/ReaderSettings';
+import { loadPrefs, savePrefs } from '../read/prefs';
+import Backup from './Backup';
+import Categories from './Categories';
+import ServerSettings from './ServerSettings';
 import { gql, loadSettings, normalizeServerUrl, saveSettings } from '../lib/client.mjs';
 import { ABOUT, ADD_STORE, REMOVE_STORE, STORES } from '../lib/operations.mjs';
 
@@ -84,6 +89,22 @@ function Stores() {
   );
 }
 
+function ReaderDefaults() {
+  const [prefs, setPrefs] = useState(loadPrefs);
+  return <ReaderSettings prefs={prefs} onChange={patch => { const next = { ...prefs, ...patch }; savePrefs(next); setPrefs(next); }} />;
+}
+
+// Server-backed sections load only when opened.
+function Section({ title, children }) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details className="kd-detail-section" onToggle={event => { if (event.currentTarget.open) setOpened(true); }}>
+      <summary><h2>{title}</h2></summary>
+      {opened && children}
+    </details>
+  );
+}
+
 const subscribe = () => () => {};
 
 export default function SettingsPage() {
@@ -96,6 +117,12 @@ export default function SettingsPage() {
       {mounted && <>
         <ConnectionForm onSaved={() => setSaved(value => value + 1)} />
         <Stores key={saved} />
+        <div key={`sections-${saved}`}>
+          <Section title="Reader"><ReaderDefaults /></Section>
+          <Section title="Kategori"><Categories /></Section>
+          <Section title="Backup dan pemulihan"><Backup /></Section>
+          <Section title="Server"><ServerSettings /></Section>
+        </div>
       </>}
     </DentaShell>
   );

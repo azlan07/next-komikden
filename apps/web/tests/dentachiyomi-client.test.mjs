@@ -20,7 +20,7 @@ test('asset paths stay under the server subpath', () => {
 });
 
 test('settings default without a browser', () => {
-  assert.deepEqual(loadSettings(), { url: 'http://localhost:4567', username: '', password: '' });
+  assert.deepEqual(loadSettings(), { url: 'https://suwayomi.utiedev.web.id', username: '', password: '' });
 });
 
 test('gql posts to the server and returns data', async () => {

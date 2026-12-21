@@ -403,3 +403,9 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
 .kd-strip .kd-page { width: auto; max-width: 100vw; height: calc(100dvh - 170px); object-fit: contain; }
 .kd-slider { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--kd-muted); }
 .kd-slider input { width: clamp(70px, 18vw, 200px); }
+.kd-source-filters { align-items: start; }
+.kd-source-filters label { display: grid; gap: 4px; font-size: .82rem; }
+.kd-detail-section > summary { cursor: pointer; min-height: 44px; }
+.kd-detail-section > summary > h2 { display: inline; font-size: 1.3rem; font-weight: 700; }
+fieldset.kd-form { border: 0; padding: 0; }
+.kd-reader-content { min-height: 60vh; }

@@ -21,6 +21,18 @@ Tombol matahari dan bulan tersedia di header dan reader. Tema mengikuti pengatur
 
 Perintah di bawah dijalankan dari root. Di Vercel, **Root Directory** proyek harus diganti menjadi `apps/web`.
 
+## Dentachiyomi
+
+Menu **Dentachiyomi** adalah klien web untuk Suwayomi-Server: library, kategori, update, riwayat, sumber, pencarian global, antrean unduhan, extension, reader, pindah sumber, backup, dan pengaturan server.
+
+1. Buka **Dentachiyomi → Pengaturan**, isi alamat server, username, dan password.
+2. Tambahkan repo extension, buka **Extension**, tekan **Segarkan**, lalu pasang sumber.
+3. `Ctrl+K` membuka pencarian global.
+
+Alamat server bawaan diatur lewat `NEXT_PUBLIC_SUWAYOMI_URL` saat build. Untuk server lokal isi `http://localhost:4567`.
+
+Jika server memakai `basic_auth`, pemulihan backup hanya bisa dari WebUI server.
+
 ## Menjalankan secara lokal
 
 Gunakan Node.js 22 atau 24 dan pnpm 10.
