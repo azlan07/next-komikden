@@ -7,7 +7,7 @@ import { assetUrl, authHeaders, loadSettings } from '../lib/client.mjs';
 const PLACEHOLDER = '/placeholder-manga.svg';
 
 // With basic auth an <img> cannot send the header, so the image is fetched once it nears the viewport.
-export default function ServerImage({ path, alt = '', className, eager = false, onFail }) {
+export default function ServerImage({ path, alt = '', className, eager = false, skeleton = false, onFail }) {
   const ref = useRef(null);
   const [blob, setBlob] = useState(null);
   const [failed, setFailed] = useState(null);
@@ -40,9 +40,12 @@ export default function ServerImage({ path, alt = '', className, eager = false, 
   }, [path, secured, settings, onFail]);
 
   const direct = path && !secured ? assetUrl(path, settings) : null;
+  const ready = failed === path || direct || blob?.path === path;
   const src = failed === path ? PLACEHOLDER : direct || (blob?.path === path ? blob.url : PLACEHOLDER);
+  // Skeleton while a slow source fetches the cover, so a grid of placeholder icons never flashes.
+  const waiting = skeleton && path && !ready;
   return (
-    <img ref={ref} className={className} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async"
+    <img ref={ref} className={waiting ? `${className || ''} kd-skeleton du-skeleton` : className} src={waiting ? undefined : src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async"
       onError={() => { if (path && failed !== path && direct) { setFailed(path); onFail?.(); } }} />
   );
 }

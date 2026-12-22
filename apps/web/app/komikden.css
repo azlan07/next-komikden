@@ -409,3 +409,22 @@ html:has(.kd-comments-dialog[open]) { overflow: hidden; }
 .kd-detail-section > summary > h2 { display: inline; font-size: 1.3rem; font-weight: 700; }
 fieldset.kd-form { border: 0; padding: 0; }
 .kd-reader-content { min-height: 60vh; }
+
+/* Dentachiyomi: tidy browse grid and detail on every width */
+.kd-manga-grid.kd-similar { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 16px 12px; }
+.kd-manga-grid img { display: block; }
+.kd-manga-grid strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; min-height: 2.6em; }
+.kd-search-row { flex-wrap: nowrap; }
+.kd-search-row .kd-search { order: 0; flex: 1 1 auto; }
+.kd-toolbar + .kd-chips { margin-top: 10px; }
+.kd-subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.kd-subnav > * { flex: none; }
+.kd-clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.kd-synopsis p { overflow-wrap: anywhere; }
+.kd-link-button { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--kd-accent); font-weight: 650; cursor: pointer; }
+@media (max-width: 520px) {
+  .kd-manga-grid.kd-similar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 521px) and (max-width: 640px) {
+  .kd-manga-grid.kd-similar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

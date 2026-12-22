@@ -61,7 +61,7 @@ function Source() {
   return (
     <>
       <div className="kd-section-heading"><h1>{source?.displayName || 'Sumber'}</h1></div>
-      <form className="kd-toolbar" onSubmit={event => { event.preventDefault(); go(input.trim() ? { q: input.trim() } : {}); }}>
+      <form className="kd-toolbar kd-search-row" onSubmit={event => { event.preventDefault(); go(input.trim() ? { q: input.trim() } : {}); }}>
         <label className="kd-search"><input type="search" aria-label="Cari judul" placeholder="Cari judul…" value={input} onChange={event => setInput(event.target.value)} /></label>
         <button className="kd-button" type="submit">Cari</button>
       </form>

@@ -20,6 +20,7 @@ const STATUS = { ONGOING: 'Ongoing', COMPLETED: 'Tamat', ON_HIATUS: 'Hiatus', CA
 function Manga({ id }) {
   const { data, error, loading, reload } = useQuery(MANGA, { id });
   const [refresh, setRefresh] = useState({ pending: false });
+  const [fullText, setFullText] = useState(false);
   const [busy, run] = useAction();
   const fetched = useRef(false);
   const manga = data?.manga;
@@ -81,7 +82,12 @@ function Manga({ id }) {
               })}
             </div>
           )}
-          {manga.description && <div className="kd-synopsis"><p>{plainText(manga.description)}</p></div>}
+          {manga.description && (
+            <div className="kd-synopsis">
+              <p className={fullText ? undefined : 'kd-clamp'}>{plainText(manga.description).replace(/\*\*/g, '')}</p>
+              <button type="button" className="kd-link-button" onClick={() => setFullText(!fullText)}>{fullText ? 'Ringkas' : 'Selengkapnya'}</button>
+            </div>
+          )}
           <div className="kd-chips kd-series-tags">{manga.genre.map(genre => <span className="kd-chip" key={genre}>{genre}</span>)}</div>
         </div>
       </section>

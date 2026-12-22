@@ -7,7 +7,7 @@ export default function MangaGrid({ mangas, badge }) {
       {mangas.map(manga => (
         <Link href={`/dentachiyomi/manga/?id=${manga.id}`} key={manga.id} prefetch={false}>
           <span className="kd-cover-wrap">
-            <ServerImage path={manga.thumbnailUrl} />
+            <ServerImage path={manga.thumbnailUrl} skeleton />
             {badge?.(manga) && <span className="kd-cover-badge">{badge(manga)}</span>}
           </span>
           <strong>{manga.title}</strong>
